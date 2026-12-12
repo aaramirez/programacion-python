@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Iteradores y generadores · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="iteradores-y-generadores">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 11</span><h1>Iteradores y generadores</h1><p class="lede">Hasta ahora tus gastos cabían en una lista, y recorrerla con un for era lo único que importaba. Pero el registro crece: un año de gastos, o el archivo que exporta tu banco, ya no se quiere cargar entero para sumar una columna. Este capítulo abre el for para ver qué hace por dentro (iter, next y StopIteration) y enseña a escribir funciones con yield que producen los valores de a uno, sin guardarlos todos. Terminas leyendo, filtrando y sumando los gastos con una cadena de generadores, y midiendo cuánta memoria te ahorra.</p><p class="descargas"><a href="05-iteradores-y-generadores.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Hay un detalle del <code>for</code> que pasa desapercibido: nunca le dijiste cuántos elementos tenía la lista, y aun así supo cuándo parar. Tampoco le importa si recorre una lista, un diccionario, un texto o un archivo. Eso es posible porque todos esos objetos hablan el mismo idioma, un acuerdo que Python llama <b>protocolo de iteración</b> (<i>iteration protocol</i>). En este capítulo lo aprendes, y con él una herramienta propia de Python que resuelve un problema real del registro de gastos: procesar muchos datos sin tenerlos todos en memoria a la vez.</p><p>El ejemplo sigue siendo tu registro. Los gastos son diccionarios, como en el <a href="https://aaramirez.github.io/programacion-python/04-diccionarios-y-conjuntos.html" target="_blank" rel="noopener">capítulo 4</a>, y los montos de diciembre, la lista de cinco números del <a href="https://aaramirez.github.io/programacion-python/01-por-que-python.html" target="_blank" rel="noopener">capítulo 1</a>. Si quieres ver el <code>for</code> y las listas en general, están en <a href="https://aaramirez.github.io/fundamentos-programacion/05-bucles.html" target="_blank" rel="noopener">Fundamentos de programación</a>; aquí se ve lo que Python hace debajo.</p></div></section>
+<section><h2>Iterable e iterador: <code>iter</code>, <code>next</code> y <code>StopIteration</code></h2><div class="prose"><p>Se llama <b>iterable</b> (<i>iterable</i>) a todo objeto que se puede recorrer con un <code>for</code>: una lista, una tupla, un conjunto, un diccionario, un texto, el resultado de <code>range(…)</code>. Un iterable sabe entregar un <b>iterador</b> (<i>iterator</i>), un objeto aparte que se encarga de recorrerlo y de recordar por dónde va.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un libro de cuentas y un marcapáginas. El libro (el iterable) tiene todas las hojas y no cambia mientras lo lees. El marcapáginas (el iterador) es lo que sabe en qué hoja vas: cada vez que pasas de hoja, se mueve un lugar. Puedes tener dos marcapáginas en el mismo libro, cada uno en su hoja, y no se estorban. Y cuando el marcapáginas llega al final del libro, no hay hoja siguiente que entregar.</p></div><div class="prose"><p>Python tiene dos funciones para este acuerdo. <code>iter(x)</code> le pide a un iterable su iterador. <code>next(it)</code> le pide al iterador el siguiente valor. El programa <code>01_iter_y_next.py</code> los usa a mano con los montos de diciembre:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos = [45.10, 6.40, 14.20, 18.50, 3.20]</span>
+<span class="ln">iterador = iter(gastos)</span>
+<span class="ln">print(type(gastos).__name__, "-&gt;", type(iterador).__name__)</span>
+<span class="ln">print(next(iterador))</span>
+<span class="ln">print(next(iterador))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">list -&gt; list_iterator</span>
+<span class="ln">45.1</span>
+<span class="ln">6.4</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La lista y su iterador son dos objetos distintos: el primero guarda los datos; el segundo, un cursor. Cada <code>next</code> devuelve el valor que está a la derecha del cursor y lo mueve un lugar. La lista no cambia.</p></div><figure class="fig fig-esquema" id="05-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 404" style="min-width:740px" role="img" aria-label="Una lista de cinco gastos, 45.10, 6.40, 14.20, 18.50 y 3.20, y su iterador. Cinco filas muestran el cursor del iterador, una línea vertical entre las cajas. Después de iter de gastos, el cursor está antes del primero y no se entregó nada. El primer next devuelve 45.1 y el cursor pasa una caja. El segundo next devuelve 6.4. Tres next más devuelven 14.2, 18.5 y 3.2, y el cursor queda al final. El sexto next no tiene nada que devolver y lanza StopIteration, con las cajas punteadas. La lista no cambia nunca: solo se mueve el cursor.">
+<defs><marker id="p05f1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p05f1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p05f1-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p05f1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UNA LISTA Y SU ITERADOR: LO QUE VA DEVOLVIENDO next()</text>
+<text x="330" y="50" class="t t-s t-m">gastos (la lista no cambia)</text>
+<text x="20" y="90" class="t t-mono t-s">it = iter(gastos)</text>
+<rect x="330" y="70" width="74" height="36" rx="6" class="caja"/>
+<text x="367.0" y="93" class="t t-mono t-s" text-anchor="middle">45.10</text>
+<rect x="408" y="70" width="74" height="36" rx="6" class="caja"/>
+<text x="445.0" y="93" class="t t-mono t-s" text-anchor="middle">6.40</text>
+<rect x="486" y="70" width="74" height="36" rx="6" class="caja"/>
+<text x="523.0" y="93" class="t t-mono t-s" text-anchor="middle">14.20</text>
+<rect x="564" y="70" width="74" height="36" rx="6" class="caja"/>
+<text x="601.0" y="93" class="t t-mono t-s" text-anchor="middle">18.50</text>
+<rect x="642" y="70" width="74" height="36" rx="6" class="caja"/>
+<text x="679.0" y="93" class="t t-mono t-s" text-anchor="middle">3.20</text>
+<line x1="330" y1="64" x2="330" y2="112" class="ln s-tra" style="stroke-width:3"/>
+<text x="722" y="93" class="t t-s t-m">antes del primero</text>
+<text x="20" y="148" class="t t-mono t-s">next(it)</text>
+<rect x="330" y="128" width="74" height="36" rx="6" class="c-apl"/>
+<text x="367.0" y="151" class="t t-mono t-s" text-anchor="middle">45.10</text>
+<rect x="408" y="128" width="74" height="36" rx="6" class="caja"/>
+<text x="445.0" y="151" class="t t-mono t-s" text-anchor="middle">6.40</text>
+<rect x="486" y="128" width="74" height="36" rx="6" class="caja"/>
+<text x="523.0" y="151" class="t t-mono t-s" text-anchor="middle">14.20</text>
+<rect x="564" y="128" width="74" height="36" rx="6" class="caja"/>
+<text x="601.0" y="151" class="t t-mono t-s" text-anchor="middle">18.50</text>
+<rect x="642" y="128" width="74" height="36" rx="6" class="caja"/>
+<text x="679.0" y="151" class="t t-mono t-s" text-anchor="middle">3.20</text>
+<line x1="404" y1="122" x2="404" y2="170" class="ln s-tra" style="stroke-width:3"/>
+<text x="722" y="151" class="t t-b t-mono">45.1</text>
+<text x="20" y="206" class="t t-mono t-s">next(it)</text>
+<rect x="330" y="186" width="74" height="36" rx="6" class="c-apl"/>
+<text x="367.0" y="209" class="t t-mono t-s" text-anchor="middle">45.10</text>
+<rect x="408" y="186" width="74" height="36" rx="6" class="c-apl"/>
+<text x="445.0" y="209" class="t t-mono t-s" text-anchor="middle">6.40</text>
+<rect x="486" y="186" width="74" height="36" rx="6" class="caja"/>
+<text x="523.0" y="209" class="t t-mono t-s" text-anchor="middle">14.20</text>
+<rect x="564" y="186" width="74" height="36" rx="6" class="caja"/>
+<text x="601.0" y="209" class="t t-mono t-s" text-anchor="middle">18.50</text>
+<rect x="642" y="186" width="74" height="36" rx="6" class="caja"/>
+<text x="679.0" y="209" class="t t-mono t-s" text-anchor="middle">3.20</text>
+<line x1="482" y1="180" x2="482" y2="228" class="ln s-tra" style="stroke-width:3"/>
+<text x="722" y="209" class="t t-b t-mono">6.4</text>
+<text x="20" y="264" class="t t-mono t-s">next(it)   # tres veces más</text>
+<rect x="330" y="244" width="74" height="36" rx="6" class="c-apl"/>
+<text x="367.0" y="267" class="t t-mono t-s" text-anchor="middle">45.10</text>
+<rect x="408" y="244" width="74" height="36" rx="6" class="c-apl"/>
+<text x="445.0" y="267" class="t t-mono t-s" text-anchor="middle">6.40</text>
+<rect x="486" y="244" width="74" height="36" rx="6" class="c-apl"/>
+<text x="523.0" y="267" class="t t-mono t-s" text-anchor="middle">14.20</text>
+<rect x="564" y="244" width="74" height="36" rx="6" class="c-apl"/>
+<text x="601.0" y="267" class="t t-mono t-s" text-anchor="middle">18.50</text>
+<rect x="642" y="244" width="74" height="36" rx="6" class="c-apl"/>
+<text x="679.0" y="267" class="t t-mono t-s" text-anchor="middle">3.20</text>
+<line x1="718" y1="238" x2="718" y2="286" class="ln s-tra" style="stroke-width:3"/>
+<text x="722" y="267" class="t t-b t-mono">14.2, 18.5 y 3.2</text>
+<text x="20" y="322" class="t t-mono t-s">next(it)   # el sexto</text>
+<rect x="330" y="302" width="74" height="36" rx="6" class="caja" style="stroke-dasharray:4 3"/>
+<text x="367.0" y="325" class="t t-mono t-s t-m" text-anchor="middle">45.10</text>
+<rect x="408" y="302" width="74" height="36" rx="6" class="caja" style="stroke-dasharray:4 3"/>
+<text x="445.0" y="325" class="t t-mono t-s t-m" text-anchor="middle">6.40</text>
+<rect x="486" y="302" width="74" height="36" rx="6" class="caja" style="stroke-dasharray:4 3"/>
+<text x="523.0" y="325" class="t t-mono t-s t-m" text-anchor="middle">14.20</text>
+<rect x="564" y="302" width="74" height="36" rx="6" class="caja" style="stroke-dasharray:4 3"/>
+<text x="601.0" y="325" class="t t-mono t-s t-m" text-anchor="middle">18.50</text>
+<rect x="642" y="302" width="74" height="36" rx="6" class="caja" style="stroke-dasharray:4 3"/>
+<text x="679.0" y="325" class="t t-mono t-s t-m" text-anchor="middle">3.20</text>
+<line x1="718" y1="296" x2="718" y2="344" class="ln s-warm" style="stroke-width:3"/>
+<text x="722" y="325" class="t t-b t-mono k-warm">StopIteration</text>
+<text x="330" y="372" class="t t-s t-m">La línea vertical es el cursor del iterador: solo sabe «por dónde voy».</text>
+<text x="330" y="390" class="t t-s t-m">Cada next() devuelve lo que está a la derecha del cursor y lo mueve un lugar.</text>
+</svg></div><figcaption><b>Una lista y su iterador.</b> Cinco filas muestran la lista de los cinco montos de diciembre, siempre igual, y una línea vertical que es el cursor del iterador. Tras <code>iter(gastos)</code>, el cursor está antes del primero y nada se entregó. Cada <code>next</code> devuelve el valor de la derecha del cursor y lo mueve una caja: 45.1, después 6.4. Tres <code>next</code> más entregan 14.2, 18.5 y 3.2, y el cursor queda al final. El sexto <code>next</code> no tiene qué devolver: las cajas se ven punteadas y a la derecha dice <code>StopIteration</code>.</figcaption></figure><div class="prose"><p>¿Qué pasa cuando se acaban los valores? El iterador avisa lanzando una <b>excepción</b> (<i>exception</i>, un error que interrumpe el programa) llamada <code>StopIteration</code> («detén la iteración»). Es un aviso, no una falla: es la forma en que un iterador dice «ya no hay más». El programa <code>02_se_acaba.py</code> pide un sexto valor a propósito:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">45.1</span>
+<span class="ln">6.4</span>
+<span class="ln">14.2</span>
+<span class="ln">18.5</span>
+<span class="ln">3.2</span>
+<span class="ln">Pido el sexto:</span>
+<span class="ln">Traceback (most recent call last):</span>
+<span class="ln">  File "…\cap05_iteradores_y_generadores\02_se_acaba.py", line 8, in &lt;module&gt;</span>
+<span class="ln">    print(next(iterador))</span>
+<span class="ln">          ^^^^^^^^^^^^^^</span>
+<span class="ln">StopIteration</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(La ruta del archivo va acortada con <code>…</code>; en tu terminal aparece completa, y la forma exacta de las marcas <code>^</code> cambia un poco de una versión de Python a otra.) Cómo se lee un traceback está en <a href="https://aaramirez.github.io/fundamentos-programacion/12-errores.html" target="_blank" rel="noopener">Fundamentos de programación</a>, y cómo se atrapa una excepción, en el <a href="https://aaramirez.github.io/programacion-python/10-excepciones.html" target="_blank" rel="noopener">capítulo 10</a>. Por ahora basta una salida sin excepciones: <code>next(it, valor)</code> devuelve ese valor en lugar de lanzar <code>StopIteration</code>.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">print(next(iterador, "no quedan más"))</span>
+<span class="ln">print(iter(iterador) is iterador)</span>
+<span class="ln">print(iter(gastos) is gastos)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">no quedan más</span>
+<span class="ln">True</span>
+<span class="ln">False</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las dos últimas líneas muestran una regla del acuerdo: <b>un iterador también es iterable</b>, y su <code>iter</code> se devuelve a sí mismo. Una lista, en cambio, entrega un iterador nuevo cada vez: por eso puedes recorrerla muchas veces. Pronto verás por qué esa diferencia importa.</p></div></section>
+<section><h2>Qué hace <code>for</code> por dentro</h2><div class="prose"><p>Con <code>iter</code> y <code>next</code> ya puedes escribir un <code>for</code> sin usar <code>for</code>. Esto es lo que Python hace cuando lees <code>for monto in gastos:</code>:</p><ol class="steps"><li><span>Pide el iterador: <code>iterador = iter(gastos)</code>, una sola vez, al empezar.</span></li><li><span>Pide un valor con <code>next(iterador)</code>.</span></li><li><span>Si llegó un valor, lo pone en <code>monto</code>, ejecuta el cuerpo del bucle y vuelve al paso 2.</span></li><li><span>Si <code>next</code> lanza <code>StopIteration</code>, termina el bucle y el programa sigue.</span></li></ol></div><figure class="fig fig-flujo" id="05-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:740px" role="img" aria-label="Diagrama de flujo de lo que hace un for por dentro. El for pide un iterador con iter de gastos, una sola vez. Después pide un valor con next del iterador. Un rombo pregunta si devolvió un valor. Si sí, monto toma el valor, se ejecuta el cuerpo y una flecha vuelve a pedir el siguiente. Si next lanza StopIteration, el for termina y el programa sigue. A la derecha, el mismo recorrido escrito a mano con un while, una marca FIN y next con valor por defecto, y una nota: sirve igual para listas, tuplas, conjuntos, diccionarios, cadenas, archivos, generadores y range.">
+<defs><marker id="p05f2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p05f2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p05f2-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p05f2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">EL FLUJO DE for monto in gastos</text>
+<rect x="40" y="40" width="280" height="40" rx="8" class="caja"/>
+<text x="180" y="65" class="t t-mono t-s" text-anchor="middle">for monto in gastos:</text>
+<path d="M180 80V102" class="ln" marker-end="url(#p05f2-a)"/>
+<rect x="40" y="104" width="280" height="44" rx="8" class="c-tra"/>
+<text x="180" y="122" class="t t-mono t-s k-tra" text-anchor="middle">iterador = iter(gastos)</text>
+<text x="180" y="139" class="t t-s t-m" text-anchor="middle">una sola vez, al empezar</text>
+<path d="M180 148V176" class="ln" marker-end="url(#p05f2-a)"/>
+<rect x="40" y="178" width="280" height="44" rx="8" class="c-tra"/>
+<text x="180" y="196" class="t t-mono t-s k-tra" text-anchor="middle">valor = next(iterador)</text>
+<text x="180" y="213" class="t t-s t-m" text-anchor="middle">pide el siguiente</text>
+<path d="M180 222V242" class="ln" marker-end="url(#p05f2-a)"/>
+<path d="M180 244L290 282L180 320L70 282Z" class="caja"/>
+<text x="180" y="279" class="t t-s t-b" text-anchor="middle">¿devolvió</text>
+<text x="180" y="295" class="t t-s t-b" text-anchor="middle">un valor?</text>
+<path d="M180 320V346" class="ln" marker-end="url(#p05f2-a)"/>
+<text x="190" y="338" class="t t-s t-b" style="fill:var(--good)">sí</text>
+<rect x="40" y="348" width="280" height="40" rx="8" class="c-apl"/>
+<text x="180" y="373" class="t t-s" text-anchor="middle">monto = valor; ejecuta el cuerpo</text>
+<path d="M40 368H18V200H38" class="ln" marker-end="url(#p05f2-a)" style="stroke-width:1.6"/>
+<path d="M290 282H350V420" class="ln" marker-end="url(#p05f2-a)"/>
+<text x="300" y="274" class="t t-s t-b t-mono k-warm">StopIteration</text>
+<text x="350" y="438" class="t t-s t-m" text-anchor="middle">el for termina</text>
+<text x="350" y="454" class="t t-s t-m" text-anchor="middle">y el programa sigue</text>
+<text x="470" y="26" class="t t-xs t-m">LO MISMO, ESCRITO A MANO</text>
+<rect x="470" y="40" width="410" height="150" rx="8" class="caja"/>
+<text x="486" y="66" class="t t-mono t-s">iterador = iter(gastos)</text>
+<text x="486" y="88" class="t t-mono t-s">valor = next(iterador, FIN)</text>
+<text x="486" y="110" class="t t-mono t-s">while valor is not FIN:</text>
+<text x="486" y="132" class="t t-mono t-s">    monto = valor</text>
+<text x="486" y="154" class="t t-mono t-s">    ...  # el cuerpo del for</text>
+<text x="486" y="176" class="t t-mono t-s">    valor = next(iterador, FIN)</text>
+<text x="470" y="218" class="t t-s t-m">FIN es una marca propia: object().</text>
+<text x="470" y="236" class="t t-s t-m">El for real atrapa StopIteration dentro de Python;</text>
+<text x="470" y="254" class="t t-s t-m">aquí next(…, FIN) evita escribir un try.</text>
+<rect x="470" y="290" width="410" height="112" rx="8" class="c-apl"/>
+<text x="486" y="314" class="t t-s t-b k-apl">Sirve igual para todo lo iterable:</text>
+<text x="486" y="336" class="t t-s">una lista, una tupla, un conjunto, un diccionario,</text>
+<text x="486" y="354" class="t t-s">una cadena, un archivo, un generador, range(…).</text>
+<text x="486" y="378" class="t t-s t-b">Mientras tenga __iter__, for sabe recorrerlo.</text>
+</svg></div><figcaption><b>El flujo de <code>for monto in gastos</code> por dentro.</b> A la izquierda, las cajas en orden: el <code>for</code>, <code>iterador = iter(gastos)</code> (una sola vez), <code>valor = next(iterador)</code> y un rombo que pregunta si devolvió un valor. Por el sí, <code>monto</code> toma el valor, se ejecuta el cuerpo y una flecha vuelve a pedir el siguiente. Si <code>next</code> lanza <code>StopIteration</code>, el <code>for</code> termina. A la derecha, el mismo recorrido escrito a mano con un <code>while</code> y una marca propia, y una nota: sirve para todo lo iterable.</figcaption></figure><div class="prose"><p>El programa <code>03_for_por_dentro.py</code> hace las dos versiones y llega al mismo total, 87,4 USD. La de la mano usa <code>next(iterador, FIN)</code> con una marca propia, <code>FIN = object()</code> (un objeto único, que ningún gasto real puede igualar), para evitar el <code>try</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">FIN = object()</span>
+<span class="ln">total = 0</span>
+<span class="ln">iterador = iter(gastos)</span>
+<span class="ln">monto = next(iterador, FIN)</span>
+<span class="ln">while monto is not FIN:</span>
+<span class="ln">    total = total + monto</span>
+<span class="ln">    monto = next(iterador, FIN)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esto explica por qué el <code>for</code> de Python funciona igual sobre cosas tan distintas. Un <code>for</code> no pregunta qué eres: pregunta si sabes entregar un iterador. Los diccionarios entregan sus claves, los textos sus letras, un archivo abierto sus líneas (lo verás en el <a href="https://aaramirez.github.io/programacion-python/09-archivos.html" target="_blank" rel="noopener">capítulo 9</a>), y todo lo que tú escribas con el protocolo, también.</p><p>Hay dos nombres técnicos que conviene conocer, porque salen en los mensajes de error y en la documentación. Un objeto es <b>iterable</b> si tiene un método <code>__iter__</code>, que devuelve un iterador. Un objeto es <b>iterador</b> si además tiene un método <code>__next__</code>, el que <code>next()</code> llama, y su <code>__iter__</code> se devuelve a sí mismo. Escribir esos métodos a mano es una forma de hacer tu propio tipo recorrible; el <a href="https://aaramirez.github.io/programacion-python/06-clases-y-objetos.html" target="_blank" rel="noopener">capítulo 6</a> lo hace con <code>__iter__</code> en una clase. Para la mayoría de los casos hay una forma mucho más corta, y es el tema de la sección siguiente.</p></div></section>
+<section><h2>Generadores con <code>yield</code>: una función que se pausa y continúa</h2><div class="prose"><p>Escribir un iterador a mano es largo: una clase, un <code>__iter__</code>, un <code>__next__</code>, una variable para recordar la posición. Python ofrece un atajo que hace todo eso por ti: poner la palabra <code>yield</code> («rendir», «entregar») dentro de una función. Una función con <code>yield</code> es una <b>función generadora</b> (<i>generator function</i>), y lo que devuelve al llamarla es un <b>generador</b> (<i>generator</i>): un iterador que escribiste como si fuera una función. Se agregó a Python en 2001, y cada cambio del lenguaje se discute en un documento llamado <b>PEP</b> (<i>Python Enhancement Proposal</i>, propuesta de mejora de Python); el de los generadores es el PEP 255.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una dispensadora de boletos numerados en una oficina. No imprime los mil boletos de golpe: cada vez que alguien aprieta el botón, entrega el siguiente y se queda esperando, sabiendo cuál era el último. Un generador es esa dispensadora: entrega un valor, se pausa en el mismo lugar con todo lo que sabía, y continúa desde ahí cuando le piden el siguiente.</p></div><div class="prose"><p>El programa <code>04_generador.py</code> tiene un generador con mensajes, para ver cuándo se ejecuta cada parte:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def montos_de_diciembre():</span>
+<span class="ln">    print("  (arranca)")</span>
+<span class="ln">    yield 45.10</span>
+<span class="ln">    print("  (sigue)")</span>
+<span class="ln">    yield 6.40</span>
+<span class="ln">    print("  (sigue)")</span>
+<span class="ln">    yield 14.20</span>
+<span class="ln">    print("  (termina)")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Llamarla no ejecuta nada. Cada <code>next</code> la hace correr hasta el siguiente <code>yield</code>, y ahí se detiene. Esto es lo que imprime el programa, que además termina con un <code>for</code> sobre lo que queda:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Creado el generador. ¿Se ejecutó algo?</span>
+<span class="ln">generator</span>
+<span class="ln">Pido el primero:</span>
+<span class="ln">  (arranca)</span>
+<span class="ln">45.1</span>
+<span class="ln">Pido el segundo:</span>
+<span class="ln">  (sigue)</span>
+<span class="ln">6.4</span>
+<span class="ln">Ahora recorro lo que queda con for:</span>
+<span class="ln">  (sigue)</span>
+<span class="ln">14.2</span>
+<span class="ln">  (termina)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Mira el orden. «Creado el generador» sale sin ningún <code>(arranca)</code>: crear el generador no corre su cuerpo. El primer <code>next</code> imprime <code>(arranca)</code> y entrega 45,1: corrió hasta el primer <code>yield</code> y se pausó. El segundo continúa <b>desde donde se había quedado</b>, imprime <code>(sigue)</code> y entrega 6,4. Y cuando la función llega a su último renglón sin otro <code>yield</code>, el generador termina y lanza <code>StopIteration</code>, el aviso que el <code>for</code> atrapa para cerrar el bucle sin ruido.</p></div><figure class="fig fig-flujo" id="05-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 480" style="min-width:740px" role="img" aria-label="Diagrama de secuencia de un generador. Participantes: tu programa y el generador g. Paso 1, g igual a montos_de_diciembre, crea el generador sin ejecutar ninguna línea. Paso 2, next de g: el generador corre hasta el primer yield, imprime arranca y entrega 45.1; queda en pausa recordando dónde iba. Paso 4, next de g otra vez: sigue después del primer yield, imprime sigue y entrega 6.4, y vuelve a pausarse. Paso 6, un next cuando ya no hay más yield: la función llega al final, el generador termina y se lanza StopIteration. Un for hace esos next solo y atrapa el StopIteration. Entre un next y otro, las variables del generador siguen vivas.">
+<defs><marker id="p05f3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p05f3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p05f3-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p05f3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UN GENERADOR SE PAUSA EN CADA yield Y RECUERDA DÓNDE VA</text>
+<rect x="40" y="40" width="260" height="40" rx="8" class="caja"/>
+<text x="170" y="65" class="t t-b" text-anchor="middle">tu programa (quien llama)</text>
+<rect x="450" y="40" width="300" height="40" rx="8" class="c-tra"/>
+<text x="600" y="65" class="t t-b t-mono k-tra" text-anchor="middle" style="font-size:12px">g (montos_de_diciembre())</text>
+<line x1="170" y1="80" x2="170" y2="416" class="ln ln-d"/>
+<line x1="600" y1="80" x2="600" y2="416" class="ln ln-d"/>
+<path d="M170 108H592" class="ln" marker-end="url(#p05f3-a)"/>
+<text x="180" y="100" class="t t-s t-mono">① g = montos_de_diciembre()</text>
+<rect x="614" y="90" width="270" height="34" rx="6" class="caja"/>
+<text x="624" y="105" class="t t-s t-b">creado, sin empezar:</text>
+<text x="624" y="118" class="t t-s t-m">no ejecutó ni una línea</text>
+<path d="M170 160H592" class="ln" marker-end="url(#p05f3-a)"/>
+<text x="180" y="152" class="t t-s t-mono">② next(g)</text>
+<rect x="614" y="142" width="270" height="46" rx="6" class="c-apl"/>
+<text x="624" y="158" class="t t-s t-b">corre hasta el primer yield:</text>
+<text x="624" y="172" class="t t-s">imprime (arranca) y entrega 45.1</text>
+
+<path d="M592 198H174" class="ln s-tra" marker-end="url(#p05f3-c)"/>
+<text x="180" y="190" class="t t-s t-mono k-tra">③ recibe 45.1</text>
+<rect x="614" y="198" width="270" height="22" rx="6" class="caja" style="stroke-dasharray:4 3"/>
+<text x="624" y="213" class="t t-s t-m">en pausa: recuerda dónde iba</text>
+<path d="M170 262H592" class="ln" marker-end="url(#p05f3-a)"/>
+<text x="180" y="254" class="t t-s t-mono">④ next(g)</text>
+<rect x="614" y="240" width="270" height="46" rx="6" class="c-apl"/>
+<text x="624" y="256" class="t t-s t-b">sigue después del primer yield:</text>
+<text x="624" y="270" class="t t-s">imprime (sigue) y entrega 6.4</text>
+<path d="M592 300H174" class="ln s-tra" marker-end="url(#p05f3-c)"/>
+<text x="180" y="292" class="t t-s t-mono k-tra">⑤ recibe 6.4</text>
+<rect x="614" y="300" width="270" height="22" rx="6" class="caja" style="stroke-dasharray:4 3"/>
+<text x="624" y="315" class="t t-s t-m">en pausa otra vez</text>
+<path d="M170 364H592" class="ln" marker-end="url(#p05f3-a)"/>
+<text x="180" y="356" class="t t-s t-mono">⑥ next(g) (cuando ya no hay más yield)</text>
+<rect x="614" y="344" width="270" height="34" rx="6" class="caja"/>
+<text x="624" y="360" class="t t-s t-b">llega al final de la función:</text>
+<text x="624" y="373" class="t t-s t-m">el generador terminó</text>
+<path d="M592 400H174" class="ln s-warm" marker-end="url(#p05f3-w)"/>
+<text x="180" y="392" class="t t-s t-mono k-warm">⑦ StopIteration</text>
+<text x="20" y="440" class="t t-s t-m">Un for hace esos next() solo y atrapa el StopIteration del final.</text>
+<text x="20" y="458" class="t t-s t-m">Entre un next() y otro, las variables del generador siguen vivas.</text>
+</svg></div><figcaption><b>Un generador se pausa en cada <code>yield</code>.</b> Diagrama de secuencia con dos participantes: tu programa y el generador <code>g</code>. Primero <code>g = montos_de_diciembre()</code> crea el generador sin ejecutar ninguna línea. El primer <code>next(g)</code> corre hasta el primer <code>yield</code>, imprime «arranca», entrega 45.1 y queda en pausa. El segundo <code>next(g)</code> sigue después de ese <code>yield</code>, imprime «sigue», entrega 6.4 y se pausa otra vez. Un <code>next</code> cuando ya no hay más <code>yield</code> hace que la función llegue al final y el generador lance <code>StopIteration</code>.</figcaption></figure><div class="prose"><p>Lo que hace especial a un generador es que <b>recuerda su estado</b>: sus variables locales siguen vivas entre un <code>yield</code> y el siguiente. Una función normal, cuando devuelve algo con <code>return</code>, olvida todo. El programa <code>05_generador_con_estado.py</code> aprovecha eso para entregar el total acumulado del mes, sin guardar ninguna lista:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def acumulado(montos):</span>
+<span class="ln">    total = 0</span>
+<span class="ln">    for monto in montos:</span>
+<span class="ln">        total = total + monto</span>
+<span class="ln">        yield round(total, 2)</span>
+<span class="ln"></span>
+<span class="ln">for parcial in acumulado([45.10, 6.40, 14.20, 18.50, 3.20]):</span>
+<span class="ln">    print(parcial)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">45.1</span>
+<span class="ln">51.5</span>
+<span class="ln">65.7</span>
+<span class="ln">84.2</span>
+<span class="ln">87.4</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>total</code> empieza en 0 una sola vez, porque la función no vuelve a empezar: continúa. Hay dos <code>for</code> en juego: el de afuera pide valores al generador, y el de adentro, escrito dentro de la función, recorre <code>montos</code>. Entre los dos conversan de a un valor.</p></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Generador en cámara lenta: pide el siguiente valor y mira dónde se pausa la función y qué recuerda</h3></div><p class="hint">Tres programas con un generador, ejecutados paso a paso con Python de verdad. La flecha marca la línea que se va a ejecutar. Debajo, tres fichas dicen quién tiene el control (tu programa o el generador), cuántos valores se han entregado y qué variables recuerda el generador mientras está pausado. «Ir al siguiente yield» salta de punto de pausa en punto de pausa. En el tercer programa, el último <code>next</code> pide un valor que no existe: mira cómo termina.</p><style>
+[id="05-lab-1"] .p05a-prog{display:flex;flex-wrap:wrap;gap:8px}
+[id="05-lab-1"] .p05a-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[id="05-lab-1"] .p05a-estado{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+[id="05-lab-1"] .p05a-ficha{flex:1 1 11em;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);min-width:0}
+[id="05-lab-1"] .p05a-ficha b{display:block;font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="05-lab-1"] .p05a-ficha span{font:600 .95rem var(--f-mono);overflow-wrap:anywhere}
+[id="05-lab-1"] .p05a-ficha.p05a-corre{border-color:var(--accent);background:var(--accent-soft)}
+[id="05-lab-1"] .p05a-ficha.p05a-pausa{border-color:var(--good);background:var(--good-soft)}
+[id="05-lab-1"] .p05a-ficha.p05a-fin{border-style:dashed}
+</style>
+<p class="hint">Elige un programa y pulsa «Ejecutar paso a paso».</p>
+<div class="btns p05a-prog" role="group" aria-label="Programa">
+  <button type="button" data-p="0" aria-pressed="true">Los montos con mensajes</button>
+  <button type="button" data-p="1" aria-pressed="false">El total acumulado</button>
+  <button type="button" data-p="2" aria-pressed="false">Solo los mayores de 10</button>
+</div>
+<div class="p05a-tr"></div>
+<div class="p05a-nav">
+  <button type="button" class="primary p05a-sig" disabled>Ir al siguiente yield</button>
+  <button type="button" class="p05a-fin" disabled>Ir al final</button>
+</div>
+<div class="p05a-estado" aria-live="polite">
+  <div class="p05a-ficha p05a-f1"><b>Quién tiene el control</b><span class="p05a-quien">nadie todavía</span></div>
+  <div class="p05a-ficha"><b>Valores entregados</b><span class="p05a-n">0</span></div>
+  <div class="p05a-ficha"><b>Lo que recuerda el generador</b><span class="p05a-vars">(no existe todavía)</span></div>
+</div>
+<div class="readout texto" aria-live="polite"><span class="p05a-lectura">Pulsa «Ejecutar paso a paso» para empezar.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Pide valores a un generador hasta que se le acaben</h3></div><p>Vas a usar el laboratorio «Generador en cámara lenta», en esta misma página.</p><ol class="steps"><li><span>Elige «El total acumulado», pulsa «Ejecutar paso a paso» y avanza con «Ir al siguiente yield» hasta que el generador haya entregado 51,5. Mira la ficha «Lo que recuerda el generador».</span></li><li><span>Pulsa «Siguiente ▶» unas cuantas veces, sin saltar, y observa cuándo cambia la ficha «Quién tiene el control».</span></li><li><span>Pulsa «Editar el código» y cambia la lista <code>[45.10, 6.40, 14.20]</code> por <code>[]</code>. Vuelve a ejecutar paso a paso.</span></li></ol><p><b>Qué observar:</b> en el paso 1, la ficha dice que el generador recuerda <code>montos</code>, <code>total = 51.5</code> y <code>monto = 6.4</code>, aunque nadie lo está ejecutando: sus variables siguen ahí mientras está pausado. En el paso 2, el control pasa al generador cuando se ejecuta <code>next(g)</code> y vuelve a tu programa en cada <code>yield</code>. En el paso 3, el primer <code>next</code> termina con <code>StopIteration</code>: el <code>for</code> de adentro no tuvo ni un monto, la función llegó a su final sin pasar por ningún <code>yield</code>, y por eso no entregó nada.</p></div><div class="prose"><p>Un generador, por último, se parece a una función pero no es una: llamarlo no da el resultado, da el objeto que sabe producirlo. Si lo imprimes sin recorrerlo, ves solo <code>&lt;generator object … at 0x…&gt;</code>. Para ver todo lo que entrega, se recorre con un <code>for</code>, o se le pide a <code>list()</code> que lo junte, y entonces sí se paga la memoria de la lista.</p><h3>En otros lenguajes</h3><p>JavaScript tiene la misma idea, con la palabra <code>yield</code> dentro de una <code>function*</code> (función generadora). La diferencia es que <code>next()</code> devuelve un objeto con el valor y una marca <code>done</code> en lugar de lanzar una excepción al final:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function* montos() {</span>
+<span class="ln">  yield 45.10;</span>
+<span class="ln">  yield 6.40;</span>
+<span class="ln">}</span>
+<span class="ln">const g = montos();</span>
+<span class="ln">console.log(g.next());   // { value: 45.1, done: false }</span>
+<span class="ln">console.log(g.next());   // { value: 6.4, done: false }</span>
+<span class="ln">console.log(g.next());   // { value: undefined, done: true }</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los generadores de JavaScript se ven con más detalle en el curso de <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript</a>.</p></div></section>
+<section><h2>Expresiones generadoras: la comprensión perezosa (<i>lazy</i>)</h2><div class="prose"><p>En el <a href="https://aaramirez.github.io/programacion-python/03-listas-y-tuplas.html" target="_blank" rel="noopener">capítulo 3</a> viste las comprensiones de lista: <code>[m * 2 for m in montos]</code> arma una lista completa, de una vez. Si cambias los corchetes por paréntesis, <code>(m * 2 for m in montos)</code>, obtienes una <b>expresión generadora</b> (<i>generator expression</i>): la misma receta, pero que calcula cada valor solo cuando se lo piden. Se dice que es <b>perezosa</b> (<i>lazy</i>), porque no trabaja por adelantado. Lo contrario, hacer todo de una vez, se llama <b>estricto</b> o <i>eager</i>; las dos formas de evaluar se estudian en <a href="https://aaramirez.github.io/lenguajes-de-programacion/08-evaluacion-estricta-y-perezosa.html" target="_blank" rel="noopener">Lenguajes de programación</a>.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">montos = [45.10, 6.40, 14.20, 18.50, 3.20]</span>
+<span class="ln">lista = [m * 2 for m in montos]</span>
+<span class="ln">generador = (m * 2 for m in montos)</span>
+<span class="ln">print(lista)</span>
+<span class="ln">print(generador)</span>
+<span class="ln">print(sum(generador))</span>
+<span class="ln">print(sum(generador))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">[90.2, 12.8, 28.4, 37.0, 6.4]</span>
+<span class="ln">&lt;generator object &lt;genexpr&gt; at 0x00000180821B36B0&gt;</span>
+<span class="ln">174.8</span>
+<span class="ln">0</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(La dirección <code>0x…</code> cambia en cada corrida.) La lista muestra sus valores; el generador muestra solo que existe. <code>sum(generador)</code> lo recorre y da 174,8. La segunda vez da <b>0</b>: el generador ya se gastó. Un generador se recorre <b>una sola vez</b>, igual que un marcapáginas que llegó al final del libro: para volver a leer hay que pedir otro.</p><p>Cuando una expresión generadora es el único argumento de una función, se pueden omitir los paréntesis de la expresión. Por eso se escribe <code>max(m for m in montos)</code> y <code>sum(g["monto"] for g in gastos)</code>, sin dobles paréntesis. El programa <code>06_expresion_generadora.py</code> también mide el tamaño de los dos objetos con <code>sys.getsizeof</code>, para un millón de números. En esta máquina, con Python 3.12, la lista pesa 8.448.728 bytes y el generador, 192. El valor exacto cambia con la versión, pero la proporción no: el generador pesa lo mismo con diez elementos que con un millón, porque no guarda los elementos, solo la receta y dónde va.</p></div></section>
+<section><h2>Cadenas de generadores: leer, filtrar y sumar sin listas intermedias</h2><div class="prose"><p>Aquí empieza lo que hace valiosos a los generadores. Un generador puede <b>recibir otro generador</b> como entrada. Si lo haces con varios en fila, armas una <b>tubería</b> (<i>pipeline</i>): cada etapa hace una sola cosa y le pasa los gastos a la siguiente, de a uno.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una fila de personas pasándose cubetas de agua en lugar de que cada una espere a tener todas las cubetas llenas antes de pasarlas. La primera llena una y la pasa; la segunda la recibe, la pasa; cuando la última vacía la primera, la primera ya está llenando otra. En ningún momento hay más de unas pocas cubetas en el camino, sin importar si el pozo tiene diez cubetas o diez mil.</p></div><div class="prose"><p>El programa <code>07_cadena_de_generadores.py</code> arma la tubería del registro con cuatro etapas. Los gastos siguen siendo diccionarios, como en el capítulo 4. El texto del <b>CSV</b> (<i>comma-separated values</i>, valores separados por comas, un archivo de texto con una línea por fila) está dentro del programa como una cadena, con las doce filas del registro; cuando aprendas a abrir archivos, en el <a href="https://aaramirez.github.io/programacion-python/09-archivos.html" target="_blank" rel="noopener">capítulo 9</a>, el origen será un archivo y el resto de la tubería no cambiará.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def leer_lineas(texto):</span>
+<span class="ln">    for linea in texto.splitlines()[1:]:   # salta el encabezado</span>
+<span class="ln">        yield linea</span>
+<span class="ln"></span>
+<span class="ln">def convertir(lineas):</span>
+<span class="ln">    for linea in lineas:</span>
+<span class="ln">        fecha, descripcion, categoria, monto = linea.split(",")</span>
+<span class="ln">        yield {"fecha": fecha, "descripcion": descripcion,</span>
+<span class="ln">               "categoria": categoria, "monto": float(monto)}</span>
+<span class="ln"></span>
+<span class="ln">def del_mes(gastos, mes):</span>
+<span class="ln">    for g in gastos:</span>
+<span class="ln">        if g["fecha"].startswith(mes):</span>
+<span class="ln">            yield g</span>
+<span class="ln"></span>
+<span class="ln">def montos(gastos):</span>
+<span class="ln">    for g in gastos:</span>
+<span class="ln">        yield g["monto"]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada una es un generador de tres líneas. Para usarlas se anidan, de la fuente al final, y la última se le entrega a <code>sum</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos = convertir(leer_lineas(TEXTO))</span>
+<span class="ln">diciembre = del_mes(gastos, "2026-12")</span>
+<span class="ln">print(round(sum(montos(diciembre)), 2))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">87.4</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ese 87,4 es la suma de los cinco gastos de diciembre, y no se creó ninguna lista en el camino. Cuando <code>sum</code> pide el primer valor, <code>montos</code> le pide un gasto a <code>del_mes</code>, este le pide uno a <code>convertir</code>, y este una línea a <code>leer_lineas</code>. Un gasto de noviembre se lee, se convierte, no pasa el filtro y se descarta; el siguiente se pide enseguida. Mira el orden en la figura.</p></div><figure class="fig fig-flujo" id="05-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 404" style="min-width:740px" role="img" aria-label="Dos formas de leer, convertir, filtrar y sumar los gastos. Arriba, con listas intermedias: cada etapa, leer, convertir, filtrar y sumar, espera a que la anterior termine y deja una lista completa: 12 líneas, 12 diccionarios y 5 gastos de diciembre, todas en memoria a la vez, hasta llegar a la suma, 87.4. Abajo, con generadores: la misma cadena de cuatro etapas, pero el sumar pide un valor, filtrar le pide uno a convertir y convertir le pide una línea a leer; cada gasto recorre la tubería de punta a punta y se descarta antes de pedir el siguiente, así que la memoria es de un gasto por etapa sin importar el tamaño del archivo.">
+<defs><marker id="p05f4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p05f4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p05f4-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p05f4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">CON LISTAS INTERMEDIAS: CADA ETAPA ESPERA A QUE LA ANTERIOR TERMINE</text>
+<rect x="40" y="44" width="130" height="44" rx="8" class="caja"/>
+<text x="105" y="63" class="t t-s t-b t-mono" text-anchor="middle">leer</text>
+
+<path d="M170 66H266" class="ln" marker-end="url(#p05f4-a)"/>
+<rect x="176" y="100" width="86" height="30" rx="6" class="c-red"/>
+<text x="219" y="119" class="t t-s" text-anchor="middle">lista de 12</text>
+<rect x="270" y="44" width="130" height="44" rx="8" class="caja"/>
+<text x="335" y="63" class="t t-s t-b t-mono" text-anchor="middle">convertir</text>
+
+<path d="M400 66H496" class="ln" marker-end="url(#p05f4-a)"/>
+<rect x="406" y="100" width="86" height="30" rx="6" class="c-red"/>
+<text x="449" y="119" class="t t-s" text-anchor="middle">lista de 12</text>
+<rect x="500" y="44" width="130" height="44" rx="8" class="caja"/>
+<text x="565" y="63" class="t t-s t-b t-mono" text-anchor="middle">filtrar</text>
+
+<path d="M630 66H726" class="ln" marker-end="url(#p05f4-a)"/>
+<rect x="636" y="100" width="86" height="30" rx="6" class="c-red"/>
+<text x="679" y="119" class="t t-s" text-anchor="middle">lista de 5</text>
+<rect x="730" y="44" width="130" height="44" rx="8" class="c-apl"/>
+<text x="795" y="63" class="t t-s t-b t-mono" text-anchor="middle">sumar</text>
+
+<text x="40" y="160" class="t t-s k-warm t-b">Tres listas existen a la vez en memoria. Con un millón de gastos, son tres millones de elementos.</text>
+<line x1="20" y1="184" x2="880" y2="184" class="ln ln-d"/>
+<text x="20" y="210" class="t t-xs t-m">CON GENERADORES: UN GASTO A LA VEZ, DE PUNTA A PUNTA</text>
+<rect x="40" y="226" width="130" height="44" rx="8" class="c-tra"/>
+<text x="105" y="253" class="t t-s t-b t-mono" text-anchor="middle">leer</text>
+<path d="M170 240H266" class="ln s-tra" marker-end="url(#p05f4-c)"/>
+<path d="M266 258H174" class="ln ln-d" marker-end="url(#p05f4-a)"/>
+<rect x="270" y="226" width="130" height="44" rx="8" class="c-tra"/>
+<text x="335" y="253" class="t t-s t-b t-mono" text-anchor="middle">convertir</text>
+<path d="M400 240H496" class="ln s-tra" marker-end="url(#p05f4-c)"/>
+<path d="M496 258H404" class="ln ln-d" marker-end="url(#p05f4-a)"/>
+<rect x="500" y="226" width="130" height="44" rx="8" class="c-tra"/>
+<text x="565" y="253" class="t t-s t-b t-mono" text-anchor="middle">filtrar</text>
+<path d="M630 240H726" class="ln s-tra" marker-end="url(#p05f4-c)"/>
+<path d="M726 258H634" class="ln ln-d" marker-end="url(#p05f4-a)"/>
+<rect x="730" y="226" width="130" height="44" rx="8" class="c-apl"/>
+<text x="795" y="253" class="t t-s t-b t-mono" text-anchor="middle">sumar</text>
+<text x="220" y="232" class="t t-s k-tra" text-anchor="middle">entrega</text>
+
+<text x="220" y="282" class="t t-s t-m" text-anchor="middle">pide</text>
+<text x="40" y="342" class="t t-s">El sumar pide un valor; filtrar le pide uno a convertir; convertir le pide una línea a leer.</text>
+<text x="40" y="362" class="t t-s">El gasto recorre la tubería de punta a punta y se descarta antes de pedir el siguiente.</text>
+<text x="40" y="386" class="t t-s t-b" style="fill:var(--good)">Memoria: un gasto en cada etapa, sin importar si el archivo tiene 12 líneas o doce millones.</text>
+</svg></div><figcaption><b>Con listas intermedias y con generadores.</b> Arriba, la misma tarea hecha con listas: <code>leer</code>, <code>convertir</code>, <code>filtrar</code> y <code>sumar</code>, y entre cada etapa una lista completa en memoria (12 líneas, 12 diccionarios, 5 gastos de diciembre) hasta llegar a 87.4. Abajo, las mismas cuatro etapas como generadores: el que suma pide un valor, <code>filtrar</code> le pide uno a <code>convertir</code> y este una línea a <code>leer</code>; flechas llenas llevan el valor hacia adelante y flechas punteadas llevan el pedido hacia atrás. Cada gasto recorre la tubería de punta a punta antes de que se pida el siguiente.</figcaption></figure><div class="prose"><p>Las mismas etapas se pueden escribir con expresiones generadoras en una línea cada una. Es la forma más corta cuando cada etapa es una comprensión:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">filas = (linea.split(",") for linea in TEXTO.splitlines()[1:])</span>
+<span class="ln">comida = (float(f[3]) for f in filas if f[2] == "comida")</span>
+<span class="ln">print(round(sum(comida), 2))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">129.25</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es el total de los cuatro gastos de comida del registro (129,25 USD), con la misma tubería de dos etapas. Funciones generadoras o expresiones: las funciones se usan cuando la etapa necesita varias líneas o variables que recordar; las expresiones, cuando cabe en una línea.</p><p>El registro final del curso usa exactamente esta idea. En <code>registro/almacen.py</code> del proyecto <code>gastos</code>, <code>leer_gastos</code> es un generador que produce cada gasto del archivo de a uno, y en <code>registro/reportes.py</code>, <code>del_mes</code> devuelve una expresión generadora. Los reportes del <a href="https://aaramirez.github.io/programacion-python/11-proyecto-final.html" target="_blank" rel="noopener">capítulo 11</a> los encadenan igual que acabas de hacer.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre la tubería y rómpela a propósito</h3></div><p>Necesitas el proyecto <code>gastos</code> (descarga <a href="gastos.zip">gastos.zip</a>, descomprímelo y abre una terminal en la carpeta <code>gastos</code>) y Python 3.11 o más nuevo (si todavía no lo tienes, el <a href="https://aaramirez.github.io/programacion-python/08-entornos-virtuales-y-pip.html" target="_blank" rel="noopener">capítulo 8</a> explica cómo instalarlo; hasta entonces puedes usar el editor de la página).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py cap05_iteradores_y_generadores/04_generador.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py cap05_iteradores_y_generadores/07_cadena_de_generadores.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py cap05_iteradores_y_generadores/11_leer_archivo.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 cap05_iteradores_y_generadores/04_generador.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cap05_iteradores_y_generadores/07_cadena_de_generadores.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cap05_iteradores_y_generadores/11_leer_archivo.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Después de correr los tres, abre <code>07_cadena_de_generadores.py</code> en tu editor y cambia <code>"2026-12"</code> por <code>"2026-11"</code>. Corre el segundo otra vez.</span></li><li><span>En <code>11_leer_archivo.py</code>, cambia el filtro del mes por uno que no exista, como <code>"2027-01"</code>, y corre el tercero.</span></li></ol><p>Una aclaración: <code>11_leer_archivo.py</code> usa <code>open</code> y <code>csv</code> para leer <code>datos/gastos.csv</code>, dos cosas que se explican en el <a href="https://aaramirez.github.io/programacion-python/09-archivos.html" target="_blank" rel="noopener">capítulo 9</a>. Por ahora basta saber que <code>leer_gastos</code> es el mismo generador de antes, solo que ahora saca las filas de un archivo.</p><p><b>Qué observar:</b> <code>04_generador.py</code> imprime los mensajes del generador intercalados con los valores, y el orden muestra que el cuerpo de la función corre de a un tramo por cada <code>next</code>. <code>07_cadena_de_generadores.py</code> imprime <code>87.4</code> y <code>129.25</code>; con noviembre, la primera suma cambia a <code>188.59</code>, el total de ese mes (188,59 USD), y la de comida no cambia, porque no usa el filtro del mes. <code>11_leer_archivo.py</code> imprime <code>generator</code> (el tipo del objeto que devuelve <code>leer_gastos</code>) y <code>87.4</code>; con un mes sin gastos, la suma es <code>0</code>: un generador que no produce nada no es un error, es una secuencia vacía.</p></div></section>
+<section><h2><code>itertools</code>: <code>islice</code>, <code>chain</code>, <code>groupby</code> y compañía</h2><div class="prose"><p>Python trae una caja de herramientas para trabajar con iteradores: el módulo <b><code>itertools</code></b>, de la biblioteca estándar (el <a href="https://aaramirez.github.io/programacion-python/07-modulos-y-paquetes.html" target="_blank" rel="noopener">capítulo 7</a> explica qué es un módulo y cómo se importa). Todas sus funciones devuelven iteradores perezosos, así que se encadenan con los generadores que ya escribiste. Estas son las que más se usan con el registro:</p><div class="tbl"><table><thead><tr><th>Función</th><th>Qué hace</th><th>Ejemplo con los gastos</th></tr></thead><tbody><tr><td><code>islice(it, n)</code></td><td>Solo los primeros <code>n</code> valores de cualquier iterable, también de un generador sin fin</td><td>Los tres primeros gastos del archivo</td></tr><tr><td><code>chain(a, b)</code></td><td>Recorre varios iterables como si fuera uno solo, sin copiarlos</td><td>Los gastos de noviembre y los de diciembre juntos</td></tr><tr><td><code>count(1)</code></td><td>Una sucesión infinita: 1, 2, 3…</td><td>Numerar los gastos</td></tr><tr><td><code>groupby(it, key)</code></td><td>Junta los elementos <b>consecutivos</b> con la misma clave</td><td>Los gastos de cada mes</td></tr></tbody></table></div><p>El programa <code>08_itertools.py</code> las usa con los montos y los gastos del registro:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from itertools import chain, count, groupby, islice</span>
+<span class="ln"></span>
+<span class="ln">montos = [42.30, 25.00, 31.75, 8.90, 12.00, 38.65]</span>
+<span class="ln">print(list(islice(montos, 3)))</span>
+<span class="ln">print(list(chain([42.30, 25.00, 31.75], [45.10, 6.40])))</span>
+<span class="ln">print(list(islice(count(1), 5)))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">[42.3, 25.0, 31.75]</span>
+<span class="ln">[42.3, 25.0, 31.75, 45.1, 6.4]</span>
+<span class="ln">[1, 2, 3, 4, 5]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>count(1)</code> no termina nunca, y por eso <code>islice</code> es útil: le pone un tope a una sucesión sin fin. Eso solo es posible porque <code>count</code> es perezoso; con una lista infinita, el programa se quedaría sin memoria.</p><p><code>groupby</code> tiene una condición que sorprende la primera vez: <b>agrupa elementos que están seguidos</b>, no todos los que tienen la misma clave. Con los gastos en orden de fecha, agrupar por mes funciona, porque los de un mismo mes ya están juntos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">for mes, grupo in groupby(gastos, key=lambda g: g["fecha"][:7]):</span>
+<span class="ln">    print(mes, round(sum(g["monto"] for g in grupo), 2))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">2026-11 80.95</span>
+<span class="ln">2026-12 54.7</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(Son los cinco gastos de ejemplo del programa, no los doce.) En cambio, agrupar por categoría sin ordenar da <code>comida 3</code>, <code>transporte 1</code> y de nuevo <code>comida 1</code>: la última comida quedó separada de las otras por un gasto de transporte, y <code>groupby</code> la trata como un grupo aparte. La solución es ordenar primero por esa clave, con <code>sorted(gastos, key=…)</code>, lo que ya sabes del capítulo 3, o usar un diccionario con <code>defaultdict</code>, como en el <a href="https://aaramirez.github.io/programacion-python/04-diccionarios-y-conjuntos.html" target="_blank" rel="noopener">capítulo 4</a>, que no depende del orden.</p></div><figure class="fig fig-esquema" id="05-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:740px" role="img" aria-label="Tres herramientas del módulo itertools aplicadas a los gastos. islice de montos y 3 entrega solo los tres primeros de seis montos y no mira el resto. chain de noviembre y diciembre recorre dos colecciones como una sola, con los montos 42.30, 25.00 y 31.75 seguidos de 45.10 y 6.40. groupby de gastos con la categoría como clave junta los elementos consecutivos con la misma clave: de la secuencia comida, comida, comida, transporte, comida salen tres grupos, comida con tres, transporte con uno y comida con uno. Aviso: groupby solo junta los elementos que están seguidos, así que hay que ordenar los datos por la clave primero.">
+<defs><marker id="p05f6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p05f6-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p05f6-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p05f6-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">TRES HERRAMIENTAS DE itertools, CON LOS GASTOS</text>
+<text x="20" y="56" class="t t-mono t-b">islice(montos, 3)</text>
+<rect x="240" y="40" width="72" height="30" rx="5" class="c-apl"/>
+<text x="276" y="60" class="t t-s t-mono" text-anchor="middle">42.30</text>
+<rect x="318" y="40" width="72" height="30" rx="5" class="c-apl"/>
+<text x="354" y="60" class="t t-s t-mono" text-anchor="middle">25.00</text>
+<rect x="396" y="40" width="72" height="30" rx="5" class="c-apl"/>
+<text x="432" y="60" class="t t-s t-mono" text-anchor="middle">31.75</text>
+<rect x="474" y="40" width="72" height="30" rx="5" class="caja" style="stroke-dasharray:4 3"/>
+<text x="510" y="60" class="t t-s t-mono t-m" text-anchor="middle">8.90</text>
+<rect x="552" y="40" width="72" height="30" rx="5" class="caja" style="stroke-dasharray:4 3"/>
+<text x="588" y="60" class="t t-s t-mono t-m" text-anchor="middle">12.00</text>
+<rect x="630" y="40" width="72" height="30" rx="5" class="caja" style="stroke-dasharray:4 3"/>
+<text x="666" y="60" class="t t-s t-mono t-m" text-anchor="middle">38.65</text>
+<text x="240" y="90" class="t t-s t-m">solo los tres primeros; el resto ni se mira (y funciona también con un generador sin fin)</text>
+<text x="20" y="140" class="t t-mono t-b">chain(noviembre, diciembre)</text>
+<rect x="240" y="124" width="72" height="30" rx="5" class="c-enl"/>
+<text x="276" y="144" class="t t-s t-mono" text-anchor="middle">42.30</text>
+<rect x="318" y="124" width="72" height="30" rx="5" class="c-enl"/>
+<text x="354" y="144" class="t t-s t-mono" text-anchor="middle">25.00</text>
+<rect x="396" y="124" width="72" height="30" rx="5" class="c-enl"/>
+<text x="432" y="144" class="t t-s t-mono" text-anchor="middle">31.75</text>
+<rect x="474" y="124" width="72" height="30" rx="5" class="c-fis"/>
+<text x="510" y="144" class="t t-s t-mono" text-anchor="middle">45.10</text>
+<rect x="552" y="124" width="72" height="30" rx="5" class="c-fis"/>
+<text x="588" y="144" class="t t-s t-mono" text-anchor="middle">6.40</text>
+<text x="240" y="174" class="t t-s t-m">dos colecciones recorridas como una sola, sin copiar nada a una lista nueva</text>
+<text x="20" y="224" class="t t-mono t-b">groupby(gastos, clave)</text>
+<rect x="240" y="208" width="114" height="30" rx="5" class="c-apl"/>
+<text x="297" y="228" class="t t-s t-mono" text-anchor="middle">comida</text>
+<rect x="360" y="208" width="114" height="30" rx="5" class="c-apl"/>
+<text x="417" y="228" class="t t-s t-mono" text-anchor="middle">comida</text>
+<rect x="480" y="208" width="114" height="30" rx="5" class="c-apl"/>
+<text x="537" y="228" class="t t-s t-mono" text-anchor="middle">comida</text>
+<rect x="600" y="208" width="114" height="30" rx="5" class="c-tra"/>
+<text x="657" y="228" class="t t-s t-mono" text-anchor="middle">transporte</text>
+<rect x="720" y="208" width="114" height="30" rx="5" class="c-apl"/>
+<text x="777" y="228" class="t t-s t-mono" text-anchor="middle">comida</text>
+<path d="M240 246H594" class="ln s-apl" style="stroke-width:2"/>
+<path d="M600 246H714" class="ln s-tra" style="stroke-width:2"/>
+<path d="M720 246H834" class="ln s-apl" style="stroke-width:2"/>
+<text x="417" y="264" class="t t-s" text-anchor="middle">grupo 1: comida (3)</text>
+<text x="657" y="264" class="t t-s" text-anchor="middle">grupo 2: transporte (1)</text>
+<text x="777" y="264" class="t t-s" text-anchor="middle">grupo 3: comida (1)</text>
+<rect x="20" y="292" width="860" height="52" rx="8" class="c-red"/>
+<text x="36" y="314" class="t t-s t-b k-red">Cuidado: groupby junta solo los elementos que están seguidos.</text>
+<text x="36" y="333" class="t t-s">Los datos con la misma clave deben estar juntos (ordénalos con sorted(…, key=…) primero), o salen varios grupos «comida».</text>
+</svg></div><figcaption><b>Tres herramientas de <code>itertools</code>.</b> <code>islice(montos, 3)</code>: seis cajas de montos, de las que solo las tres primeras se entregan. <code>chain(noviembre, diciembre)</code>: dos grupos de cajas, de colores distintos, recorridos como una sola fila. <code>groupby(gastos, clave)</code>: cinco gastos seguidos, con categorías «comida», «comida», «comida», «transporte», «comida», que forman tres grupos: comida (3), transporte (1) y comida (1). Un aviso abajo recuerda que <code>groupby</code> solo junta lo consecutivo y que hay que ordenar antes.</figcaption></figure><div class="prose"><p>El módulo tiene más herramientas, como <code>takewhile</code> y <code>accumulate</code>, y recetas para dividir en bloques o combinar. La <a href="https://docs.python.org/es/3/library/itertools.html" target="_blank" rel="noopener">documentación de <code>itertools</code></a> las lista todas con su equivalente en Python, y vale la pena leerla una vez: muchas veces lo que estás por escribir a mano ya está hecho.</p></div></section>
+<section><h2>Cuándo conviene un generador y cuándo una lista</h2><div class="prose"><p>Los generadores no reemplazan a las listas: resuelven un problema distinto. El programa <code>09_se_agota.py</code> muestra la diferencia más importante en cuatro líneas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">montos = [45.10, 6.40, 14.20]</span>
+<span class="ln">como_lista = [m for m in montos]</span>
+<span class="ln">como_generador = (m for m in montos)</span>
+<span class="ln">print(sum(como_lista), sum(como_lista))</span>
+<span class="ln">print(sum(como_generador), sum(como_generador))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">65.7 65.7</span>
+<span class="ln">65.7 0</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La lista se puede recorrer las veces que quieras. El generador, una vez. Además, el generador no tiene <code>len()</code> ni índices: no puedes preguntar cuántos gastos tiene ni pedir el tercero, porque no existen hasta que los pides. Para eso hay que armar una lista con <code>list(generador)</code>, y entonces se paga la memoria.</p></div><figure class="fig fig-comparacion" id="05-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 366" style="min-width:740px" role="img" aria-label="Comparación entre una lista y un generador. La lista guarda los N elementos a la vez, se recorre las veces que quieras, tiene len, índices y rebanadas, se puede ordenar, invertir y modificar, y se ve completa al depurar. El generador guarda un elemento a la vez y dónde va, con los demás sin calcular; se recorre una sola vez, no tiene len ni índices, sirve para datos enormes o sin fin y se encadena con otros generadores. Regla práctica: si los datos se pasan una vez y de largo, para sumar, contar, filtrar o escribir, un generador; si hay que volver a ellos, saber cuántos son u ordenarlos, una lista.">
+<defs><marker id="p05f5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p05f5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p05f5-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p05f5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">LISTA O GENERADOR: LO QUE GUARDA CADA UNO Y CUÁNDO ELEGIRLO</text>
+<rect x="20" y="44" width="420" height="200" rx="10" class="c-red"/>
+<text x="36" y="70" class="t t-b k-red">lista (o comprensión con [ ])</text>
+<rect x="36" y="84" width="32" height="30" rx="4" class="caja"/>
+<rect x="72" y="84" width="32" height="30" rx="4" class="caja"/>
+<rect x="108" y="84" width="32" height="30" rx="4" class="caja"/>
+<rect x="144" y="84" width="32" height="30" rx="4" class="caja"/>
+<rect x="180" y="84" width="32" height="30" rx="4" class="caja"/>
+<rect x="216" y="84" width="32" height="30" rx="4" class="caja"/>
+<rect x="252" y="84" width="32" height="30" rx="4" class="caja"/>
+<text x="292" y="104" class="t t-b">…</text>
+<text x="36" y="138" class="t t-s t-b">guarda los N elementos a la vez</text>
+<text x="36" y="164" class="t t-s">• se recorre las veces que quieras</text>
+<text x="36" y="184" class="t t-s">• tiene len(), índices y rebanadas</text>
+<text x="36" y="204" class="t t-s">• se puede ordenar, invertir y modificar</text>
+<text x="36" y="224" class="t t-s">• se ve completa al depurar: print(lista)</text>
+<rect x="460" y="44" width="420" height="200" rx="10" class="c-tra"/>
+<text x="476" y="70" class="t t-b k-tra">generador (o expresión con ( ))</text>
+<rect x="476" y="84" width="32" height="30" rx="4" class="c-apl"/>
+<rect x="516" y="84" width="120" height="30" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text x="576" y="104" class="t t-s t-m" text-anchor="middle">los demás: sin calcular</text>
+<text x="476" y="138" class="t t-s t-b">guarda un elemento a la vez (y dónde va)</text>
+<text x="476" y="164" class="t t-s">• se recorre una sola vez</text>
+<text x="476" y="184" class="t t-s">• no tiene len() ni índices</text>
+<text x="476" y="204" class="t t-s">• sirve para datos enormes o sin fin</text>
+<text x="476" y="224" class="t t-s">• se encadena con otros generadores</text>
+<rect x="20" y="268" width="860" height="80" rx="8" class="caja"/>
+<text x="36" y="292" class="t t-s t-b">Regla práctica</text>
+<text x="36" y="314" class="t t-s">Si vas a pasar los datos una vez y de largo (sumar, contar, filtrar, escribir): generador.</text>
+<text x="36" y="334" class="t t-s">Si necesitas volver a ellos, saber cuántos son u ordenarlos: lista (list(generador) la arma cuando haga falta).</text>
+</svg></div><figcaption><b>Lista o generador.</b> Dos columnas. La lista guarda los N elementos a la vez, se recorre las veces que quieras, tiene <code>len()</code>, índices y rebanadas, se puede ordenar, invertir y modificar, y se ve completa al depurar. El generador guarda un solo elemento a la vez y dónde va; se recorre una sola vez, no tiene <code>len()</code> ni índices, sirve para datos enormes o sin fin y se encadena con otros generadores. Abajo, la regla práctica: generador si los datos se recorren una vez y de largo (sumar, contar, filtrar, escribir); lista si hay que volver a ellos, contarlos u ordenarlos.</figcaption></figure><div class="prose"><p>La ventaja del generador es la memoria. El programa <code>10_memoria.py</code> la mide. Simula un millón de gastos con una fórmula (no son datos reales), los suma con una lista y con un generador, y mide con <code>tracemalloc</code>, el módulo de la biblioteca estándar que sigue la memoria que reserva Python, cuánta memoria llegó a usar en el punto más alto cada uno. En esta máquina, con Python 3.12, el resultado fue este:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">total con lista:     45994960.0</span>
+<span class="ln">total con generador: 45994960.0</span>
+<span class="ln">memoria pico, lista:        216.4 MB</span>
+<span class="ln">memoria pico, generador:    0.001 MB</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los dos dan el mismo total. La lista llegó a unos 216 MB porque tuvo un millón de diccionarios a la vez; el generador, a un solo gasto por vez, alrededor de 1 KB. Tu cifra será otra, porque depende de la versión de Python y del computador. Por ejemplo, el laboratorio de abajo corre Python 3.14 dentro del navegador y da unos 128 MB para la lista, mientras que la terminal con Python 3.12 da unos 216 MB. Los dos números son correctos: cambian con la versión y con la máquina, y lo que no cambia es la diferencia enorme con el generador.</p></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Memoria con lista frente a generador: procesa un millón de gastos simulados y compara la memoria usada</h3></div><p class="hint">Elige cuántos gastos simulados procesar, de 10.000 a un millón, y pulsa «Medir». El laboratorio ejecuta Python en tu navegador y mide con <code>tracemalloc</code> el punto más alto de memoria de dos programas que dan el mismo total: uno junta todos los gastos en una lista y el otro los produce de a uno. Las barras comparan las dos cifras. Con un millón puede tardar varios segundos, porque Python en el navegador es más lento que en tu terminal.</p><style>
+[id="05-lab-2"] .p05b-cod{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:500 .8rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="05-lab-2"] .p05b-barras{display:grid;gap:10px}
+[id="05-lab-2"] .p05b-fila{display:grid;grid-template-columns:minmax(6.5em,9em) minmax(0,1fr) minmax(5.5em,8em);gap:8px;align-items:center}
+[id="05-lab-2"] .p05b-fila b{font:700 .84rem var(--f-display)}
+[id="05-lab-2"] .p05b-pista{height:26px;border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
+[id="05-lab-2"] .p05b-barra{display:block;height:100%;min-width:3px;width:0;transition:width .4s}
+[id="05-lab-2"] .p05b-lista .p05b-barra{background:var(--warm)}
+[id="05-lab-2"] .p05b-gen .p05b-barra{background:var(--good)}
+[id="05-lab-2"] .p05b-val{font:600 .84rem var(--f-mono);text-align:right}
+@media (prefers-reduced-motion:reduce){[id="05-lab-2"] .p05b-barra{transition:none}}
+</style>
+<p class="hint">Los gastos se <b>simulan</b> con una fórmula (no son datos reales) y se suman de dos maneras. La memoria se mide de verdad con <code>tracemalloc</code>, dentro de Python en tu navegador: el número cambia de un computador a otro, la proporción no.</p>
+<div class="ctls">
+  <label class="ctl">Cantidad de gastos <output class="p05b-out">100 000</output><input type="range" class="p05b-n" min="0" max="3" value="1" step="1" aria-label="Cantidad de gastos simulados"></label>
+</div>
+<pre class="p05b-cod" aria-label="Los dos programas">con_lista():
+    todos = list(gastos_simulados(N))
+    return sum(g["monto"] for g in todos)
+
+con_generador():
+    return sum(g["monto"] for g in gastos_simulados(N))</pre>
+<div class="btns">
+  <button type="button" class="primary p05b-medir">Medir</button>
+  <span class="hint p05b-estado" aria-live="polite"></span>
+</div>
+<div class="p05b-barras">
+  <div class="p05b-fila p05b-lista"><b>Con lista</b><span class="p05b-pista"><i class="p05b-barra"></i></span><span class="p05b-val">—</span></div>
+  <div class="p05b-fila p05b-gen"><b>Con generador</b><span class="p05b-pista"><i class="p05b-barra"></i></span><span class="p05b-val">—</span></div>
+</div>
+<div class="readout texto" aria-live="polite"><span class="p05b-lectura">Elige la cantidad y pulsa «Medir». Los dos programas dan el mismo total; lo que cambia es cuánta memoria necesitan.</span></div></div><div class="prose"><p>Con eso puedes decidir. <b>Un generador conviene</b> cuando los datos son muchos o no se sabe cuántos son (un archivo grande, una consulta con miles de filas, una sucesión sin fin), cuando se recorren una sola vez y de largo (sumar, contar, filtrar, escribir en otro archivo), y cuando varias etapas se encadenan. <b>Una lista conviene</b> cuando los datos son pocos, cuando hay que recorrerlos varias veces, cuando necesitas <code>len()</code>, índices, ordenar o modificar, y cuando vas a depurar y quieres ver todos los valores con un <code>print</code>. En caso de duda, empieza con una lista, que es lo más simple, y pasa a un generador cuando midas que la memoria o el tiempo de arranque son un problema. Un generador mal usado, que alguien recorre dos veces sin saberlo, produce errores silenciosos como la segunda suma de 0.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mide cuánta memoria te ahorra un generador</h3></div><p>Con el proyecto <code>gastos</code> abierto en una terminal (y Python 3.11 o más nuevo: si todavía no lo tienes, el <a href="https://aaramirez.github.io/programacion-python/08-entornos-virtuales-y-pip.html" target="_blank" rel="noopener">capítulo 8</a> explica cómo instalarlo), corre dos programas. El segundo simula un millón de gastos y tarda unos segundos; no escribe nada en tu computador.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py cap05_iteradores_y_generadores/09_se_agota.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py cap05_iteradores_y_generadores/10_memoria.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 cap05_iteradores_y_generadores/09_se_agota.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cap05_iteradores_y_generadores/10_memoria.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee las cuatro primeras líneas de la salida del primero y compara las dos sumas del generador.</span></li><li><span>En <code>10_memoria.py</code>, cambia <code>N = 1_000_000</code> por <code>N = 100_000</code> y corre otra vez.</span></li></ol><p><b>Qué observar:</b> en el primero, <code>generador, segunda vez: 0</code>: el generador ya se gastó. En el segundo, los dos totales coinciden y la memoria pico de la lista es de cientos de MB mientras la del generador es una fracción de MB. Con 100 000, la memoria de la lista baja a la décima parte, más o menos (en esta máquina, de 216 a 21,6 MB): crece con la cantidad. La del generador no cambia: sigue en una fracción de MB con cualquier cantidad.</p></div><div class="ml"><b>En la práctica</b><p><b>Procesar un archivo que no cabe en memoria.</b> Los registros de actividad de un servidor, el archivo de movimientos de un banco o la exportación de un sistema pueden pesar varios gigabytes: más que la memoria del computador. Nadie los carga completos. Se leen línea por línea, y cada línea pasa por una tubería que la valida, la convierte, la filtra y la suma. Es exactamente la forma de este capítulo, y la razón por la que un <code>for linea in archivo</code> de Python no carga el archivo entero. Las bibliotecas de análisis de datos, como pandas, ofrecen lo mismo con otro nombre: leer un CSV por trozos (el parámetro <code>chunksize</code>) y procesar cada trozo antes de pedir el siguiente.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Producir los datos a medida que se necesitan, no todos de una vez.</b> Un <b>iterable</b> sabe entregar un <b>iterador</b>, el cursor que recuerda por dónde va; <code>iter()</code> lo pide, <code>next()</code> avanza de a uno y <code>StopIteration</code> avisa que se acabó. Un <code>for</code> es eso: <code>iter</code> una vez y <code>next</code> hasta que llega <code>StopIteration</code>, y por eso funciona igual con listas, textos, diccionarios y archivos. Un <b>generador</b> es la forma corta de escribir un iterador: una función con <code>yield</code> que se pausa en cada valor, recuerda sus variables y continúa donde se quedó; llamarla no ejecuta nada. Una <b>expresión generadora</b>, con paréntesis, es la comprensión perezosa. Los generadores se encadenan en una tubería que lee, convierte, filtra y suma un gasto a la vez, sin listas intermedias, y <code>itertools</code> agrega <code>islice</code>, <code>chain</code>, <code>groupby</code> y más (con <code>groupby</code>, ordenar antes). Un generador se recorre una sola vez y no tiene <code>len()</code> ni índices: sirve para datos grandes que se recorren de largo, y una lista, para datos que se consultan, cuentan u ordenan. En el capítulo siguiente das el paso de organizar los datos: tus propios tipos, con clases, para que el gasto deje de ser un diccionario sin nombre.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre un iterable y un iterador?</summary><p>El iterable guarda los datos y sabe entregar un iterador (con <code>iter</code>); el iterador recuerda por dónde va y entrega un valor por cada <code>next</code>. Una lista es iterable; su <code>iter()</code> es un iterador nuevo cada vez.</p></details><details><summary>Un iterador de cinco valores recibe seis <code>next()</code> seguidos. ¿Qué pasa en el sexto?</summary><p>Lanza <code>StopIteration</code>, el aviso de que no quedan valores. Con <code>next(it, valor_por_defecto)</code> se devuelve ese valor en lugar de lanzar la excepción.</p></details><details><summary>Escribes <code>g = montos_de_diciembre()</code> con un generador que imprime «arranca» al empezar. ¿Se imprime «arranca» en esa línea?</summary><p>No. Llamar a una función generadora crea el generador sin ejecutar su cuerpo; «arranca» sale en el primer <code>next(g)</code>.</p></details><details><summary>¿Cuánto da la segunda <code>sum(generador)</code> sobre un generador que ya se recorrió una vez?</summary><p>Da 0: el generador ya se gastó. Se recorre una sola vez; para volver a recorrerlo hay que crear otro.</p></details><details><summary>¿Qué cambia entre <code>[m * 2 for m in montos]</code> y <code>(m * 2 for m in montos)</code>?</summary><p>La primera arma una lista completa, de una vez; la segunda es una expresión generadora que calcula cada valor solo cuando se lo piden y no guarda los demás.</p></details><details><summary>Quieres agrupar los gastos por categoría con <code>groupby</code>, pero salen dos grupos «comida». ¿Qué falló y cómo se arregla?</summary><p><code>groupby</code> solo junta elementos consecutivos, y los gastos de comida no estaban seguidos. Se arregla ordenando antes por la misma clave, con <code>sorted(gastos, key=…)</code>.</p></details><details><summary>¿Cuándo es mejor una lista que un generador?</summary><p>Cuando los datos son pocos, hay que recorrerlos varias veces, o necesitas <code>len()</code>, índices, ordenar o modificar.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>Escribir un iterador a mano, con una clase que define <code>__iter__</code> y <code>__next__</code>, es largo. ¿Cómo se ve ese código y por qué casi siempre conviene un generador?<small>Pista: busca «Python iterator class __next__» en el tutorial de docs.python.org.</small></li><li>¿Para qué sirve <code>yield from</code> y cuándo se agregó a Python?<small>Pista: busca «PEP 380 yield from».</small></li><li>Un generador también puede recibir valores con <code>send()</code>. ¿Qué es una corrutina (<i>coroutine</i>) y en qué se parece a un generador?<small>Pista: busca «generator send Python coroutine».</small></li><li><code>sys.getsizeof</code> dice que una lista de un millón de diccionarios pesa unos 8 MB, y <code>tracemalloc</code> mide cientos de MB. ¿Por qué no coinciden?<small>Pista: busca «sys.getsizeof shallow size».</small></li><li>¿Qué hace <code>itertools.tee</code> y por qué puede gastar tanta memoria como una lista?<small>Pista: lee <code>tee</code> en la documentación del módulo <code>itertools</code>.</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/tutorial/classes.html#iterators" target="_blank" rel="noopener">Iteradores y generadores en el tutorial de Python <small>las secciones sobre iteradores, generadores y expresiones generadoras, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/itertools.html" target="_blank" rel="noopener">El módulo itertools <small>todas las herramientas con su descripción y su equivalente en Python, en español</small></a><a class="vid" href="https://peps.python.org/pep-0255/" target="_blank" rel="noopener">PEP 255: generadores simples <small>la propuesta de 2001 que agregó <code>yield</code> a Python, en inglés</small></a><a class="vid" href="https://peps.python.org/pep-0289/" target="_blank" rel="noopener">PEP 289: expresiones generadoras <small>la propuesta que agregó los paréntesis perezosos, en inglés</small></a><a class="vid" href="https://pythontutor.com/" target="_blank" rel="noopener">Python Tutor <small>el visualizador gratuito y sin registro que dibuja la ejecución paso a paso, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="05-lab-1"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const PROGRAMAS=[
+    {gen:'montos_de_diciembre',codigo:
+'def montos_de_diciembre():\n    print("  generador: arranca")\n    yield 45.10\n    print("  generador: sigue")\n    yield 6.40\n    print("  generador: termina")\n\n\ng = montos_de_diciembre()\nprint("creado")\na = next(g)\nprint("primero:", a)\nb = next(g)\nprint("segundo:", b)\nfor resto in g:\n    print("resto:", resto)\n'},
+    {gen:'acumulado',codigo:
+'def acumulado(montos):\n    total = 0\n    for monto in montos:\n        total = total + monto\n        yield round(total, 2)\n\n\ng = acumulado([45.10, 6.40, 14.20])\nprint(next(g))\nprint(next(g))\nprint(next(g))\n'},
+    {gen:'mayores',codigo:
+'def mayores(montos, minimo):\n    for m in montos:\n        if m > minimo:\n            yield m\n\n\ng = mayores([45.10, 6.40, 14.20, 3.20], 10)\nprint(next(g))\nprint(next(g))\nprint(next(g))\n'}
+  ];
+  let actual=0;
+  const t=FP.traza($('.p05a-tr'),{codigo:PROGRAMAS[0].codigo,filas:16,alPaso:pintarEstado});
+  const botones=raiz.querySelectorAll('.p05a-prog button');
+  function esYield(p){const li=raiz.querySelectorAll('.fp-tr-lista li')[p.linea-1];return p.evento==='retorno'&&!!li&&/^\s*yield\b/.test(li.textContent);}
+  let paso=0;
+  function pintarEstado(p,i,r){
+    paso=i;
+    const gen=PROGRAMAS[actual].gen,cima=p.pila[p.pila.length-1];
+    const dentro=p.pila.length>1&&cima.funcion===gen;
+    let entregados=0;
+    for(let k=0;k<=i;k++)if(esYield(r.pasos[k]))entregados++;
+    const hayGen=r.pasos.slice(0,i+1).some(q=>q.pila.some(m=>m.funcion===gen));
+    const ultimo=i===r.pasos.length-1;
+    const f1=$('.p05a-f1');
+    f1.className='p05a-ficha p05a-f1'+(dentro?' p05a-corre':(hayGen?' p05a-pausa':''))+(ultimo?' p05a-fin':'');
+    $('.p05a-quien').textContent=ultimo?(r.error?'el programa terminó con un error':'el programa terminó'):dentro?(esYield(p)?'el generador (entrega un valor)':'el generador (corriendo)'):'tu programa (el generador espera)';
+    $('.p05a-n').textContent=String(entregados);
+    let vars='(no existe todavía)';
+    if(dentro){const v=cima.variables,ks=Object.keys(v);vars=ks.length?ks.map(k=>k+' = '+v[k]).join(', '):'(sin variables)';}
+    else if(hayGen){
+      let ult=null;for(let k=i;k>=0;k--){const m=r.pasos[k].pila.find(q=>q.funcion===gen);if(m){ult=m;break;}}
+      const ks=ult?Object.keys(ult.variables):[];vars=ks.length?ks.map(k=>k+' = '+ult.variables[k]).join(', ')+' (guardadas)':'(sin variables)';
+    }
+    $('.p05a-vars').textContent=vars;
+    let txt;
+    if(ultimo&&r.error&&r.error.tipo==='StopIteration')txt='<span class="warn">StopIteration.</span> Pediste un valor y el generador ya no tenía más: llegó al final de su función sin encontrar otro <code>yield</code>. Un <code>for</code> atrapa este aviso y termina en silencio; un <code>next()</code> suelto lo deja pasar.';
+    else if(ultimo)txt='<span class="ok">Terminó.</span> El generador entregó '+entregados+' valores y el <code>for</code> (o el final del programa) cerró el recorrido.';
+    else if(esYield(p))txt='<span class="ok">yield: entrega '+FP.esc(p.valor)+' y se pausa.</span> La función no termina: queda congelada en esta línea con sus variables. El valor sale hacia quien llamó, que sigue con la línea siguiente de su programa.';
+    else if(dentro)txt='El generador corre la línea '+p.linea+'. Está avanzando desde el último punto donde se pausó (o desde el principio, si es el primer <code>next</code>).';
+    else if(hayGen)txt='Tu programa tiene el control (línea '+p.linea+'). El generador está <b>pausado</b>: no hace nada hasta el próximo <code>next(g)</code>. Ya entregó '+entregados+' valores.';
+    else txt='Tu programa corre la línea '+p.linea+'. Todavía no se creó el generador, o se acaba de crear sin ejecutar nada de su cuerpo.';
+    $('.p05a-lectura').innerHTML=txt;
+    $('.p05a-sig').disabled=false;$('.p05a-fin').disabled=ultimo;
+  }
+  $('.p05a-sig').addEventListener('click',()=>{
+    const r=t.resultado();if(!r)return;
+    const i=paso;
+    for(let k=i+1;k<r.pasos.length;k++){if(esYield(r.pasos[k])){t.ir_a(k);return;}}
+    t.ir_a(r.pasos.length-1);
+  });
+  $('.p05a-fin').addEventListener('click',()=>{const r=t.resultado();if(r)t.ir_a(r.pasos.length-1);});
+  botones.forEach(b=>b.addEventListener('click',()=>{
+    actual=+b.dataset.p;
+    botones.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    const ed=raiz.querySelector('.fp-tr-ed');if(ed&&!ed.hidden)ed.click();
+    t.poner(PROGRAMAS[actual].codigo);
+    $('.p05a-sig').disabled=true;$('.p05a-fin').disabled=true;
+    $('.p05a-quien').textContent='nadie todavía';$('.p05a-n').textContent='0';$('.p05a-vars').textContent='(no existe todavía)';
+    $('.p05a-f1').className='p05a-ficha p05a-f1';
+    $('.p05a-lectura').textContent='Programa cambiado. Pulsa «Ejecutar paso a paso».';
+  }));
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="05-lab-2"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const CANTIDADES=[10000,100000,300000,1000000];
+  const miles=n=>n.toLocaleString('es-ES').replace(/ /g,' ');
+  const PY=String.raw`
+import json, tracemalloc, time
+
+def _p05_gastos_simulados(n):
+    for i in range(n):
+        yield {"dia": i % 28 + 1, "monto": 1 + (i * 7919 % 9000) / 100}
+
+def _p05_pico(funcion):
+    tracemalloc.start()
+    t0 = time.time()
+    resultado = funcion()
+    seg = time.time() - t0
+    _, maximo = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    return resultado, maximo, seg
+
+def _p05_medir(n):
+    def con_lista():
+        todos = list(_p05_gastos_simulados(n))
+        return round(sum(g["monto"] for g in todos), 2)
+    def con_generador():
+        return round(sum(g["monto"] for g in _p05_gastos_simulados(n)), 2)
+    a = _p05_pico(con_lista)
+    b = _p05_pico(con_generador)
+    return json.dumps({"total_lista": a[0], "mem_lista": a[1], "total_gen": b[0], "mem_gen": b[1]})
+`;
+  const rango=$('.p05b-n'),out=$('.p05b-out'),btn=$('.p05b-medir'),est=$('.p05b-estado'),lec=$('.p05b-lectura');
+  let medidas=null;
+  rango.addEventListener('input',()=>{out.textContent=miles(CANTIDADES[+rango.value]);});
+  const mb=b=>b>=1e6?(b/1e6).toFixed(1).replace('.',',')+' MB':b>=1e3?(b/1e3).toFixed(1).replace('.',',')+' KB':b+' bytes';
+  btn.addEventListener('click',async()=>{
+    const n=CANTIDADES[+rango.value];
+    btn.disabled=true;est.textContent='Preparando Python…';
+    try{
+      const py=await FP.cargar(t=>{est.textContent=t;});
+      py.runPython(PY);
+      est.textContent='Midiendo '+miles(n)+' gastos…';
+      await new Promise(r=>setTimeout(r,60));
+      py.globals.set('_p05_n',n);
+      const r=JSON.parse(py.runPython('_p05_medir(_p05_n)'));
+      const tope=Math.max(r.mem_lista,r.mem_gen);
+      raiz.querySelector('.p05b-lista .p05b-barra').style.width=(100*r.mem_lista/tope)+'%';
+      raiz.querySelector('.p05b-gen .p05b-barra').style.width=Math.max(1,100*r.mem_gen/tope)+'%';
+      raiz.querySelector('.p05b-lista .p05b-val').textContent=mb(r.mem_lista);
+      raiz.querySelector('.p05b-gen .p05b-val').textContent=mb(r.mem_gen);
+      const veces=r.mem_gen>0?Math.round(r.mem_lista/r.mem_gen):0;
+      lec.innerHTML='<span class="ok">Medido con '+miles(n)+' gastos.</span> Los dos dan el mismo total ('+String(r.total_lista).replace('.',',')+(r.total_lista===r.total_gen?', coinciden':', ¡no coinciden!')+'). La lista llegó a '+mb(r.mem_lista)+' porque tuvo todos los gastos a la vez; el generador, a '+mb(r.mem_gen)+', porque tuvo uno por vez. La lista usó <b>'+(veces>=1000?'más de mil veces':'unas '+miles(veces)+' veces')+'</b> más memoria. Mueve el deslizador y mide otra vez: la memoria de la lista crece con la cantidad; la del generador casi no se mueve.';
+      est.textContent='Listo.';
+    }catch(e){est.textContent=e.message;lec.innerHTML='<span class="warn">No se pudo medir.</span> '+FP.esc(e.message);}
+    finally{btn.disabled=false;}
+  });
+})();
+</script>
+</body>
+</html>

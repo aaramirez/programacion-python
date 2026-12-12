@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diccionarios y conjuntos · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="diccionarios-y-conjuntos">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 11</span><h1>Diccionarios y conjuntos</h1><p class="lede">Con los gastos en una lista de tuplas, el registro ya guarda todo, pero preguntarle algo es incómodo: ¿cuánto se gastó en comida?, ¿cuántos gastos hubo en casa?, ¿qué descripciones se repiten? Para eso Python tiene dos colecciones que no funcionan por posición. El diccionario guarda valores bajo un nombre y los encuentra por ese nombre; el conjunto guarda valores sin repetir y responde si algo está o no. En este capítulo cada gasto pasa a ser un diccionario con sus datos con nombre, calculas el total y la cuenta por categoría con defaultdict y Counter, quitas repetidos y comparas meses con operaciones de conjuntos, y mides por qué buscar por clave es tan rápido.</p><p class="descargas"><a href="04-diccionarios-y-conjuntos.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Este capítulo resuelve el segundo problema del registro: <b>responder preguntas sobre los gastos</b>. En el <a href="https://aaramirez.github.io/programacion-python/03-listas-y-tuplas.html" target="_blank" rel="noopener">capítulo 3</a> los doce gastos quedaron en una lista de tuplas, y <code>g[3]</code> era el monto. Aquí cada gasto pasa a ser un <b>diccionario</b>, donde el monto se llama <code>"monto"</code>, y el registro aprende a calcular el total por categoría. Las colecciones en general están en <a href="https://aaramirez.github.io/fundamentos-programacion/09-colecciones.html" target="_blank" rel="noopener">Fundamentos de programación</a>; cómo funcionan por dentro las tablas hash está en <a href="https://aaramirez.github.io/algoritmos/05-tablas-hash.html" target="_blank" rel="noopener">Algoritmos y estructuras de datos</a>.</p></div></section>
+<section><h2>Diccionarios: claves y valores</h2><div class="analogia"><b>Imagínalo así</b><p>Una agenda de contactos no se lee de la página 1 a la última para encontrar a alguien: se abre por el nombre. Cada entrada tiene un nombre (la clave) y unos datos (el valor). Y en la agenda no hay dos entradas con el mismo nombre; si agregas uno repetido, lo que haces es corregir el que ya estaba.</p></div><div class="prose"><p>Un <b>diccionario</b> (<i>dictionary</i>, <code>dict</code>) es una colección de <b>pares</b> de <b>clave</b> (<i>key</i>) y <b>valor</b> (<i>value</i>), escrita entre llaves, con dos puntos entre cada clave y su valor. Se lee por clave en lugar de por posición. Un gasto del registro queda así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gasto = {"fecha": "2026-12-07", "descripcion": "Café",</span>
+<span class="ln">         "categoria": "comida", "monto": 3.20}</span>
+<span class="ln">print(gasto["descripcion"])</span>
+<span class="ln">print(len(gasto))</span>
+<span class="ln">print("monto" in gasto, "propina" in gasto)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Café</span>
+<span class="ln">4</span>
+<span class="ln">True False</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en el cambio con respecto a la tupla del capítulo anterior: <code>gasto["monto"]</code> dice qué es lo que lees, y <code>g[3]</code> no. Las claves casi siempre son textos, pero pueden ser números, tuplas o cualquier valor del que Python pueda calcular un <b>hash</b> (<i>hashable</i>: un número de búsqueda que identifica al valor), por ejemplo textos, números y tuplas de ellos. Una lista no puede ser clave: <code>{[1]: 2}</code> da <code>TypeError: unhashable type: 'list'</code>. Las claves no se repiten, y desde Python 3.7 el diccionario <b>recuerda el orden</b> en que se agregaron.</p><p>Una tupla sirve de clave cuando un dato se identifica con dos valores a la vez. Aquí, el monto de cada categoría en cada fecha:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">por_dia = {}</span>
+<span class="ln">for fecha, categoria, monto in [("2026-12-01", "comida", 45.10),</span>
+<span class="ln">                                ("2026-12-02", "transporte", 6.40),</span>
+<span class="ln">                                ("2026-12-07", "comida", 3.20)]:</span>
+<span class="ln">    por_dia[(fecha, categoria)] = monto</span>
+<span class="ln">print(por_dia[("2026-12-02", "transporte")])</span>
+<span class="ln">print(("2026-12-07", "comida") in por_dia, ("2026-12-07", "casa") in por_dia)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">6.4</span>
+<span class="ln">True False</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La clave es la pareja completa <code>(fecha, categoria)</code>. Una tupla que contiene una lista sí es inmutable, pero no es <i>hashable</i> y no serviría de clave.</p><p>¿Cómo hace Python para encontrar una clave sin recorrer todos los pares? Calcula, a partir de la clave, un número entero con la función <code>hash</code> y usa ese número para ir directo a una ranura de una tabla interna. Es una <b>tabla hash</b> (<i>hash table</i>), y por eso buscar es rápido aunque el diccionario sea enorme. La figura lo resume.</p></div><figure class="fig fig-esquema" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 880 330" style="min-width:700px" role="img" aria-label="Un diccionario y su tabla hash, resumida. A la izquierda, el diccionario topes con cinco pares clave y valor: comida 150.00, transporte 40.00, casa 90.00, ocio 35.00 y salud 20.00. A la derecha, cómo lo encuentra Python: la clave ocio pasa por la función hash, que devuelve un número entero; con ese número Python elige una ranura de una tabla de ocho ranuras, y en esa ranura está la clave ocio con su valor 35.00, así que no recorre los demás pares. Con las claves casa, comida, transporte y salud ocurre lo mismo. Las ranuras sin uso quedan vacías. El número exacto del hash de un texto cambia de una ejecución a otra, por eso la figura no lo muestra.">
+<defs><marker id="f04d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UN DICCIONARIO: PARES CLAVE → VALOR, Y CÓMO PYTHON ENCUENTRA UNA CLAVE</text>
+<text x="20" y="58" class="t t-b t-mono k-apl">topes</text>
+<text x="100" y="58" class="t t-s t-m t-b">CLAVE</text><text x="230" y="58" class="t t-s t-m t-b">VALOR</text>
+<g class="t-mono">
+<rect x="90" y="66" width="120" height="32" class="c-tra"/><text x="150" y="87" class="t t-s t-b" text-anchor="middle">"comida"</text><rect x="210" y="66" width="90" height="32" class="c-apl"/><text x="255" y="87" class="t t-s" text-anchor="middle">150.00</text>
+<rect x="90" y="102" width="120" height="32" class="c-tra"/><text x="150" y="123" class="t t-s t-b" text-anchor="middle">"transporte"</text><rect x="210" y="102" width="90" height="32" class="c-apl"/><text x="255" y="123" class="t t-s" text-anchor="middle">40.00</text>
+<rect x="90" y="138" width="120" height="32" class="c-tra"/><text x="150" y="159" class="t t-s t-b" text-anchor="middle">"casa"</text><rect x="210" y="138" width="90" height="32" class="c-apl"/><text x="255" y="159" class="t t-s" text-anchor="middle">90.00</text>
+<rect x="90" y="174" width="120" height="32" class="c-tra" style="stroke-width:2.4"/><text x="150" y="195" class="t t-s t-b" text-anchor="middle">"ocio"</text><rect x="210" y="174" width="90" height="32" class="c-apl" style="stroke-width:2.4"/><text x="255" y="195" class="t t-s" text-anchor="middle">35.00</text>
+<rect x="90" y="210" width="120" height="32" class="c-tra"/><text x="150" y="231" class="t t-s t-b" text-anchor="middle">"salud"</text><rect x="210" y="210" width="90" height="32" class="c-apl"/><text x="255" y="231" class="t t-s" text-anchor="middle">20.00</text>
+</g>
+<text x="20" y="266" class="t t-s">Las claves <tspan class="t-b">no se repiten</tspan> y se leen</text>
+<text x="20" y="282" class="t t-s">en el orden en que se agregaron.</text>
+<line x1="330" y1="40" x2="330" y2="300" class="ln ln-d"/>
+<text x="350" y="58" class="t t-s t-m t-b">topes["ocio"] POR DENTRO (RESUMIDO)</text>
+<rect x="350" y="76" width="90" height="34" rx="6" class="c-tra"/><text x="395" y="98" class="t t-s t-mono t-b" text-anchor="middle">"ocio"</text>
+<path d="M440 93H476" class="ln" marker-end="url(#f04d1-a)"/>
+<rect x="480" y="76" width="130" height="34" rx="6" class="caja"/><text x="545" y="98" class="t t-s t-mono" text-anchor="middle">hash("ocio")</text>
+<path d="M610 93H646" class="ln" marker-end="url(#f04d1-a)"/>
+<rect x="650" y="76" width="130" height="34" rx="6" class="caja"/><text x="715" y="92" class="t t-s" text-anchor="middle">un número</text><text x="715" y="105" class="t t-s t-m" text-anchor="middle">entero grande</text>
+<path d="M715 110V132" class="ln" marker-end="url(#f04d1-a)"/>
+<text x="722" y="126" class="t t-s t-m">→ ranura</text>
+<text x="350" y="150" class="t t-s t-m t-b">TABLA DE 8 RANURAS</text>
+<g class="t-mono">
+<rect x="350" y="158" width="62" height="34" class="caja"/><text x="381" y="179" class="t t-s t-m" text-anchor="middle">0 ·</text>
+<rect x="414" y="158" width="62" height="34" class="c-tra"/><text x="445" y="179" class="t t-s" text-anchor="middle">1 casa</text>
+<rect x="478" y="158" width="62" height="34" class="caja"/><text x="509" y="179" class="t t-s t-m" text-anchor="middle">2 ·</text>
+<rect x="542" y="158" width="62" height="34" class="c-tra"/><text x="573" y="179" class="t t-s" text-anchor="middle">3 salud</text>
+<rect x="606" y="158" width="62" height="34" class="c-tra" style="stroke-width:2.6"/><text x="637" y="179" class="t t-s t-b" text-anchor="middle">4 ocio</text>
+<rect x="670" y="158" width="62" height="34" class="caja"/><text x="701" y="179" class="t t-s t-m" text-anchor="middle">5 ·</text>
+<rect x="734" y="158" width="62" height="34" class="c-tra"/><text x="765" y="179" class="t t-s" text-anchor="middle">6 comida</text>
+<rect x="798" y="158" width="62" height="34" class="c-tra"/><text x="829" y="179" class="t t-s" text-anchor="middle">7 transp.</text>
+</g>
+<path d="M722 136H637V154" class="ln" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f04d1-a)"/>
+<text x="350" y="222" class="t t-s">En esa ranura está la clave <tspan class="t-mono t-b">"ocio"</tspan> con su valor <tspan class="t-mono t-b">35.00</tspan>: se compara una vez.</text>
+<text x="350" y="242" class="t t-s">No se recorren los demás pares, ni con 5 ni con 100.000.</text>
+<text x="350" y="266" class="t t-s t-m">Las posiciones son de ejemplo: en una ejecución real dependen del hash,</text>
+<text x="350" y="282" class="t t-s t-m">que cambia de una ejecución a otra para los textos.</text>
+</svg></div><figcaption><b>Un diccionario y su tabla hash, resumida.</b> A la izquierda, el diccionario <code>topes</code> con cinco pares: <code>"comida"</code> 150.00, <code>"transporte"</code> 40.00, <code>"casa"</code> 90.00, <code>"ocio"</code> 35.00 y <code>"salud"</code> 20.00. A la derecha, <code>topes["ocio"]</code> por dentro: la clave pasa por <code>hash</code>, que da un número entero; con él se elige una ranura de una tabla de ocho, y en esa ranura está <code>"ocio"</code> con su valor. No se recorren los demás pares. Las posiciones son de ejemplo: para los textos, el hash cambia de una ejecución a otra.</figcaption></figure></section>
+<section><h2>Leer, agregar y actualizar; <code>get</code> para claves que pueden no estar</h2><div class="prose"><p>Con corchetes se lee, se agrega y se actualiza; la diferencia depende de si la clave ya existe:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gasto["monto"] = 3.50             # la clave existe: se actualiza</span>
+<span class="ln">gasto["nota"] = "con medialuna"   # la clave es nueva: se agrega</span>
+<span class="ln">nota = gasto.pop("nota")          # quita la clave y devuelve su valor</span>
+<span class="ln">del gasto["monto"]                # quita la clave</span>
+<span class="ln">topes = {"comida": 150.00, "transporte": 40.00, "casa": 90.00}</span>
+<span class="ln">topes.update({"ocio": 35.00, "salud": 20.00})   # agrega varios pares</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Lo que no hacen los corchetes es tolerar una clave que falta. <code>topes["regalos"]</code> da <code>KeyError: 'regalos'</code>, un error de clave (<i>KeyError</i>), y el programa se detiene. Eso es bueno cuando la clave <b>debe</b> estar y su ausencia es un error. Pero a veces la ausencia es normal, y para eso existe el método <b><code>get</code></b>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">print(topes.get("ocio"))</span>
+<span class="ln">print(topes.get("regalos"))</span>
+<span class="ln">print(topes.get("regalos", "sin tope"))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">35.0</span>
+<span class="ln">None</span>
+<span class="ln">sin tope</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>get</code> devuelve <code>None</code> si la clave no está, o el valor por defecto que le pases como segundo argumento. La regla práctica: corchetes cuando la clave tiene que estar, <code>get</code> cuando puede faltar y sabes qué hacer en ese caso. <code>None</code> es el valor de «nada» de Python, y su comparación con <code>null</code> y <code>undefined</code> de JavaScript está en el <a href="https://aaramirez.github.io/javascript/02-valores-tipos-y-coercion.html" target="_blank" rel="noopener">curso de JavaScript</a>. Desde Python 3.9 también se pueden combinar dos diccionarios con <code>|</code>: <code>{"a": 1} | {"b": 2}</code> da <code>{'a': 1, 'b': 2}</code>.</p></div><figure class="fig fig-esquema" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 320" style="min-width:700px" role="img" aria-label="Leer una clave: corchetes frente a get. Arriba, el diccionario topes con comida 150.00 y ocio 35.00. Del lado izquierdo, topes de comida con corchetes: la clave existe y da 150.00; topes de regalos con corchetes: la clave no existe y Python se detiene con KeyError. Del lado derecho, topes punto get de regalos: la clave no existe y devuelve None; con un segundo argumento, topes punto get de regalos coma sin tope, devuelve ese valor por defecto. Abajo, la regla: usa corchetes cuando la clave debe estar y su ausencia es un error; usa get cuando puede faltar y tienes un valor razonable para ese caso.">
+<defs><marker id="f04d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f04d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">LEER UNA CLAVE: CORCHETES O get</text>
+<text x="20" y="62" class="t t-b t-mono k-apl">topes</text>
+<g class="t-mono">
+<rect x="90" y="44" width="110" height="30" class="c-tra"/><text x="145" y="64" class="t t-s t-b" text-anchor="middle">"comida"</text><rect x="200" y="44" width="80" height="30" class="c-apl"/><text x="240" y="64" class="t t-s" text-anchor="middle">150.00</text>
+<rect x="300" y="44" width="110" height="30" class="c-tra"/><text x="355" y="64" class="t t-s t-b" text-anchor="middle">"ocio"</text><rect x="410" y="44" width="80" height="30" class="c-apl"/><text x="450" y="64" class="t t-s" text-anchor="middle">35.00</text>
+</g>
+<text x="510" y="64" class="t t-s t-m">(y las demás categorías)</text>
+<text x="20" y="108" class="t t-s t-m t-b">CON CORCHETES</text>
+<text x="450" y="108" class="t t-s t-m t-b">CON get</text>
+<g class="t-mono">
+<rect x="20" y="118" width="190" height="34" rx="6" class="caja"/><text x="115" y="140" class="t t-s" text-anchor="middle">topes["comida"]</text>
+<path d="M210 135H244" class="ln" marker-end="url(#f04d2-a)"/>
+<rect x="248" y="118" width="130" height="34" rx="6" class="c-enl"/><text x="313" y="140" class="t t-s t-b" text-anchor="middle">150.00</text>
+<rect x="20" y="164" width="190" height="34" rx="6" class="caja"/><text x="115" y="186" class="t t-s" text-anchor="middle">topes["regalos"]</text>
+<path d="M210 181H244" class="ln" style="stroke:var(--warm)" marker-end="url(#f04d2-w)"/>
+<rect x="248" y="164" width="130" height="34" rx="6" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="313" y="186" class="t t-s t-b k-warm" text-anchor="middle">KeyError</text>
+<rect x="450" y="118" width="190" height="34" rx="6" class="caja"/><text x="545" y="140" class="t t-s" text-anchor="middle">topes.get("comida")</text>
+<path d="M640 135H674" class="ln" marker-end="url(#f04d2-a)"/>
+<rect x="678" y="118" width="130" height="34" rx="6" class="c-enl"/><text x="743" y="140" class="t t-s t-b" text-anchor="middle">150.00</text>
+<rect x="450" y="164" width="190" height="34" rx="6" class="caja"/><text x="545" y="186" class="t t-s" text-anchor="middle">topes.get("regalos")</text>
+<path d="M640 181H674" class="ln" marker-end="url(#f04d2-a)"/>
+<rect x="678" y="164" width="130" height="34" rx="6" class="c-tra"/><text x="743" y="186" class="t t-s t-b" text-anchor="middle">None</text>
+<rect x="450" y="210" width="190" height="34" rx="6" class="caja"/><text x="545" y="232" class="t t-s" text-anchor="middle">get("regalos", "sin tope")</text>
+<path d="M640 227H674" class="ln" marker-end="url(#f04d2-a)"/>
+<rect x="678" y="210" width="130" height="34" rx="6" class="c-tra"/><text x="743" y="232" class="t t-s t-b" text-anchor="middle">"sin tope"</text>
+</g>
+<text x="20" y="226" class="t t-s">El programa se detiene:</text>
+<text x="20" y="242" class="t t-s t-m">la clave debía estar y no está.</text>
+<line x1="430" y1="104" x2="430" y2="256" class="ln ln-d"/>
+<rect x="20" y="266" width="840" height="40" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="36" y="291" class="t t-s">Corchetes: <tspan class="t-b">la clave debe estar</tspan>, y su ausencia es un error. <tspan class="t-mono t-b">get</tspan>: <tspan class="t-b">puede faltar</tspan> y hay un valor razonable para ese caso.</text>
+</svg></div><figcaption><b>Leer una clave: corchetes o <code>get</code>.</b> Arriba, el diccionario <code>topes</code>. A la izquierda, con corchetes: <code>topes["comida"]</code> da 150.00 y <code>topes["regalos"]</code> se detiene con <code>KeyError</code>. A la derecha, con <code>get</code>: <code>topes.get("comida")</code> da 150.00, <code>topes.get("regalos")</code> da <code>None</code> y <code>topes.get("regalos", "sin tope")</code> da <code>"sin tope"</code>. Abajo, la regla: corchetes cuando la clave debe estar; <code>get</code> cuando puede faltar.</figcaption></figure></section>
+<section><h2>Recorrer claves, valores y pares con <code>items</code></h2><div class="analogia"><b>Imagínalo así</b><p>De una agenda de contactos puedes querer solo los nombres, solo los teléfonos o las dos cosas juntas, nombre con su teléfono. Son tres maneras de recorrer la misma agenda.</p></div><div class="prose"><p>Un diccionario ofrece tres «vistas». Recorrerlo directamente da sus claves; <code>.values()</code> da los valores y <code>.items()</code> da los <b>pares</b> como tuplas de dos, que se desempaquetan en el <code>for</code>, como en el capítulo anterior:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">totales = {"comida": 129.25, "casa": 75.94, "transporte": 31.40,</span>
+<span class="ln">           "ocio": 30.50, "salud": 8.90}</span>
+<span class="ln">for categoria, monto in totales.items():</span>
+<span class="ln">    print(f"{categoria:&lt;12}{monto:&gt;8.2f}")</span>
+<span class="ln">print(round(sum(totales.values()), 2))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">comida        129.25</span>
+<span class="ln">casa           75.94</span>
+<span class="ln">transporte     31.40</span>
+<span class="ln">ocio           30.50</span>
+<span class="ln">salud           8.90</span>
+<span class="ln">275.99</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>list(totales.keys())</code> da la lista de claves, y <code>sum(totales.values())</code> suma los valores: <code>275.99</code>, el total del registro. Para ordenar un diccionario por valor, se ordenan sus pares con una clave: <code>sorted(totales.items(), key=lambda par: par[1], reverse=True)</code> deja la categoría que más pesa primero. Y así como existen las comprensiones de listas, existen las <b>comprensiones de diccionarios</b> (<i>dict comprehensions</i>): <code>{c: round(m / total * 100, 1) for c, m in totales.items()}</code> arma un diccionario nuevo con el porcentaje de cada categoría: <code>{'comida': 46.8, 'casa': 27.5, 'transporte': 11.4, 'ocio': 11.1, 'salud': 3.2}</code>. El programa <code>02_recorrer.py</code> lo tiene completo.</p></div></section>
+<section><h2>Contar y agrupar: el total de gastos por categoría, con <code>defaultdict</code> y <code>Counter</code></h2><div class="analogia"><b>Imagínalo así</b><p>Al cierre del mes, quien lleva las cuentas sentadas con un montón de recibos hace cajas: una por categoría. Toma un recibo, mira su categoría y lo suma a la caja que corresponde; si es la primera vez que ve esa categoría, saca una caja nueva y vacía. Eso es agrupar.</p></div><div class="prose"><p>Calcular el total por categoría es el uso más común de un diccionario en el registro. El primer intento, con un diccionario común, choca con el problema de la clave que todavía no existe:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">totales = {}</span>
+<span class="ln">for g in GASTOS:</span>
+<span class="ln">    totales[g["categoria"]] += g["monto"]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera vez que aparece <code>"comida"</code>, <code>+=</code> intenta <b>leer</b> <code>totales["comida"]</code> para sumarle, y falla con <code>KeyError: 'comida'</code>. Hay tres formas de resolverlo, de la más larga a la más corta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># 1. preguntar antes</span>
+<span class="ln">if g["categoria"] not in totales:</span>
+<span class="ln">    totales[g["categoria"]] = 0</span>
+<span class="ln">totales[g["categoria"]] += g["monto"]</span>
+<span class="ln"></span>
+<span class="ln"># 2. get con un valor por defecto</span>
+<span class="ln">totales[g["categoria"]] = totales.get(g["categoria"], 0) + g["monto"]</span>
+<span class="ln"></span>
+<span class="ln"># 3. defaultdict</span>
+<span class="ln">from collections import defaultdict</span>
+<span class="ln">totales = defaultdict(float)</span>
+<span class="ln">for g in GASTOS:</span>
+<span class="ln">    totales[g["categoria"]] += g["monto"]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Un <b><code>defaultdict</code></b> (<i>diccionario con valor por defecto</i>), del módulo <code>collections</code> de la biblioteca estándar, es un diccionario que, ante una clave que no existe, la crea con el valor que da la función que le pasaste: <code>float()</code> da <code>0.0</code>, <code>int()</code> da <code>0</code>, <code>list()</code> da una lista vacía. Es la solución más usada, y es la que tiene <code>por_categoria</code> en el paquete final del registro. Con los doce gastos, el resultado es el de la figura. Aquí se suma con <code>float</code> y se redondea al mostrar: la suma de comida es en realidad <code>129.24999999999997</code>, y se muestra como 129.25. El registro final usa <code>Decimal</code>, que da el valor exacto, desde el <a href="https://aaramirez.github.io/programacion-python/06-clases-y-objetos.html" target="_blank" rel="noopener">capítulo 6</a>.</p></div><figure class="fig fig-esquema" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 340" style="min-width:700px" role="img" aria-label="Agrupar gastos por categoría. A la izquierda, cinco gastos de ejemplo: Mercado de comida 42.30, Luz de casa 31.75, Taxi de transporte 6.40, Mercado de comida 38.65 y Café de comida 3.20. Cada uno va, según su categoría, a una de cinco cajas: comida, casa, transporte, ocio y salud. Con todos los gastos del registro, la caja comida termina con 129.25 USD y cuatro gastos, casa con 75.94 y tres, transporte con 31.40 y dos, ocio con 30.50 y dos, y salud con 8.90 y uno. El código es totales de categoría más igual monto, con un defaultdict de float que crea el cero la primera vez que aparece una categoría, y Counter cuenta cuántos gastos hay en cada una.">
+<defs><marker id="f04d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">AGRUPAR: CADA GASTO VA A LA CAJA DE SU CATEGORÍA</text>
+<text x="20" y="54" class="t t-s t-m t-b">GASTOS (EJEMPLO)</text>
+<g class="t-mono">
+<rect x="20" y="64" width="210" height="34" rx="6" class="caja"/><text x="30" y="85" class="t t-s">Mercado  comida  42.30</text>
+<rect x="20" y="106" width="210" height="34" rx="6" class="caja"/><text x="30" y="127" class="t t-s">Luz      casa    31.75</text>
+<rect x="20" y="148" width="210" height="34" rx="6" class="caja"/><text x="30" y="169" class="t t-s">Taxi     transp.  6.40</text>
+<rect x="20" y="190" width="210" height="34" rx="6" class="caja"/><text x="30" y="211" class="t t-s">Mercado  comida  38.65</text>
+<rect x="20" y="232" width="210" height="34" rx="6" class="caja"/><text x="30" y="253" class="t t-s">Café     comida   3.20</text>
+</g>
+<path d="M230 81H330" class="ln" marker-end="url(#f04d3-a)"/>
+<path d="M230 123H300V163H330" class="ln" marker-end="url(#f04d3-a)"/>
+<path d="M230 165H260V245H330" class="ln" marker-end="url(#f04d3-a)"/>
+<path d="M230 207H270V101H330" class="ln" marker-end="url(#f04d3-a)"/>
+<path d="M230 249H285V109H330" class="ln" marker-end="url(#f04d3-a)"/>
+<text x="350" y="54" class="t t-s t-m t-b">CON TODOS LOS GASTOS DEL REGISTRO</text>
+<g class="t-mono">
+<rect x="340" y="64" width="520" height="40" rx="6" class="c-tra"/><text x="354" y="82" class="t t-s t-b">"comida"</text><text x="354" y="97" class="t t-s t-m">4 gastos</text><text x="840" y="90" class="t t-b" text-anchor="end">129.25</text>
+<rect x="340" y="112" width="520" height="40" rx="6" class="c-enl"/><text x="354" y="130" class="t t-s t-b">"casa"</text><text x="354" y="145" class="t t-s t-m">3 gastos</text><text x="840" y="138" class="t t-b" text-anchor="end">75.94</text>
+<rect x="340" y="160" width="520" height="40" rx="6" class="c-fis"/><text x="354" y="178" class="t t-s t-b">"transporte"</text><text x="354" y="193" class="t t-s t-m">2 gastos</text><text x="840" y="186" class="t t-b" text-anchor="end">31.40</text>
+<rect x="340" y="208" width="520" height="40" rx="6" class="c-apl"/><text x="354" y="226" class="t t-s t-b">"ocio"</text><text x="354" y="241" class="t t-s t-m">2 gastos</text><text x="840" y="234" class="t t-b" text-anchor="end">30.50</text>
+<rect x="340" y="256" width="520" height="40" rx="6" class="c-red"/><text x="354" y="274" class="t t-s t-b">"salud"</text><text x="354" y="289" class="t t-s t-m">1 gasto</text><text x="840" y="282" class="t t-b" text-anchor="end">8.90</text>
+</g>
+<text x="20" y="320" class="t t-s t-mono">totales[g["categoria"]] += g["monto"]</text>
+<text x="330" y="320" class="t t-s t-m">en un defaultdict(float) la clave nueva nace en 0.0; Counter cuenta los gastos</text>
+</svg></div><figcaption><b>Agrupar por categoría.</b> A la izquierda, cinco gastos de ejemplo. Cada uno va a la caja de su categoría. A la derecha, el resultado con los doce gastos: comida 129.25 (redondeado al mostrar) con 4 gastos, casa 75.94 con 3, transporte 31.40 con 2, ocio 30.50 con 2 y salud 8.90 con 1. Abajo, la línea que lo hace, <code>totales[g["categoria"]] += g["monto"]</code>, sobre un <code>defaultdict(float)</code>.</figcaption></figure><div class="prose"><p>Contar cuántos gastos hay en cada categoría es todavía más común, y tiene su propia herramienta: <b><code>Counter</code></b> (<i>contador</i>), un diccionario especializado en contar.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from collections import Counter</span>
+<span class="ln">cuenta = Counter(g["categoria"] for g in GASTOS)</span>
+<span class="ln">print(cuenta)</span>
+<span class="ln">print(cuenta.most_common(2))</span>
+<span class="ln">print(cuenta["salud"], cuenta["regalos"])</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Counter({'comida': 4, 'casa': 3, 'transporte': 2, 'ocio': 2, 'salud': 1})</span>
+<span class="ln">[('comida', 4), ('casa', 3)]</span>
+<span class="ln">1 0</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>Counter</code> recibe cualquier cosa que se pueda recorrer y cuenta cuántas veces aparece cada valor. <code>most_common(2)</code> da los dos más frecuentes, y una clave que no existe da <code>0</code> en lugar de <code>KeyError</code>. La expresión entre paréntesis, sin corchetes, es una expresión generadora, que verás en el <a href="https://aaramirez.github.io/programacion-python/05-iteradores-y-generadores.html" target="_blank" rel="noopener">capítulo 5</a>. Cuando lo que se acumula no es un número sino una lista de cosas, <code>defaultdict(list)</code> agrupa: <code>grupos[g["categoria"]].append(g["descripcion"])</code> deja <code>grupos["casa"]</code> con <code>['Luz', 'Internet', 'Agua']</code>. El programa <code>03_contar_y_agrupar.py</code> hace las tres formas, la cuenta y el agrupado.</p></div><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Agrupador: escribe gastos con su categoría y mira cómo se arma el diccionario de totales</h3></div><p class="hint">Elige cómo se acumula (diccionario común, con <code>if</code>, con <code>get</code> o con <code>defaultdict</code>), escribe un gasto y agrégalo: cada categoría es una clave con su barra de total y su cuenta. Con el diccionario común, la primera vez que aparece una categoría el laboratorio muestra el <code>KeyError</code>. «Cargar los 12 gastos» deja los totales del registro. Más abajo, un editor con el programa en Python de verdad.</p><style>
+[id="04-lab-1"] .p04a-ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:6px}
+[id="04-lab-1"] .p04a-ctl label{display:flex;align-items:center;gap:6px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="04-lab-1"] .p04a-ctl select,[id="04-lab-1"] .p04a-ctl input[type=text],[id="04-lab-1"] .p04a-ctl input[type=number]{font:500 .85rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+[id="04-lab-1"] .p04a-ctl input[type=text]{width:11em}
+[id="04-lab-1"] .p04a-ctl input[type=number]{width:6em}
+[id="04-lab-1"] .p04a-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
+[id="04-lab-1"] .p04a-cod{margin:4px 0 0;padding:8px 10px;border-radius:8px;background:var(--paper);font:500 .82rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="04-lab-1"] .p04a-dic{display:grid;gap:4px;margin:4px 0}
+[id="04-lab-1"] .p04a-par{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em 3.2em;gap:6px;align-items:center;font:600 .8rem var(--f-mono)}
+[id="04-lab-1"] .p04a-barra{height:16px;border-radius:4px;background:var(--c-tra-s);border:1px solid var(--c-tra);overflow:hidden}
+[id="04-lab-1"] .p04a-barra i{display:block;height:100%;background:var(--c-tra)}
+[id="04-lab-1"] .p04a-par.p04a-nuevo .p04a-k{color:var(--c-enl)}
+[id="04-lab-1"] .p04a-par.p04a-cambio{background:var(--mark);border-radius:4px}
+[id="04-lab-1"] .p04a-par .p04a-v{text-align:right}
+[id="04-lab-1"] .p04a-par .p04a-n{text-align:right;color:var(--muted)}
+[id="04-lab-1"] .p04a-vacio{font:500 .82rem var(--f-mono);color:var(--muted)}
+[id="04-lab-1"] .p04a-ed{margin-top:4px}
+</style>
+<div class="p04a-ctl">
+  <label>cómo se acumula <select class="p04a-met" aria-label="Forma de acumular los totales">
+    <option value="dict">dict común: totales[c] += m</option>
+    <option value="if">dict con if c not in totales</option>
+    <option value="get">dict con get(c, 0)</option>
+    <option value="dd">defaultdict(float)</option>
+  </select></label>
+</div>
+<div class="p04a-ctl">
+  <label>descripción <input type="text" class="p04a-desc" value="Mercado" aria-label="Descripción del gasto"></label>
+  <label>categoría <select class="p04a-cat" aria-label="Categoría"><option>comida</option><option>transporte</option><option>casa</option><option>salud</option><option>ocio</option></select></label>
+  <label>monto <input type="number" class="p04a-monto" value="42.30" step="0.01" min="0.01" aria-label="Monto en USD"></label>
+</div>
+<div class="btns">
+  <button type="button" class="primary p04a-add">Agregar el gasto</button>
+  <button type="button" class="p04a-todos">Cargar los 12 gastos</button>
+  <button type="button" class="p04a-reset">Vaciar</button>
+</div>
+<pre class="p04a-cod" aria-label="El código del gasto agregado"></pre>
+<p class="p04a-t">totales (el diccionario) · cuántos gastos (Counter)</p>
+<div class="p04a-dic" aria-label="El diccionario de totales por categoría"></div>
+<div class="readout texto" aria-live="polite"><span class="p04a-lectura"></span></div>
+<p class="p04a-t">Lo mismo en Python de verdad</p>
+<div class="p04a-ed"></div>
+<div class="readout texto" aria-live="polite"><span class="p04a-lectura2">Pulsa «Ejecutar»: el programa agrupa los 12 gastos de tres maneras y muestra los totales y la cuenta.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Rompe el diccionario a propósito</h3></div><p>Vas a provocar el <code>KeyError</code> y arreglarlo, en el editor del laboratorio «Agrupador», en esta misma página.</p><ol class="steps"><li><span>En el editor del laboratorio, pulsa «Ejecutar» sin cambiar nada y mira los totales y el <code>Counter</code>.</span></li><li><span>Cambia <code>totales = defaultdict(float)</code> por <code>totales = {}</code> y ejecuta.</span></li><li><span>Cambia la línea <code>totales[categoria] += monto</code> por <code>totales[categoria] = totales.get(categoria, 0) + monto</code> y ejecuta.</span></li></ol><p><b>Qué observar:</b> en el paso 1 salen las cinco categorías, de mayor a menor (comida 129.25, casa 75.94, transporte 31.40, ocio 30.50 y salud 8.90) y el <code>Counter</code> con 4, 3, 2, 2 y 1. En el paso 2 el programa se detiene con <code>KeyError: 'comida'</code>, en la línea del <code>+=</code>: el diccionario común no inventa la clave. En el paso 3 vuelve a funcionar con el mismo resultado, sin <code>defaultdict</code>: <code>get</code> devolvió 0 la primera vez que vio cada categoría.</p></div></section>
+<section><h2>Conjuntos: valores sin repetir, unión e intersección</h2><div class="analogia"><b>Imagínalo así</b><p>La lista de invitados de una fiesta no cuenta dos veces a quien fue invitado por dos amigos: alguien está en la lista o no está. Y con dos listas de invitados se pueden hacer preguntas de grupo: ¿quiénes vienen a las dos fiestas?, ¿quiénes vienen a alguna de ellas?, ¿quiénes solo a la primera?</p></div><div class="prose"><p>Un <b>conjunto</b> (<i>set</i>) es una colección de valores <b>sin repetir</b> y <b>sin orden</b>: solo importa si un valor está o no. Se escribe con llaves, y la forma más común de usarlo es quitar repetidos de una lista:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">descripciones = ["Mercado", "Pase de bus del mes", "Luz", "Farmacia",</span>
+<span class="ln">                 "Cine", "Mercado", "Internet", "Mercado", "Taxi",</span>
+<span class="ln">                 "Agua", "Libro", "Café"]</span>
+<span class="ln">print(len(descripciones), len(set(descripciones)))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">12 10</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay 12 descripciones y 10 distintas: <code>Mercado</code> se repite tres veces. Al armar un conjunto, el orden se pierde (puede cambiar de una ejecución a otra), así que si lo quieres ordenado, <code>sorted(set(descripciones))</code>. Un detalle de escritura: <code>{}</code> vacías son un <b>diccionario</b>; el conjunto vacío se escribe <code>set()</code>.</p><p>Lo que hace especiales a los conjuntos son las operaciones, las mismas de la matemática de conjuntos. Con lo que se gastó en cada mes:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">noviembre = {"Mercado", "Pase de bus del mes", "Luz", "Farmacia", "Cine", "Internet"}</span>
+<span class="ln">diciembre = {"Mercado", "Taxi", "Agua", "Libro", "Café"}</span>
+<span class="ln">print(len(noviembre | diciembre))</span>
+<span class="ln">print(noviembre &amp; diciembre)</span>
+<span class="ln">print(sorted(noviembre - diciembre))</span>
+<span class="ln">print(len(noviembre ^ diciembre))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">10</span>
+<span class="ln">{'Mercado'}</span>
+<span class="ln">['Cine', 'Farmacia', 'Internet', 'Luz', 'Pase de bus del mes']</span>
+<span class="ln">9</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La <b>unión</b> (<i>union</i>) <code>|</code> junta todo sin repetir: 10 descripciones. La <b>intersección</b> (<i>intersection</i>) <code>&amp;</code> deja lo que está en los dos: solo <code>Mercado</code>. La <b>diferencia</b> (<i>difference</i>) <code>-</code> deja lo que está en el primero y no en el segundo: cinco gastos de noviembre que no se repitieron en diciembre. La <b>diferencia simétrica</b> (<i>symmetric difference</i>) <code>^</code> deja lo que está en uno solo de los dos: nueve. Además, <code>a &lt;= b</code> pregunta si <code>a</code> está contenido en <code>b</code>, y <code>x in conjunto</code> pregunta si un valor está; esa pregunta es tan rápida como buscar una clave de diccionario, porque un conjunto usa la misma tabla hash, solo que sin valores. Para agregar y quitar, <code>add</code> y <code>discard</code>; <code>remove</code> también quita, pero da <code>KeyError</code> si el valor no está.</p></div><figure class="fig fig-esquema" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 340" style="min-width:700px" role="img" aria-label="Operaciones de conjuntos. Dos círculos que se cruzan: noviembre a la izquierda y diciembre a la derecha. Solo en noviembre: Pase de bus del mes, Luz, Farmacia, Cine e Internet. En los dos: Mercado. Solo en diciembre: Taxi, Agua, Libro y Café. La unión, noviembre barra vertical diciembre, son los diez textos distintos. La intersección, noviembre y comercial diciembre, es Mercado. La diferencia, noviembre menos diciembre, son los cinco que están solo en noviembre. La diferencia simétrica, noviembre circunflejo diciembre, son los nueve que están en uno solo.">
+<text x="20" y="26" class="t t-xs t-m">CONJUNTOS: DESCRIPCIONES DE CADA MES, SIN REPETIR</text>
+<circle cx="250" cy="170" r="120" class="c-tra" style="fill-opacity:.55"/>
+<circle cx="440" cy="170" r="120" class="c-enl" style="fill-opacity:.55"/>
+<text x="170" y="64" class="t t-b t-mono" text-anchor="middle">noviembre</text>
+<text x="520" y="64" class="t t-b t-mono" text-anchor="middle">diciembre</text>
+<g class="t-s">
+<text x="190" y="122" class="t t-s" text-anchor="middle">Pase de bus</text>
+<text x="190" y="138" class="t t-s" text-anchor="middle">Luz</text>
+<text x="190" y="154" class="t t-s" text-anchor="middle">Farmacia</text>
+<text x="190" y="170" class="t t-s" text-anchor="middle">Cine</text>
+<text x="190" y="186" class="t t-s" text-anchor="middle">Internet</text>
+<text x="345" y="176" class="t t-s t-b" text-anchor="middle">Mercado</text>
+<text x="500" y="130" class="t t-s" text-anchor="middle">Taxi</text>
+<text x="500" y="148" class="t t-s" text-anchor="middle">Agua</text>
+<text x="500" y="166" class="t t-s" text-anchor="middle">Libro</text>
+<text x="500" y="184" class="t t-s" text-anchor="middle">Café</text>
+</g>
+<text x="190" y="216" class="t t-s t-m" text-anchor="middle">5 solo en noviembre</text>
+<text x="345" y="196" class="t t-s t-m" text-anchor="middle">en los dos</text>
+<text x="500" y="216" class="t t-s t-m" text-anchor="middle">4 solo en diciembre</text>
+<g class="t-mono">
+<rect x="600" y="56" width="260" height="46" rx="7" class="caja"/><text x="612" y="76" class="t t-s t-b">nov | dic</text><text x="612" y="93" class="t t-s t-m">unión: los 10, sin repetir</text>
+<rect x="600" y="110" width="260" height="46" rx="7" class="caja"/><text x="612" y="130" class="t t-s t-b">nov &amp; dic</text><text x="612" y="147" class="t t-s t-m">intersección: {"Mercado"}</text>
+<rect x="600" y="164" width="260" height="46" rx="7" class="caja"/><text x="612" y="184" class="t t-s t-b">nov - dic</text><text x="612" y="201" class="t t-s t-m">solo en nov: los 5 de la izquierda</text>
+<rect x="600" y="218" width="260" height="46" rx="7" class="caja"/><text x="612" y="238" class="t t-s t-b">nov ^ dic</text><text x="612" y="255" class="t t-s t-m">en uno solo: 9 (sin Mercado)</text>
+</g>
+<text x="20" y="320" class="t t-s">Dentro de un conjunto <tspan class="t-b">no hay posiciones</tspan> ni repetidos: solo «está» o «no está».</text>
+</svg></div><figcaption><b>Operaciones de conjuntos.</b> Dos círculos que se cruzan: las descripciones de noviembre a la izquierda y las de diciembre a la derecha. Solo en noviembre: Pase de bus, Luz, Farmacia, Cine e Internet. En los dos: Mercado. Solo en diciembre: Taxi, Agua, Libro y Café. A la derecha, las cuatro operaciones: unión <code>|</code> (10 distintas), intersección <code>&amp;</code> (Mercado), diferencia <code>-</code> (los 5 solo de noviembre) y diferencia simétrica <code>^</code> (9, todos menos Mercado).</figcaption></figure></section>
+<section><h2>Estructuras anidadas: una lista de diccionarios</h2><div class="analogia"><b>Imagínalo así</b><p>Un archivador de oficina tiene cajones, cada cajón tiene carpetas y cada carpeta tiene hojas. Para llegar a una hoja se dice, en orden: cajón, carpeta, hoja. Las colecciones de Python también se pueden meter unas dentro de otras, y se llega al dato con tantos corchetes como niveles haya.</p></div><div class="prose"><p>Los doce gastos del registro son una <b>lista de diccionarios</b>: la lista pone los gastos en orden y cada diccionario dice qué es cada dato.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">GASTOS = [</span>
+<span class="ln">    {"fecha": "2026-11-03", "descripcion": "Mercado",</span>
+<span class="ln">     "categoria": "comida", "monto": 42.30},</span>
+<span class="ln">    {"fecha": "2026-11-05", "descripcion": "Pase de bus del mes",</span>
+<span class="ln">     "categoria": "transporte", "monto": 25.00},</span>
+<span class="ln">    # … los otros diez …</span>
+<span class="ln">]</span>
+<span class="ln">print(GASTOS[7]["descripcion"], GASTOS[7]["monto"])</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con los doce completos, el octavo (posición 7) imprime <code>Mercado 45.1</code>. Se llega al dato en dos pasos: <code>GASTOS[7]</code> elige el gasto por su posición, y <code>["monto"]</code> elige el dato por su clave. Esa forma, una lista de diccionarios con las mismas claves, es la manera en que casi todos los programas de Python representan <b>filas de una tabla</b>, y es también la forma del formato <b>JSON</b> (<i>JavaScript Object Notation</i>, «notación de objetos de JavaScript»), que verás en el <a href="https://aaramirez.github.io/programacion-python/09-archivos.html" target="_blank" rel="noopener">capítulo 9</a>.</p><p>Las comprensiones y las funciones del capítulo 3 siguen valiendo, y con claves son más legibles. Los gastos de diciembre son <code>[g for g in GASTOS if g["fecha"].startswith("2026-12")]</code> y dan 5 gastos que suman <code>87.4</code>. El mes de cada gasto se obtiene con una rebanada del texto de la fecha, <code>g["fecha"][:7]</code>, y acumulando por mes en un diccionario salen <code>{'2026-11': 188.59, '2026-12': 87.4}</code>. El gasto mayor y el menor se encuentran con <code>max</code> y <code>min</code> y una clave: <code>max(GASTOS, key=lambda g: g["monto"])["descripcion"]</code> da <code>Mercado</code>, y con <code>min</code>, <code>Café</code>.</p></div><figure class="fig fig-esquema" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 340" style="min-width:700px" role="img" aria-label="Estructuras anidadas. A la izquierda, GASTOS es una lista de diccionarios: una fila de cajas con los índices 0 a 11, y cada caja contiene un diccionario con fecha, descripcion, categoria y monto. La caja 7 está resaltada: es el diccionario del mercado del 2026-12-01 con monto 45.10. El acceso se hace en dos pasos: GASTOS de 7 elige el diccionario por su posición, y después entre corchetes la clave monto elige el dato, de modo que GASTOS de 7 de monto da 45.10. A la derecha, el camino inverso: un diccionario de listas, grupos de casa, que da la lista con Luz, Internet y Agua.">
+<defs><marker id="f04d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="14" class="t t-xs t-m">ESTRUCTURAS ANIDADAS: UNA COLECCIÓN DENTRO DE OTRA</text>
+<text x="20" y="54" class="t t-b t-mono k-apl">GASTOS</text>
+<g class="t-mono">
+<rect x="90" y="40" width="48" height="30" class="c-tra"/><text x="114" y="60" class="t t-s" text-anchor="middle">{…}</text>
+<rect x="142" y="40" width="48" height="30" class="c-tra"/><text x="166" y="60" class="t t-s" text-anchor="middle">{…}</text>
+<rect x="194" y="40" width="48" height="30" class="c-tra"/><text x="218" y="60" class="t t-s" text-anchor="middle">{…}</text>
+<text x="272" y="60" class="t t-s t-m" text-anchor="middle">· · ·</text>
+<rect x="302" y="40" width="48" height="30" class="c-tra" style="stroke-width:2.6"/><text x="326" y="60" class="t t-s t-b" text-anchor="middle">{…}</text>
+<text x="326" y="34" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">7</text>
+<text x="380" y="60" class="t t-s t-m" text-anchor="middle">· · ·</text>
+<rect x="410" y="40" width="48" height="30" class="c-tra"/><text x="434" y="60" class="t t-s" text-anchor="middle">{…}</text>
+</g>
+<text x="114" y="34" class="t t-s t-m" text-anchor="middle">0</text><text x="166" y="34" class="t t-s t-m" text-anchor="middle">1</text><text x="218" y="34" class="t t-s t-m" text-anchor="middle">2</text><text x="434" y="34" class="t t-s t-m" text-anchor="middle">11</text>
+<path d="M326 72V96" class="ln" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f04d5-a)"/>
+<text x="334" y="90" class="t t-s t-mono t-b" style="fill:var(--accent)">GASTOS[7]</text>
+<rect x="150" y="100" width="360" height="132" rx="8" class="caja" style="stroke:var(--accent);stroke-width:2"/>
+<g class="t-mono">
+<text x="166" y="124" class="t t-s t-m">"fecha"</text><text x="300" y="124" class="t t-s">"2026-12-01"</text>
+<text x="166" y="146" class="t t-s t-m">"descripcion"</text><text x="300" y="146" class="t t-s">"Mercado"</text>
+<text x="166" y="168" class="t t-s t-m">"categoria"</text><text x="300" y="168" class="t t-s">"comida"</text>
+<rect x="156" y="178" width="348" height="26" rx="4" class="c-apl"/><text x="166" y="196" class="t t-s t-m">"monto"</text><text x="300" y="196" class="t t-s t-b">45.10</text>
+</g>
+<text x="160" y="222" class="t t-s t-mono t-b">["monto"]</text>
+<text x="240" y="222" class="t t-s t-m">→ el dato que se busca</text>
+<rect x="20" y="256" width="490" height="50" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="36" y="277" class="t t-s t-mono t-b">GASTOS[7]["monto"]   →   45.10</text>
+<text x="36" y="295" class="t t-s t-m">primero la posición (lista), después la clave (diccionario)</text>
+<line x1="540" y1="40" x2="540" y2="310" class="ln ln-d"/>
+<text x="560" y="54" class="t t-b t-mono k-apl">grupos</text>
+<text x="640" y="54" class="t t-s t-m">un diccionario de listas</text>
+<g class="t-mono">
+<rect x="560" y="70" width="110" height="34" class="c-tra"/><text x="615" y="92" class="t t-s t-b" text-anchor="middle">"comida"</text>
+<rect x="670" y="70" width="190" height="34" class="c-apl"/><text x="765" y="92" class="t t-s" text-anchor="middle">["Mercado", "Mercado", …]</text>
+<rect x="560" y="108" width="110" height="34" class="c-tra" style="stroke-width:2.6"/><text x="615" y="130" class="t t-s t-b" text-anchor="middle">"casa"</text>
+<rect x="670" y="108" width="190" height="34" class="c-apl" style="stroke-width:2.6"/><text x="765" y="130" class="t t-s" text-anchor="middle">["Luz", "Internet", "Agua"]</text>
+<rect x="560" y="146" width="110" height="34" class="c-tra"/><text x="615" y="168" class="t t-s t-b" text-anchor="middle">"ocio"</text>
+<rect x="670" y="146" width="190" height="34" class="c-apl"/><text x="765" y="168" class="t t-s" text-anchor="middle">["Cine", "Libro"]</text>
+</g>
+<text x="560" y="206" class="t t-s t-mono t-b">grupos["casa"][1]   →   "Internet"</text>
+<text x="560" y="226" class="t t-s t-m">la clave da la lista; el índice, un elemento</text>
+<text x="560" y="262" class="t t-s">Una lista de diccionarios guarda <tspan class="t-b">filas</tspan>;</text>
+<text x="560" y="280" class="t t-s">un diccionario de listas guarda <tspan class="t-b">grupos</tspan>.</text>
+</svg></div><figcaption><b>Una colección dentro de otra.</b> A la izquierda, <code>GASTOS</code> es una fila de doce cajas, de 0 a 11, y cada una contiene un diccionario. La caja 7 está resaltada: es el mercado del 2026-12-01 con monto 45.10, y se llega con <code>GASTOS[7]["monto"]</code>: primero la posición, después la clave. A la derecha, un diccionario de listas: <code>grupos["casa"]</code> es la lista <code>["Luz", "Internet", "Agua"]</code> y <code>grupos["casa"][1]</code> es <code>"Internet"</code>.</figcaption></figure><div class="prose"><p>Las estructuras pueden mezclarse como convenga: un diccionario cuyos valores son listas (<code>grupos</code>), o un diccionario de diccionarios, como el total por mes y por categoría: <code>tabla["2026-12"]</code> da <code>{'comida': 48.3, 'transporte': 6.4, 'casa': 14.2, 'ocio': 18.5}</code>. Para armarlo, <code>tabla.setdefault(mes, {})</code> devuelve el diccionario de ese mes, y si no existe, lo crea. Es el programa <code>05_anidadas.py</code>. Con mucho anidado, el código se vuelve difícil de leer; cuando los datos tienen una forma fija, una clase, en el <a href="https://aaramirez.github.io/programacion-python/06-clases-y-objetos.html" target="_blank" rel="noopener">capítulo 6</a>, los describe mejor.</p></div></section>
+<section><h2>Elegir la colección: lista, tupla, diccionario o conjunto</h2><div class="prose"><p>Ya conoces las cuatro colecciones principales de Python. Elegir entre ellas es preguntarse qué necesitas hacer con los datos:</p><div class="tbl"><table><thead><tr><th>Colección</th><th>Se escribe</th><th>Orden</th><th>Cambia</th><th>Repetidos</th><th>Se busca por</th></tr></thead><tbody><tr><td>lista</td><td><code>[1, 2, 3]</code></td><td>sí</td><td>sí</td><td>sí</td><td>posición</td></tr><tr><td>tupla</td><td><code>(1, 2, 3)</code></td><td>sí</td><td>no</td><td>sí</td><td>posición</td></tr><tr><td>diccionario</td><td><code>{"a": 1}</code></td><td>sí, el de inserción</td><td>sí</td><td>claves no</td><td>clave</td></tr><tr><td>conjunto</td><td><code>{1, 2, 3}</code></td><td>no</td><td>sí</td><td>no</td><td>pertenencia (<code>in</code>)</td></tr></tbody></table></div><p>La figura convierte la tabla en una secuencia de preguntas. ¿Buscas por un nombre? Diccionario. ¿Solo importa si algo está, sin repetidos? Conjunto. ¿Es un registro de valores que van juntos y no cambian? Tupla. Si no, una lista. En el registro: los montos de diciembre, una lista; un gasto aislado, una tupla o un diccionario; el total por categoría, un diccionario; las categorías usadas, un conjunto.</p></div><figure class="fig fig-esquema" id="04-diagrama-6"><div class="lienzo"><svg viewBox="0 0 880 340" style="min-width:700px" role="img" aria-label="Elegir la colección. Un árbol de decisión. Primera pregunta: ¿buscas por un nombre o clave? Si sí, un diccionario, por ejemplo total por categoría. Si no, segunda pregunta: ¿solo importa si algo está o no, sin repetidos? Si sí, un conjunto, por ejemplo las categorías usadas. Si no, tercera pregunta: ¿los valores forman un registro que no cambia? Si sí, una tupla, por ejemplo el gasto fecha, descripción, categoría y monto. Si no, una lista, por ejemplo los montos de diciembre, que crece, se ordena y se recorre.">
+<defs><marker id="f04d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">ELEGIR LA COLECCIÓN</text>
+<path d="M120 52L220 80L120 108L20 80Z" class="c-red"/>
+<text x="120" y="77" class="t t-s k-red t-b" text-anchor="middle">¿buscas por un</text><text x="120" y="91" class="t t-s k-red t-b" text-anchor="middle">nombre (clave)?</text>
+<path d="M220 80H300" class="ln" marker-end="url(#f04d6-a)"/><text x="248" y="72" class="t t-s t-m">sí</text>
+<rect x="304" y="56" width="556" height="48" rx="8" class="c-tra"/>
+<text x="320" y="77" class="t t-s t-mono t-b">dict</text><text x="380" y="77" class="t t-s">diccionario: claves y valores</text>
+<text x="320" y="95" class="t t-s t-m">el total de cada categoría: {"comida": 129.25, …}</text>
+<path d="M120 108V138" class="ln" marker-end="url(#f04d6-a)"/><text x="128" y="128" class="t t-s t-m">no</text>
+<path d="M120 140L220 168L120 196L20 168Z" class="c-red"/>
+<text x="120" y="165" class="t t-s k-red t-b" text-anchor="middle">¿solo importa si</text><text x="120" y="179" class="t t-s k-red t-b" text-anchor="middle">está, sin repetir?</text>
+<path d="M220 168H300" class="ln" marker-end="url(#f04d6-a)"/><text x="248" y="160" class="t t-s t-m">sí</text>
+<rect x="304" y="144" width="556" height="48" rx="8" class="c-enl"/>
+<text x="320" y="165" class="t t-s t-mono t-b">set</text><text x="380" y="165" class="t t-s">conjunto: valores únicos, pertenencia rápida</text>
+<text x="320" y="183" class="t t-s t-m">las categorías usadas: {"comida", "casa", …}</text>
+<path d="M120 196V226" class="ln" marker-end="url(#f04d6-a)"/><text x="128" y="216" class="t t-s t-m">no</text>
+<path d="M120 228L220 256L120 284L20 256Z" class="c-red"/>
+<text x="120" y="253" class="t t-s k-red t-b" text-anchor="middle">¿un registro que</text><text x="120" y="267" class="t t-s k-red t-b" text-anchor="middle">no cambia?</text>
+<path d="M220 256H300" class="ln" marker-end="url(#f04d6-a)"/><text x="248" y="248" class="t t-s t-m">sí</text>
+<rect x="304" y="232" width="556" height="48" rx="8" class="c-fis"/>
+<text x="320" y="253" class="t t-s t-mono t-b">tuple</text><text x="380" y="253" class="t t-s">tupla: valores que van juntos, en un orden fijo</text>
+<text x="320" y="271" class="t t-s t-m">un gasto: ("2026-12-07", "Café", "comida", 3.20)</text>
+<path d="M120 284V312" class="ln" marker-end="url(#f04d6-a)"/><text x="128" y="304" class="t t-s t-m">no</text>
+<rect x="20" y="314" width="840" height="22" rx="6" class="c-apl"/>
+<text x="32" y="329" class="t t-s"><tspan class="t-mono t-b">list</tspan>  lista: muchos valores en orden que crecen, se ordenan y se recorren: los montos de diciembre</text>
+</svg></div><figcaption><b>Elegir la colección.</b> Un árbol de decisión con cuatro salidas. ¿Buscas por un nombre (clave)? Sí: diccionario, como el total de cada categoría. No: ¿solo importa si está, sin repetir? Sí: conjunto, como las categorías usadas. No: ¿un registro que no cambia? Sí: tupla, como un gasto. No: lista, como los montos de diciembre.</figcaption></figure><div class="prose"><p>La razón más fuerte para elegir bien es la velocidad, y se puede medir. Buscar un valor en una lista obliga a compararlo con los elementos, uno por uno, hasta encontrarlo: con 100.000 elementos, el último exige 100.000 comparaciones. Buscar una clave en un diccionario o un valor en un conjunto calcula el hash y va a la ranura: una consulta, tenga el diccionario 10 elementos o 100.000. El programa <code>06_buscar_en_lista_o_diccionario.py</code> cuenta las comparaciones y mide el tiempo de mil búsquedas del último elemento. En el computador donde se escribió este capítulo, con 100.000 elementos, la lista tardó unos 0,85 segundos y el conjunto unos 0,00008: una diferencia de más de diez mil veces. Tu resultado será distinto, porque el tiempo depende de tu computador, pero la proporción es del mismo orden. La regla es <b>buscar por clave en lugar de recorrer todo</b>.</p></div><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Buscar en una lista frente a buscar en un diccionario: cuántos pasos da cada uno con 10, 1.000 y 100.000 elementos</h3></div><p class="hint">Elige cuántos elementos hay y cuál buscas: el primero, el del medio, el último o uno que no está. El laboratorio dibuja cuánto de la lista recorre la búsqueda y cuánto del diccionario, y cuenta las comparaciones de la lista. «Medir con Python de verdad» corre Python en tu navegador y llena una tabla con las comparaciones y el tiempo de mil búsquedas en cada tamaño. Los tiempos cambian de un computador a otro.</p><style>
+[id="04-lab-2"] .p04b-ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:6px}
+[id="04-lab-2"] .p04b-ctl label{display:flex;align-items:center;gap:6px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="04-lab-2"] .p04b-ctl select{font:500 .85rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="04-lab-2"] .p04b-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
+[id="04-lab-2"] .p04b-fila{display:grid;gap:2px;margin:3px 0}
+[id="04-lab-2"] .p04b-etq{font:700 .8rem var(--f-mono)}
+[id="04-lab-2"] .p04b-pista{height:20px;border:1px solid var(--line);border-radius:5px;background:var(--paper);position:relative;overflow:hidden}
+[id="04-lab-2"] .p04b-rec{position:absolute;left:0;top:0;bottom:0;background:var(--c-apl);opacity:.75}
+[id="04-lab-2"] .p04b-rec.p04b-d{background:var(--c-enl)}
+[id="04-lab-2"] .p04b-meta{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--warm)}
+[id="04-lab-2"] .p04b-cifra{font:600 .8rem var(--f-mono);color:var(--muted)}
+[id="04-lab-2"] .p04b-tab{width:100%;border-collapse:collapse;font:500 .82rem var(--f-mono);margin:6px 0}
+[id="04-lab-2"] .p04b-tab th,[id="04-lab-2"] .p04b-tab td{padding:3px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+[id="04-lab-2"] .p04b-tab th{font:700 .7rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+[id="04-lab-2"] .p04b-tab th:first-child,[id="04-lab-2"] .p04b-tab td:first-child{text-align:left}
+[id="04-lab-2"] .p04b-wrap{overflow-x:auto}
+</style>
+<div class="p04b-ctl">
+  <label>elementos <select class="p04b-n" aria-label="Cuántos elementos hay"><option value="10">10</option><option value="1000">1 000</option><option value="100000" selected>100 000</option></select></label>
+  <label>busco el elemento <select class="p04b-pos" aria-label="Cuál elemento se busca"><option value="primero">el primero</option><option value="medio">el del medio</option><option value="ultimo" selected>el último</option><option value="falta">uno que no está</option></select></label>
+</div>
+<div class="p04b-fila"><span class="p04b-etq">lista · <code>buscado in lista</code>: compara de a uno</span><div class="p04b-pista"><div class="p04b-rec p04b-l"></div><div class="p04b-meta p04b-ml"></div></div><span class="p04b-cifra p04b-cl"></span></div>
+<div class="p04b-fila"><span class="p04b-etq">diccionario · <code>buscado in diccionario</code>: va a su ranura</span><div class="p04b-pista"><div class="p04b-rec p04b-d p04b-dd"></div></div><span class="p04b-cifra p04b-cd"></span></div>
+<div class="readout texto" aria-live="polite"><span class="p04b-lectura"></span></div>
+<div class="btns"><button type="button" class="primary p04b-medir">Medir con Python de verdad</button></div>
+<div class="p04b-wrap"><table class="p04b-tab" aria-label="Lo que midió Python"><thead><tr><th>elementos</th><th>comparaciones de la lista</th><th>1 000 búsquedas, lista</th><th>1 000 búsquedas, diccionario</th></tr></thead><tbody></tbody></table></div>
+<div class="readout texto" aria-live="polite"><span class="p04b-lectura2">Pulsa «Medir»: Python corre en tu navegador y cuenta las comparaciones de la lista y mide el tiempo de las dos búsquedas. Los tiempos cambian de un computador a otro.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mide la búsqueda en tu computador</h3></div><p>Vas a correr el programa que compara la lista con el diccionario y el conjunto. Necesitas Python 3.11 o más nuevo y la carpeta <code>gastos</code> (<a href="gastos.zip">gastos.zip</a>), abierta en una terminal en su carpeta raíz.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py cap04_diccionarios_y_conjuntos/06_buscar_en_lista_o_diccionario.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py cap04_diccionarios_y_conjuntos/03_contar_y_agrupar.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 cap04_diccionarios_y_conjuntos/06_buscar_en_lista_o_diccionario.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cap04_diccionarios_y_conjuntos/03_contar_y_agrupar.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el primer programa y anota las comparaciones de la lista y los tiempos de las tres búsquedas.</span></li><li><span>Corre el segundo y busca los totales por categoría y la cuenta.</span></li><li><span>En <code>06_…py</code>, cambia <code>n = 100_000</code> por <code>n = 1_000_000</code> y vuelve a correrlo (puede tardar).</span></li></ol><p><b>Qué observar:</b> en el paso 1, la lista hace 10, 1.000 y 100.000 comparaciones, y su tiempo es miles de veces mayor que el del conjunto o el diccionario, que casi no se distinguen entre sí. En el paso 2 aparecen los totales (comida 129.25, casa 75.94…) y <code>Counter({'comida': 4, 'casa': 3, 'transporte': 2, 'ocio': 2, 'salud': 1})</code>. En el paso 3, el tiempo de la lista se multiplica por unos diez, y el del conjunto casi no cambia. Las cifras exactas dependen de tu máquina.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Buscar por clave en lugar de recorrer todo.</b> Un diccionario guarda pares de clave y valor y encuentra cada valor por su clave, con una tabla hash. Se lee con corchetes, que dan <code>KeyError</code> si la clave falta, o con <code>get</code>, que devuelve un valor por defecto. Se recorre con <code>items()</code>. Para sumar y contar por categoría se usa <code>defaultdict(float)</code> y <code>Counter</code>. Un conjunto guarda valores únicos y responde <code>in</code> a la misma velocidad; con <code>|</code>, <code>&amp;</code>, <code>-</code> y <code>^</code> compara grupos y con <code>set(lista)</code> quita repetidos. Una lista de diccionarios es una tabla de filas con nombre. Y la elección es una pregunta: ¿por nombre, diccionario; si está o no, conjunto; valores fijos juntos, tupla; muchos en orden, lista?</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué da <code>topes["regalos"]</code> si la clave no existe, y qué da <code>topes.get("regalos")</code>?</summary><p>Con corchetes, <code>KeyError: 'regalos'</code> y el programa se detiene. Con <code>get</code>, <code>None</code>, o el valor por defecto si se pasa un segundo argumento.</p></details><details><summary>¿Por qué <code>totales[c] += monto</code> falla con un diccionario común la primera vez que aparece una categoría?</summary><p>Porque <code>+=</code> primero lee <code>totales[c]</code>, y esa clave todavía no existe. Se resuelve con <code>if c not in totales</code>, con <code>get(c, 0)</code> o con un <code>defaultdict(float)</code>.</p></details><details><summary>¿Qué diferencia hay entre <code>defaultdict(float)</code> y <code>Counter</code>?</summary><p><code>defaultdict(float)</code> crea cada clave nueva en <code>0.0</code> y sirve para acumular cualquier cosa, como montos. <code>Counter</code> está hecho para contar cuántas veces aparece cada valor y trae <code>most_common</code>.</p></details><details><summary>¿Qué da <code>len(set([4, 4, 7, 7, 7]))</code>? ¿Y cómo se escribe un conjunto vacío?</summary><p>Da 2, porque hay dos valores distintos. El conjunto vacío es <code>set()</code>, porque <code>{}</code> es un diccionario vacío.</p></details><details><summary>Con <code>a = {1, 2, 3}</code> y <code>b = {3, 4}</code>, ¿qué dan <code>a &amp; b</code>, <code>a | b</code> y <code>a - b</code>?</summary><p><code>{3}</code>, <code>{1, 2, 3, 4}</code> y <code>{1, 2}</code>.</p></details><details><summary>Con <code>GASTOS</code> como lista de diccionarios, ¿qué hace <code>GASTOS[7]["monto"]</code>? ¿Y por qué no se puede escribir <code>GASTOS["monto"][7]</code>?</summary><p><code>GASTOS[7]</code> elige el gasto en la posición 7 y <code>["monto"]</code> su monto: 45.1. <code>GASTOS["monto"]</code> falla porque <code>GASTOS</code> es una lista, y una lista se indexa con números, no con textos.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Por qué los textos tienen un hash distinto en cada ejecución de Python, y qué ataque quiere evitar eso?<small>Pista: busca «PYTHONHASHSEED» y «hash randomization».</small></li><li>¿Qué pasa dentro de una tabla hash cuando dos claves distintas caen en la misma ranura?<small>Pista: busca «colisión» y «direccionamiento abierto» (<i>open addressing</i>).</small></li><li>¿Qué es un <code>frozenset</code> y para qué sirve un conjunto que no se puede cambiar?<small>Pista: busca «frozenset» en la documentación de Python.</small></li><li>¿Qué significa la notación O(1) y O(n) que se usa para comparar la búsqueda en diccionarios y en listas?<small>Pista: busca «complejidad temporal» y la página «TimeComplexity» de la wiki de Python.</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/tutorial/datastructures.html" target="_blank" rel="noopener">Estructuras de datos <small>el capítulo del tutorial oficial sobre diccionarios y conjuntos, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/stdtypes.html" target="_blank" rel="noopener">Tipos de mapeo y de conjunto <small>la referencia de <code>dict</code> y <code>set</code> en la biblioteca estándar, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/collections.html" target="_blank" rel="noopener">El módulo collections <small><code>defaultdict</code>, <code>Counter</code> y otros contenedores, en español</small></a><a class="vid" href="https://wiki.python.org/moin/TimeComplexity" target="_blank" rel="noopener">Complejidad temporal de las operaciones <small>cuánto cuesta cada operación de cada colección, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-1"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const G=[["Mercado","comida",42.30],["Pase de bus del mes","transporte",25.00],["Luz","casa",31.75],["Farmacia","salud",8.90],["Cine","ocio",12.00],["Mercado","comida",38.65],["Internet","casa",29.99],["Mercado","comida",45.10],["Taxi","transporte",6.40],["Agua","casa",14.20],["Libro","ocio",18.50],["Café","comida",3.20]];
+  let tot={},cnt={},cambio=null,nuevo=null,detenido=false;
+  const py=x=>Number.isInteger(x)?x.toFixed(1):String(x);
+  const r2=x=>Number(x.toFixed(2));
+  const CODIGO={
+    dict:c=>'totales[categoria] += monto',
+    if:c=>'if categoria not in totales:\n    totales[categoria] = 0\ntotales[categoria] += monto',
+    get:c=>'totales[categoria] = totales.get(categoria, 0) + monto',
+    dd:c=>'totales[categoria] += monto   # totales = defaultdict(float)'
+  };
+  function pintar(){
+    const ks=Object.keys(tot),max=Math.max(1,...ks.map(k=>tot[k]));
+    $('.p04a-dic').innerHTML=ks.length?ks.map(k=>'<div class="p04a-par'+(k===nuevo?' p04a-nuevo':'')+(k===cambio?' p04a-cambio':'')+'"><span class="p04a-k">"'+k+'"</span><span class="p04a-barra"><i style="width:'+(100*tot[k]/max).toFixed(1)+'%"></i></span><span class="p04a-v">'+r2(tot[k]).toFixed(2)+'</span><span class="p04a-n">×'+cnt[k]+'</span></div>').join(''):'<span class="p04a-vacio">{} — todavía no hay gastos</span>';
+  }
+  function agregar(desc,cat,monto,silencio){
+    const met=$('.p04a-met').value,existe=cat in tot;
+    nuevo=null;cambio=null;
+    if(met==='dict'&&!existe){
+      detenido=true;
+      $('.p04a-cod').textContent='categoria = "'+cat+'"\n'+CODIGO[met]()+'\nKeyError: \''+cat+'\'';
+      $('.p04a-lectura').innerHTML='<span class="warn">KeyError: \''+cat+'\'.</span> Con un diccionario común, <code>+=</code> primero <b>lee</b> la clave, y «'+cat+'» todavía no existe. Cambia «cómo se acumula» a <code>if … not in</code>, <code>get</code> o <code>defaultdict</code>: las tres resuelven este caso.';
+      pintar();return false;
+    }
+    if(!existe){tot[cat]=0;cnt[cat]=0;nuevo=cat;}else cambio=cat;
+    tot[cat]=tot[cat]+monto;cnt[cat]++;
+    if(!silencio){
+      $('.p04a-cod').textContent='categoria, monto = "'+cat+'", '+py(monto)+'\n'+CODIGO[met]()+'\ncuenta[categoria] += 1   # Counter';
+      $('.p04a-lectura').innerHTML=existe?'<span class="ok">Se actualizó «'+cat+'».</span> La clave ya estaba: su total subió y su cuenta pasó a '+cnt[cat]+'.':'<span class="ok">Clave nueva: «'+cat+'».</span> '+(met==='dd'?'El <code>defaultdict</code> la creó con 0.0 y sumó el monto.':met==='get'?'<code>get(c, 0)</code> devolvió 0 porque la clave no estaba, y se guardó 0 + monto.':'El <code>if</code> la creó con 0 antes de sumar.');
+    }
+    pintar();return true;
+  }
+  $('.p04a-add').addEventListener('click',()=>{
+    const m=parseFloat($('.p04a-monto').value);if(!(m>0)){$('.p04a-lectura').innerHTML='<span class="warn">Escribe un monto mayor que cero.</span>';return;}
+    agregar($('.p04a-desc').value||'gasto',$('.p04a-cat').value,Math.round(m*100)/100);});
+  $('.p04a-todos').addEventListener('click',()=>{
+    tot={};cnt={};let ok=true;
+    for(const g of G){if(!agregar(g[0],g[1],g[2],true)){ok=false;break;}}
+    if(ok){nuevo=null;cambio=null;pintar();$('.p04a-cod').textContent='for g in GASTOS:\n    '+CODIGO[$('.p04a-met').value]().replace(/\n/g,'\n    ')+'\nprint(sum(totales.values()))   # '+r2(Object.values(tot).reduce((a,b)=>a+b,0));
+      $('.p04a-lectura').innerHTML='<span class="ok">Cargados los 12 gastos.</span> Comida 129,25 USD en 4 gastos, casa 75,94 en 3, transporte 31,40 en 2, ocio 30,50 en 2 y salud 8,90 en 1: 275,99 en total.';}});
+  $('.p04a-reset').addEventListener('click',()=>{tot={};cnt={};nuevo=null;cambio=null;$('.p04a-cod').textContent='totales = {}   # vacío';$('.p04a-lectura').innerHTML='Agrega gastos de distintas categorías y mira cómo crece el diccionario.';pintar();});
+  $('.p04a-met').addEventListener('input',()=>{$('.p04a-lectura').innerHTML='Cambiaste la forma de acumular. Agrega un gasto de una categoría que todavía no esté en el diccionario y mira qué pasa.';});
+  $('.p04a-reset').click();
+  FP.editor($('.p04a-ed'),{
+    filas:18,
+    codigo:'from collections import Counter, defaultdict\n\nGASTOS = [\n    ("Mercado", "comida", 42.30), ("Pase de bus del mes", "transporte", 25.00),\n    ("Luz", "casa", 31.75), ("Farmacia", "salud", 8.90), ("Cine", "ocio", 12.00),\n    ("Mercado", "comida", 38.65), ("Internet", "casa", 29.99), ("Mercado", "comida", 45.10),\n    ("Taxi", "transporte", 6.40), ("Agua", "casa", 14.20), ("Libro", "ocio", 18.50),\n    ("Café", "comida", 3.20),\n]\n\ntotales = defaultdict(float)\nfor descripcion, categoria, monto in GASTOS:\n    totales[categoria] += monto\n\nfor categoria, monto in sorted(totales.items(), key=lambda par: par[1], reverse=True):\n    print(f"{categoria:<12}{monto:>8.2f}")\nprint(Counter(c for _, c, _ in GASTOS))\n',
+    alCorrer(r){
+      $('.p04a-lectura2').innerHTML=r.error
+        ?'<span class="warn">'+FP.esc(r.error.tipo)+(r.error.linea?' en la línea '+r.error.linea:'')+'.</span> Lee la última línea del mensaje: dice qué pasó.'
+        :'<span class="ok">El programa corrió.</span> Prueba cambiar <code>defaultdict(float)</code> por <code>{}</code> y mira el <code>KeyError</code>.';
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-2"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const f=x=>x.toLocaleString('es').replace(/ /g,' ');
+  function pasos(n,pos){return pos==='primero'?1:pos==='medio'?Math.floor(n/2)+1:pos==='ultimo'?n:n;}
+  function pintar(){
+    const n=+$('.p04b-n').value,pos=$('.p04b-pos').value,p=pasos(n,pos);
+    $('.p04b-l').style.width=(100*p/n)+'%';$('.p04b-ml').style.left='calc('+(100*p/n)+'% - 1px)';
+    $('.p04b-dd').style.width='1%';
+    $('.p04b-cl').textContent=f(p)+' comparaciones'+(pos==='falta'?' (recorrió todo y no lo encontró)':'');
+    $('.p04b-cd').textContent='1 consulta a la tabla (a veces 2 o 3 si dos claves caen en la misma ranura)';
+    $('.p04b-lectura').innerHTML='Con '+f(n)+' elementos, la lista hace '+f(p)+' comparaciones para '+(pos==='falta'?'decir que un valor no está':'encontrar '+(pos==='primero'?'el primero':pos==='medio'?'el del medio':'el último'))+'. El diccionario va directo a la ranura: el costo no depende de '+(n>1000?'cuántos haya':'cuántos haya, ni con 10 ni con 100 000')+'. Esa es la idea de «buscar por clave en lugar de recorrer todo».';
+  }
+  ['.p04b-n','.p04b-pos'].forEach(s=>$(s).addEventListener('input',pintar));
+  const PROG=String.raw`
+from timeit import timeit
+def comparaciones(lista, buscado):
+    pasos = 0
+    for x in lista:
+        pasos += 1
+        if x == buscado:
+            break
+    return pasos
+filas = []
+for n in (10, 1000, 100000):
+    lista = list(range(n))
+    dic = dict.fromkeys(lista)
+    veces = 1000 if n < 100000 else 100
+    tl = timeit(lambda: (n - 1) in lista, number=veces) * 1000 / veces
+    td = timeit(lambda: (n - 1) in dic, number=veces) * 1000 / veces
+    filas.append([n, comparaciones(lista, n - 1), tl, td])
+import json
+json.dumps(filas)
+`;
+  $('.p04b-medir').addEventListener('click',async()=>{
+    const btn=$('.p04b-medir'),lec=$('.p04b-lectura2');
+    btn.disabled=true;lec.textContent='Cargando Python y midiendo (unos segundos)…';
+    try{
+      const py=await FP.cargar();
+      const filas=JSON.parse(py.runPython(PROG));
+      $('.p04b-tab tbody').innerHTML=filas.map(r=>'<tr><td>'+f(r[0])+'</td><td>'+f(r[1])+'</td><td>'+r[2].toFixed(4)+' ms</td><td>'+r[3].toFixed(5)+' ms</td></tr>').join('');
+      const u=filas[2];
+      lec.innerHTML='<span class="ok">Medido en tu navegador.</span> Con 100 000 elementos, la lista hizo '+f(u[1])+' comparaciones, y buscar una vez tardó '+u[2].toFixed(4)+' ms; el diccionario tardó '+u[3].toFixed(5)+' ms, unas '+Math.round(u[2]/u[3]).toLocaleString('es')+' veces menos. Las comparaciones son exactas; el tiempo cambia en cada computador y en cada medición (aquí corre Pyodide, más lento que Python instalado).';
+    }catch(err){lec.innerHTML='<span class="warn">No se pudo cargar o medir: '+FP.esc(String(err.message||err))+'.</span> Revisa tu conexión e inténtalo otra vez.';}
+    btn.disabled=false;
+  });
+  pintar();
+})();
+</script>
+</body>
+</html>

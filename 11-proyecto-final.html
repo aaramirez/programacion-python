@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proyecto final · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="proyecto-final">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 11</span><h1>Proyecto final: el registro de gastos completo</h1><p class="lede">Todo el curso fue armando un mismo programa por partes: una lista de montos, un diccionario de totales, un generador, una clase, un archivo, una excepción. En este capítulo lo recorres entero y ya junto: qué debe hacer, cómo se reparte en módulos, cómo lee y guarda sus gastos, qué reportes da, qué errores maneja y qué pruebas lo cuidan. Lo corres en la página y en tu terminal, le cambias un requisito para ver qué pruebas avisan y aprendes a pedirle ayuda a un asistente de inteligencia artificial sin dejar de revisar lo que te propone.</p><p class="descargas"><a href="11-proyecto-final.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Este capítulo no enseña una herramienta nueva de Python: junta las que ya tienes. El problema del registro de gastos es el que traías desde el principio, tener a la mano cuánto gastaste, en qué y en qué mes, y que esos datos sigan ahí mañana. El programa que lo resuelve ya está escrito y probado en la carpeta <code>gastos/</code> que descargaste: el paquete <code>registro/</code>. Aquí lo lees de principio a fin, y cada parte te manda al capítulo donde la aprendiste.</p></div></section>
+<section><h2>El enunciado: qué debe hacer el programa</h2><div class="prose"><p>Un programa de verdad empieza por un enunciado: qué recibe, qué entrega y qué hace cuando algo sale mal. El del registro cabe en una tabla. Se usa desde la terminal con <code>python -m registro</code> seguido de una orden:</p><div class="tbl"><table><thead><tr><th>Orden</th><th>Qué hace</th><th>Lo que imprime con los 12 gastos del curso</th></tr></thead><tbody><tr><td><code>total</code></td><td>Cuenta los gastos y los suma</td><td><code>12 gastos, total 275,99 USD</code></td></tr><tr><td><code>categorias</code></td><td>Total de cada categoría, de la que más gasta a la que menos</td><td>una tabla de cinco filas</td></tr><tr><td><code>meses</code></td><td>Total de cada mes, en orden de fecha</td><td>una tabla de dos filas</td></tr><tr><td><code>agregar</code></td><td>Valida un gasto nuevo, lo suma y guarda el archivo</td><td><code>Agregado: Pan (comida) 2,50 USD</code></td></tr></tbody></table></div><p>Los datos viven en <code>datos/gastos.csv</code>, un archivo <b>CSV</b> (<i>Comma-Separated Values</i>, valores separados por comas): texto con una fila por gasto y cuatro columnas: fecha, descripción, categoría y monto. Son 12 gastos inventados de noviembre y diciembre de 2026, en dólares (USD):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">fecha,descripcion,categoria,monto</span>
+<span class="ln">2026-11-03,Mercado,comida,42.30</span>
+<span class="ln">2026-11-05,Pase de bus del mes,transporte,25.00</span>
+<span class="ln">…</span>
+<span class="ln">2026-12-07,Café,comida,3.20</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y las reglas, que son lo que distingue un programa de un ejercicio:</p><ul><li>El <b>monto</b> es un número mayor que cero. Se guarda como <code>Decimal</code>, no como <code>float</code>, porque con dinero no se aceptan errores de redondeo (el capítulo 2 muestra por qué <code>42.30 + 38.65</code> da <code>80.94999999999999</code>).</li><li>La <b>categoría</b> es una de cinco: <code>comida</code>, <code>transporte</code>, <code>casa</code>, <code>salud</code> u <code>ocio</code>.</li><li>La <b>fecha</b> se escribe <code>AAAA-MM-DD</code> y tiene que existir: el 30 de febrero no.</li><li>Si un dato no sirve, el programa <b>no se cae</b>: imprime <code>Error:</code> y el motivo en la salida de errores, termina con <b>código de salida</b> (<i>exit code</i>) 1 y deja el archivo como estaba. El código de salida es el número con que un programa le dice al sistema cómo le fue: 0 es «bien», cualquier otro número es «algo falló».</li><li>Si el archivo todavía no existe, se parte de cero gastos.</li></ul><p>Los números se calculan con <code>Decimal</code> y se les da formato solo al final, al imprimir: «275,99 USD», con coma decimal y punto de miles. Es el patrón del capítulo 2, separar los datos de su presentación.</p></div></section>
+<section><h2>La estructura de carpetas, los módulos y el entorno virtual</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en la cocina de un restaurante. El pedido llega a una ventanilla (la terminal), donde alguien lo entiende y lo reparte. La despensa guarda y entrega los ingredientes (el archivo). La carta define qué es un plato válido y qué no se sirve (las reglas del gasto). Otra estación arma el plato final con su presentación (los reportes). Nadie cocina en la ventanilla, y nadie atiende pedidos en la despensa: cada estación hace una sola cosa, y por eso el cocinero nuevo sabe dónde mirar cuando algo sale mal.</p></div><div class="prose"><p>El paquete <code>registro/</code> se reparte igual, en un archivo por responsabilidad (capítulo 7). Esta es la carpeta del proyecto y quién importa a quién:</p></div><figure class="fig fig-arquitectura" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="El mapa del proyecto gastos. A la izquierda, el árbol de carpetas: la carpeta gastos con datos/gastos.csv, la carpeta registro con sus seis archivos (__init__.py, __main__.py, modelo.py, errores.py, almacen.py y reportes.py), la carpeta tests con cuatro archivos de pruebas, requirements.txt, pytest.ini y el entorno virtual .venv, que no se sube a Git. A la derecha, quién importa a quién, con flechas hacia abajo: __main__.py, la línea de comandos, importa de almacen.py y de reportes.py; almacen.py y reportes.py importan de modelo.py, donde vive el tipo Gasto; modelo.py importa de errores.py, donde viven las excepciones, que no importa a nadie. almacen.py lee y guarda el archivo datos/gastos.csv. __init__.py reexporta los nombres del paquete y las pruebas importan de él con from registro import.">
+<defs>
+<marker id="f11d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+</defs>
+<rect x="20" y="20" width="290" height="360" rx="8" class="caja"/>
+<text x="36" y="42" class="t t-xs t-m">LAS CARPETAS</text>
+<g class="t t-s t-mono">
+<text x="36" y="68" class="t-b">gastos/</text>
+<text x="36" y="90">├─ datos/gastos.csv</text>
+<text x="36" y="112">├─ registro/</text>
+<text x="36" y="134">│   ├─ __init__.py</text>
+<text x="36" y="156">│   ├─ __main__.py</text>
+<text x="36" y="178">│   ├─ modelo.py</text>
+<text x="36" y="200">│   ├─ errores.py</text>
+<text x="36" y="222">│   ├─ almacen.py</text>
+<text x="36" y="244">│   └─ reportes.py</text>
+<text x="36" y="266">├─ tests/  (4 archivos test_*.py)</text>
+<text x="36" y="288">├─ requirements.txt</text>
+<text x="36" y="310">├─ pytest.ini</text>
+<text x="36" y="332">└─ .venv/</text>
+</g>
+<text x="130" y="332" class="t t-s t-m">no se sube a Git</text>
+<text x="36" y="362" class="t t-s t-m">Un archivo, una responsabilidad.</text>
+
+<text x="340" y="42" class="t t-xs t-m">QUIÉN IMPORTA A QUIÉN (LA FLECHA APUNTA A LO QUE SE IMPORTA)</text>
+<rect x="470" y="56" width="220" height="50" rx="8" class="c-apl" style="stroke-width:1.5"/>
+<text x="580" y="78" class="t t-b t-mono k-apl" text-anchor="middle">__main__.py</text>
+<text x="580" y="95" class="t t-s" text-anchor="middle">la terminal (argparse)</text>
+
+<rect x="340" y="170" width="190" height="50" rx="8" class="c-enl" style="stroke-width:1.5"/>
+<text x="435" y="192" class="t t-b t-mono k-enl" text-anchor="middle">almacen.py</text>
+<text x="435" y="209" class="t t-s" text-anchor="middle">leer y guardar CSV y JSON</text>
+<rect x="560" y="170" width="170" height="50" rx="8" class="c-red" style="stroke-width:1.5"/>
+<text x="645" y="192" class="t t-b t-mono k-red" text-anchor="middle">reportes.py</text>
+<text x="645" y="209" class="t t-s" text-anchor="middle">totales y formato</text>
+<rect x="750" y="170" width="130" height="50" rx="8" class="caja" style="stroke-dasharray:5 4"/>
+<text x="815" y="192" class="t t-b t-mono" text-anchor="middle">__init__.py</text>
+<text x="815" y="209" class="t t-s t-m" text-anchor="middle">reexporta todo</text>
+
+<rect x="500" y="290" width="200" height="50" rx="8" class="c-tra" style="stroke-width:1.5"/>
+<text x="600" y="312" class="t t-b t-mono k-tra" text-anchor="middle">modelo.py</text>
+<text x="600" y="329" class="t t-s" text-anchor="middle">el tipo Gasto</text>
+<rect x="330" y="290" width="140" height="50" rx="8" class="caja"/>
+<text x="400" y="312" class="t t-b t-mono" text-anchor="middle">gastos.csv</text>
+<text x="400" y="329" class="t t-s t-m" text-anchor="middle">los datos</text>
+<rect x="500" y="390" width="200" height="50" rx="8" class="c-fis" style="stroke-width:1.5"/>
+<text x="600" y="412" class="t t-b t-mono k-fis" text-anchor="middle">errores.py</text>
+<text x="600" y="429" class="t t-s" text-anchor="middle">ErrorDeGasto y sus hijas</text>
+<rect x="750" y="390" width="130" height="50" rx="8" class="caja" style="stroke-dasharray:5 4"/>
+<text x="815" y="412" class="t t-b t-mono" text-anchor="middle">tests/</text>
+<text x="815" y="429" class="t t-s t-m" text-anchor="middle">las pruebas</text>
+
+<path d="M530 106V138H435V168" class="ln" marker-end="url(#f11d1-a)"/>
+<path d="M630 106V138H645V168" class="ln" marker-end="url(#f11d1-a)"/>
+<path d="M435 220V252H550V288" class="ln" marker-end="url(#f11d1-a)"/>
+<path d="M645 220V252H650V288" class="ln" marker-end="url(#f11d1-a)"/>
+<path d="M600 340V388" class="ln" marker-end="url(#f11d1-a)"/>
+<path d="M380 220V288" class="ln ln-d" marker-end="url(#f11d1-a)" marker-start="url(#f11d1-a)"/>
+<text x="372" y="250" class="t t-s t-m" text-anchor="end">lee y</text>
+<text x="372" y="264" class="t t-s t-m" text-anchor="end">guarda</text>
+<path d="M815 390V222" class="ln ln-d" marker-end="url(#f11d1-a)"/>
+<text x="823" y="318" class="t t-s t-m">from registro</text>
+<text x="823" y="334" class="t t-s t-m">import …</text>
+<text x="20" y="458" class="t t-s t-m">__main__.py también importa de modelo.py y de errores.py (no se dibuja para no cruzar líneas). errores.py no importa a nadie: es la base.</text>
+</svg></div><figcaption><b>El mapa del proyecto.</b> A la izquierda, las carpetas de <code>gastos/</code>. A la derecha, las importaciones del paquete: una flecha apunta hacia lo que se importa. <code>__main__.py</code> (la terminal) usa a <code>almacen.py</code> y a <code>reportes.py</code>; los dos usan a <code>modelo.py</code>, donde vive el tipo <code>Gasto</code>; y <code>modelo.py</code> usa a <code>errores.py</code>, la base, que no importa a nadie. <code>almacen.py</code> es el único que toca el archivo de datos. <code>__init__.py</code> reúne los nombres para poder escribir <code>from registro import …</code>, y las pruebas importan por ahí.</figcaption></figure><div class="prose"><p>Puedes pedirle a Python que lo confirme. El programa <code>01_mapa_del_paquete.py</code> de la carpeta <code>cap11_proyecto_final/</code> lee los seis archivos y busca sus <code>from .algo import</code>. Es un programa corto: no necesita importar el paquete, solo mirarlo.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import re</span>
+<span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">PAQUETE = Path(__file__).resolve().parent.parent / "registro"</span>
+<span class="ln"></span>
+<span class="ln">for archivo in sorted(PAQUETE.glob("*.py")):</span>
+<span class="ln">    importa = re.findall(r"^from \.(\w+) import", archivo.read_text(encoding="utf-8"), flags=re.MULTILINE)</span>
+<span class="ln">    print(f"{archivo.name:&lt;13} importa de: {', '.join(importa) if importa else '(nadie del paquete)'}")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">__init__.py   importa de: almacen, errores, modelo, reportes</span>
+<span class="ln">__main__.py   importa de: almacen, errores, modelo, reportes</span>
+<span class="ln">almacen.py    importa de: modelo</span>
+<span class="ln">errores.py    importa de: (nadie del paquete)</span>
+<span class="ln">modelo.py     importa de: errores</span>
+<span class="ln">reportes.py   importa de: modelo</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dos cosas se ven en ese resultado. <code>errores.py</code> no depende de nadie: puedes cambiar cualquier otro archivo sin romperlo. Y ninguna flecha vuelve hacia arriba, así que no hay importaciones circulares (capítulo 7): la dependencia va en un solo sentido, de la terminal hacia las reglas.</p><p>El archivo <code>registro/__init__.py</code> es el que arma la «puerta de entrada». Trae los nombres públicos de cada módulo y los lista en <code>__all__</code>, la lista de nombres que el paquete declara como su interfaz pública (lo que entra con <code>from registro import *</code> y lo que las herramientas muestran). Aquí van sus cuatro primeras líneas, las importaciones:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from .almacen import guardar_csv, guardar_json, leer_csv, leer_gastos, leer_json</span>
+<span class="ln">from .errores import CategoriaDesconocida, ErrorDeGasto, FechaInvalida, MontoInvalido</span>
+<span class="ln">from .modelo import CATEGORIAS, Gasto</span>
+<span class="ln">from .reportes import del_mes, formatear, por_categoria, por_mes, total</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Gracias a eso, otro programa escribe <code>from registro import Gasto, leer_csv, por_categoria</code> sin saber en qué archivo vive cada cosa. Si mañana mueves <code>leer_csv</code> de lugar, solo cambia esa línea del <code>__init__.py</code>.</p><p>El <b>entorno virtual</b> (<i>virtual environment</i>) es la carpeta <code>.venv/</code> que creas tú (capítulo 8). No viaja en el zip ni se sube a Git: cada persona hace el suyo. Lo que sí viaja es <code>requirements.txt</code>, con una sola línea, <code>pytest==9.2.0</code>. Fíjate en lo que eso dice: el paquete <code>registro/</code> usa <b>solo la biblioteca estándar</b>; la única dependencia externa es la herramienta de pruebas. Se prepara una vez, con el comando de tu sistema:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Con el entorno activo, <code>python</code> es el de ese entorno. Desde aquí, todos los comandos del capítulo se escriben con <code>python</code>.</p></div></section>
+<section><h2>Leer los gastos del archivo y guardarlos cuando cambian</h2><div class="prose"><p>Todo lo que toca el archivo está en <code>almacen.py</code>, y por eso el resto del programa no sabe nada de <code>open</code>, de comas ni de codificaciones. Tiene dos maneras de leer, y la diferencia es la del capítulo 5:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def leer_gastos(ruta: Path) -&gt; Iterator[Gasto]:</span>
+<span class="ln">    """Produce los gastos del CSV de a uno, sin cargar el archivo entero (un generador)."""</span>
+<span class="ln">    with open(ruta, encoding="utf-8", newline="") as f:</span>
+<span class="ln">        for fila in csv.DictReader(f):</span>
+<span class="ln">            yield Gasto.desde_texto(fila["fecha"], fila["descripcion"], fila["categoria"], fila["monto"])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def leer_csv(ruta: Path) -&gt; list[Gasto]:</span>
+<span class="ln">    """Todos los gastos del CSV en una lista. Si el archivo no existe, la lista está vacía."""</span>
+<span class="ln">    if not Path(ruta).exists():</span>
+<span class="ln">        return []</span>
+<span class="ln">    return list(leer_gastos(ruta))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>leer_gastos</code> es un <b>generador</b> (<i>generator</i>): abre el archivo, lee una fila, la convierte en un <code>Gasto</code> con <code>desde_texto</code> y la entrega con <code>yield</code>; la siguiente fila no se lee hasta que alguien la pida. <code>leer_csv</code> lo único que hace es pedirlas todas y juntarlas en una lista, que es lo que necesita el programa cuando va a usar los datos más de una vez. Fíjate también en dos decisiones del capítulo 9: la codificación está escrita (<code>encoding="utf-8"</code>; <b>UTF-8</b> (<i>Unicode Transformation Format</i>, de 8 bits) es la codificación que representa todos los caracteres, y así «Café» es igual en Windows, macOS y Linux) y el archivo ausente no es un error, es una lista vacía.</p><p>Guardar es el camino inverso. Cada gasto vuelve a ser una fila de texto, con la fecha escrita <code>AAAA-MM-DD</code> (el formato <b>ISO 8601</b>, el estándar internacional de fechas) y el monto como texto exacto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def guardar_csv(ruta: Path, gastos: list[Gasto]) -&gt; None:</span>
+<span class="ln">    with open(ruta, "w", encoding="utf-8", newline="") as f:</span>
+<span class="ln">        w = csv.writer(f)</span>
+<span class="ln">        w.writerow(CAMPOS)</span>
+<span class="ln">        for g in gastos:</span>
+<span class="ln">            w.writerow([g.fecha.isoformat(), g.descripcion, g.categoria, str(g.monto)])</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El programa guarda <b>cada vez que cambia algo</b>, y no «al salir»: la orden <code>agregar</code> lee el archivo, suma el gasto y reescribe el archivo completo antes de terminar. Así no hay un momento del programa en que los datos dependan de que alguien cierre bien. Tiene un costo que conviene conocer: el modo <code>"w"</code> vacía el archivo al abrirlo, así que si el computador se apaga justo en medio de la escritura, el archivo puede quedar a medias. Los programas que no pueden permitirse eso escriben en un archivo temporal y lo renombran al terminar. Para un registro personal, lo de aquí alcanza.</p><p>El módulo también guarda y lee JSON (<code>guardar_json</code> y <code>leer_json</code>), con el monto escrito como texto porque JSON no tiene <code>Decimal</code>. Todo se puede comprobar con una <b>prueba de ida y vuelta</b> (<i>round trip</i>): guardar, volver a leer y comprobar que lo que vuelve es igual a lo que salió. El programa <code>02_leer_y_guardar.py</code> lo hace en una carpeta temporal, para no tocar tus datos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos = leer_csv(ARCHIVO)</span>
+<span class="ln">print("En la lista:", len(gastos), "gastos")</span>
+<span class="ln"></span>
+<span class="ln">gastos.append(Gasto.desde_texto("2026-12-08", "Pan", "comida", "2.50"))</span>
+<span class="ln">with tempfile.TemporaryDirectory() as carpeta:</span>
+<span class="ln">    copia = Path(carpeta) / "mis-gastos.csv"</span>
+<span class="ln">    guardar_csv(copia, gastos)</span>
+<span class="ln">    print("Guardado y leído de nuevo:", len(leer_csv(copia)), "gastos")</span>
+<span class="ln">    print("Última línea del archivo:", copia.read_text(encoding="utf-8").splitlines()[-1])</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">En la lista: 12 gastos</span>
+<span class="ln">Guardado y leído de nuevo: 13 gastos</span>
+<span class="ln">Última línea del archivo: 2026-12-08,Pan,comida,2.50</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El programa completo (con el generador, el JSON y el archivo que no existe) imprime además <code>El JSON vuelve igual: True</code> y <code>Archivo que no existe: []</code>.</p></div></section>
+<section><h2>Reportes: total por categoría y por mes, con generadores</h2><div class="prose"><p>Los reportes están en <code>reportes.py</code> y son funciones chicas que se encadenan. Primero, el reporte más sencillo, <code>total</code>, que acepta cualquier colección o generador de gastos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def total(gastos: Iterable[Gasto]) -&gt; Decimal:</span>
+<span class="ln">    return sum((g.monto for g in gastos), Decimal("0"))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def del_mes(gastos: Iterable[Gasto], mes: str) -&gt; Iterator[Gasto]:</span>
+<span class="ln">    """Solo los gastos de un mes ('2026-12'), de a uno."""</span>
+<span class="ln">    return (g for g in gastos if g.mes == mes)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>del_mes</code> es una <b>expresión generadora</b> (<i>generator expression</i>): no hace ningún trabajo hasta que alguien le pide gastos. Por eso se pueden unir las tres etapas sin ninguna lista en el medio: <code>total(del_mes(leer_gastos(ruta), "2026-12"))</code>. El archivo se lee de a una fila, cada fila pasa o no el filtro y el monto se suma al acumulado y se olvida.</p></div><figure class="fig fig-flujo" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 460" style="min-width:760px" role="img" aria-label="La tubería de generadores del reporte de diciembre. De izquierda a derecha: el archivo datos/gastos.csv; leer_gastos, que lee una fila y produce un Gasto con yield; del_mes, que deja pasar solo los gastos del mes 2026-12; total, que suma los montos en un Decimal; y formatear, que da 87,40 USD. Debajo, dos carriles de ejemplo. El gasto del 3 de noviembre, Mercado, 42,30, sale de leer_gastos pero del_mes lo descarta porque su mes es 2026-11. El gasto del 1 de diciembre, Mercado, 45,10, pasa por del_mes y total lo acumula. Los gastos viajan de a uno: nunca están los 12 a la vez en memoria. Una nota advierte que un generador se gasta: si se vuelve a pasar el mismo generador a total, da 0,00 USD.">
+<defs>
+<marker id="f11d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+<marker id="f11d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+</defs>
+<text x="20" y="26" class="t t-xs t-m">LA CADENA: CADA ETAPA PIDE EL SIGUIENTE GASTO A LA ANTERIOR</text>
+<rect x="20" y="44" width="130" height="64" rx="8" class="caja"/>
+<text x="85" y="70" class="t t-s t-b t-mono" text-anchor="middle">gastos.csv</text>
+<text x="85" y="90" class="t t-s t-m" text-anchor="middle">12 filas de texto</text>
+<rect x="190" y="44" width="170" height="64" rx="8" class="c-enl" style="stroke-width:1.5"/>
+<text x="275" y="66" class="t t-s t-b t-mono k-enl" text-anchor="middle">leer_gastos(ruta)</text>
+<text x="275" y="84" class="t t-s" text-anchor="middle">una fila, un Gasto</text>
+<text x="275" y="99" class="t t-s t-mono t-m" text-anchor="middle">yield</text>
+<rect x="400" y="44" width="170" height="64" rx="8" class="c-tra" style="stroke-width:1.5"/>
+<text x="485" y="66" class="t t-s t-b t-mono k-tra" text-anchor="middle">del_mes(…, "2026-12")</text>
+<text x="485" y="84" class="t t-s" text-anchor="middle">deja pasar solo</text>
+<text x="485" y="99" class="t t-s" text-anchor="middle">los de ese mes</text>
+<rect x="610" y="44" width="120" height="64" rx="8" class="c-red" style="stroke-width:1.5"/>
+<text x="670" y="66" class="t t-s t-b t-mono k-red" text-anchor="middle">total(…)</text>
+<text x="670" y="84" class="t t-s" text-anchor="middle">suma los montos</text>
+<text x="670" y="99" class="t t-s t-mono t-m" text-anchor="middle">Decimal</text>
+<rect x="770" y="44" width="110" height="64" rx="8" class="c-apl" style="stroke-width:1.5"/>
+<text x="825" y="66" class="t t-s t-b t-mono k-apl" text-anchor="middle">formatear</text>
+<text x="825" y="88" class="t t-s t-mono" text-anchor="middle">87,40 USD</text>
+<path d="M150 76H188" class="ln" marker-end="url(#f11d3-a)"/>
+<path d="M360 76H398" class="ln" marker-end="url(#f11d3-a)"/>
+<path d="M570 76H608" class="ln" marker-end="url(#f11d3-a)"/>
+<path d="M730 76H768" class="ln" marker-end="url(#f11d3-a)"/>
+
+<text x="20" y="150" class="t t-xs t-m">UN GASTO DE NOVIEMBRE</text>
+<rect x="190" y="164" width="170" height="44" rx="6" class="caja"/>
+<text x="275" y="182" class="t t-s t-mono" text-anchor="middle">2026-11-03 Mercado</text>
+<text x="275" y="198" class="t t-s t-mono" text-anchor="middle">comida 42.30</text>
+<rect x="400" y="164" width="170" height="44" rx="6" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="485" y="182" class="t t-s t-mono k-warm" text-anchor="middle">mes 2026-11</text>
+<text x="485" y="198" class="t t-s k-warm" text-anchor="middle">no es 2026-12: se descarta</text>
+<path d="M360 186H398" class="ln" style="stroke:var(--warm);stroke-width:1.5" marker-end="url(#f11d3-w)"/>
+<text x="610" y="190" class="t t-s t-m">(no llega a total)</text>
+
+<text x="20" y="250" class="t t-xs t-m">UN GASTO DE DICIEMBRE</text>
+<rect x="190" y="264" width="170" height="44" rx="6" class="caja"/>
+<text x="275" y="282" class="t t-s t-mono" text-anchor="middle">2026-12-01 Mercado</text>
+<text x="275" y="298" class="t t-s t-mono" text-anchor="middle">comida 45.10</text>
+<rect x="400" y="264" width="170" height="44" rx="6" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="485" y="282" class="t t-s t-mono" text-anchor="middle" style="fill:var(--good)">mes 2026-12</text>
+<text x="485" y="298" class="t t-s" text-anchor="middle" style="fill:var(--good)">pasa</text>
+<rect x="610" y="264" width="120" height="44" rx="6" class="caja"/>
+<text x="670" y="282" class="t t-s t-m" text-anchor="middle">acumulado</text>
+<text x="670" y="298" class="t t-s t-mono" text-anchor="middle">Decimal('45.10')</text>
+<path d="M360 286H398" class="ln" marker-end="url(#f11d3-a)"/>
+<path d="M570 286H608" class="ln" marker-end="url(#f11d3-a)"/>
+<text x="740" y="282" class="t t-s t-m">y así con los otros</text>
+<text x="740" y="298" class="t t-s t-m">cuatro de diciembre</text>
+
+<rect x="20" y="344" width="860" height="82" rx="8" class="caja"/>
+<text x="36" y="368" class="t t-s t-b">Los gastos viajan de a uno: nunca están los 12 a la vez en memoria.</text>
+<text x="36" y="390" class="t t-s">Con leer_csv, en cambio, la lista entera existe de una vez. Sirve cuando se necesitan varios reportes con los mismos datos.</text>
+<text x="36" y="412" class="t t-s k-warm t-b">Un generador se gasta: si pasas el mismo diciembre por segunda vez a total, da 0,00 USD.</text>
+</svg></div><figcaption><b>La tubería de generadores del reporte de diciembre.</b> Cada etapa le pide a la anterior el siguiente gasto. Arriba, el recorrido completo: archivo, <code>leer_gastos</code>, <code>del_mes</code>, <code>total</code> y <code>formatear</code>. Abajo, dos gastos de ejemplo: el de noviembre se descarta en <code>del_mes</code> y nunca llega a <code>total</code>; el de diciembre pasa y se acumula. En ningún momento están los 12 gastos a la vez en memoria.</figcaption></figure><div class="prose"><p>El programa <code>03_reportes.py</code> lo ejecuta, y enseña de paso la trampa de los generadores del capítulo 5, que se gastan al recorrerlos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">diciembre = del_mes(leer_gastos(ARCHIVO), "2026-12")  # dos generadores encadenados: todavía no leyó nada</span>
+<span class="ln">print("Tipo:", type(diciembre).__name__)</span>
+<span class="ln">print("Los gastos de diciembre suman", formatear(total(diciembre)))</span>
+<span class="ln">print("Un generador se gasta: la segunda vez suma", formatear(total(diciembre)))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Tipo: generator</span>
+<span class="ln">Los gastos de diciembre suman 87,40 USD</span>
+<span class="ln">Un generador se gasta: la segunda vez suma 0,00 USD</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ese «0,00 USD» no es un error de <code>total</code>: el generador ya entregó todo y no le queda nada. Por eso el <code>main</code> de la terminal, que usa los mismos datos varias veces (<code>len(gastos)</code> para contar y <code>total(gastos)</code> para sumar; <code>len</code> ni siquiera funciona con un generador), los carga en una lista con <code>leer_csv</code>. Regla práctica: generador cuando los datos se recorren <b>una vez</b>, lista cuando se necesitan <b>varias veces</b>.</p><p>Los reportes por categoría y por mes agrupan con un diccionario que arranca en cero, <code>defaultdict(Decimal)</code> (capítulo 4), y ordenan al final:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def por_categoria(gastos: Iterable[Gasto]) -&gt; dict[str, Decimal]:</span>
+<span class="ln">    """El total de cada categoría, de la que más gasta a la que menos."""</span>
+<span class="ln">    totales: defaultdict[str, Decimal] = defaultdict(Decimal)</span>
+<span class="ln">    for g in gastos:</span>
+<span class="ln">        totales[g.categoria] += g.monto</span>
+<span class="ln">    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>por_mes</code> es igual, pero ordena por la clave (<code>"2026-11"</code> antes que <code>"2026-12"</code>, porque el formato ISO ordena bien como texto). Con los 12 gastos del curso:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">comida          129,25 USD</span>
+<span class="ln">casa             75,94 USD</span>
+<span class="ln">transporte       31,40 USD</span>
+<span class="ln">ocio             30,50 USD</span>
+<span class="ln">salud             8,90 USD</span>
+<span class="ln"></span>
+<span class="ln">2026-11         188,59 USD</span>
+<span class="ln">2026-12          87,40 USD</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y el formato, siempre al final. <code>formatear</code> convierte <code>Decimal("1234.5")</code> en <code>1.234,50 USD</code>: pide a Python el formato inglés (<code>f"{monto:,.2f}"</code> da <code>1,234.50</code>) y cambia las comas por puntos y los puntos por comas con un carácter provisional en el medio, porque hacerlo en un solo paso borraría uno de los dos.</p></div></section>
+<section><h2>Las excepciones que hay que manejar</h2><div class="prose"><p>El capítulo 10 enseñó a crear excepciones propias; este es el sitio donde se usan. En <code>errores.py</code> hay una madre y tres hijas, y nada más: cada una es una clase con su nombre y una línea de explicación.</p></div><figure class="fig fig-esquema" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 500" style="min-width:760px" role="img" aria-label="Las excepciones del registro. A la izquierda, la jerarquía: Exception tiene como hija a ErrorDeGasto, y ErrorDeGasto tiene tres hijas: MontoInvalido, CategoriaDesconocida y FechaInvalida. Aparte, FileNotFoundError, que viene con Python y no es del registro. A la derecha, lo que hace main: dentro del try lee, arma y guarda; si sale ErrorDeGasto, imprime Error y el mensaje en la salida de errores y devuelve 1; si sale FileNotFoundError, imprime que no encuentra el archivo y devuelve 1; si no sale nada, devuelve 0. Abajo a la derecha, cada mensaje real: el monto no es un número, el monto debe ser mayor que cero, categoría desconocida y la fecha debe ser AAAA-MM-DD.">
+<defs>
+<marker id="f11d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+</defs>
+<text x="20" y="26" class="t t-xs t-m">LA JERARQUÍA (LA FLECHA VA DE LA HIJA A LA MADRE)</text>
+<rect x="150" y="40" width="180" height="36" rx="18" class="caja"/>
+<text x="240" y="63" class="t t-s t-b t-mono" text-anchor="middle">Exception</text>
+<rect x="135" y="120" width="210" height="40" rx="8" class="c-fis" style="stroke-width:2"/>
+<text x="240" y="145" class="t t-b t-mono k-fis" text-anchor="middle">ErrorDeGasto</text>
+<path d="M240 120V78" class="ln" marker-end="url(#f11d4-a)"/>
+<rect x="20" y="224" width="130" height="40" rx="8" class="c-fis"/>
+<text x="85" y="249" class="t t-s t-b t-mono k-fis" text-anchor="middle">MontoInvalido</text>
+<rect x="160" y="224" width="170" height="40" rx="8" class="c-fis"/>
+<text x="245" y="249" class="t t-s t-b t-mono k-fis" text-anchor="middle">CategoriaDesconocida</text>
+<rect x="340" y="224" width="120" height="40" rx="8" class="c-fis"/>
+<text x="400" y="249" class="t t-s t-b t-mono k-fis" text-anchor="middle">FechaInvalida</text>
+<path d="M85 224V192H185V162" class="ln" marker-end="url(#f11d4-a)"/>
+<path d="M245 224V162" class="ln" marker-end="url(#f11d4-a)"/>
+<path d="M400 224V192H295V162" class="ln" marker-end="url(#f11d4-a)"/>
+<text x="20" y="300" class="t t-s t-m">Un solo except sobre ErrorDeGasto</text>
+<text x="20" y="316" class="t t-s t-m">atrapa las tres hijas.</text>
+<rect x="20" y="352" width="300" height="52" rx="8" class="caja" style="stroke-dasharray:5 4"/>
+<text x="170" y="374" class="t t-s t-b t-mono" text-anchor="middle">FileNotFoundError</text>
+<text x="170" y="392" class="t t-s t-m" text-anchor="middle">viene con Python: no es del registro</text>
+<text x="20" y="432" class="t t-s t-m">Es de otra familia, por eso main</text>
+<text x="20" y="448" class="t t-s t-m">le da su propio except.</text>
+
+<rect x="490" y="40" width="390" height="236" rx="8" class="caja"/>
+<text x="506" y="62" class="t t-xs t-m">LO QUE HACE main()</text>
+<rect x="506" y="74" width="358" height="62" rx="6" class="c-tra"/>
+<text x="520" y="94" class="t t-s t-mono k-tra t-b">try:</text>
+<text x="538" y="112" class="t t-s t-mono">leer_csv · Gasto.desde_texto</text>
+<text x="538" y="128" class="t t-s t-mono">append · guardar_csv · print</text>
+<rect x="506" y="146" width="358" height="42" rx="6" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="520" y="164" class="t t-s t-mono k-warm t-b">except ErrorDeGasto as e:</text>
+<text x="538" y="180" class="t t-s t-mono">print(f"Error: {e}", file=sys.stderr)</text>
+<rect x="506" y="196" width="358" height="42" rx="6" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="520" y="214" class="t t-s t-mono k-warm t-b">except FileNotFoundError as e:</text>
+<text x="538" y="230" class="t t-s t-mono">print("Error: no encuentro …")</text>
+<text x="506" y="258" class="t t-s">Cada except termina en <tspan class="t-mono">return 1</tspan>; sin errores, <tspan class="t-mono">return 0</tspan>.</text>
+
+<text x="490" y="312" class="t t-xs t-m">LOS MENSAJES REALES</text>
+<g class="t t-s t-mono">
+<text x="490" y="336" class="k-fis t-b">MontoInvalido</text><text x="506" y="352">el monto no es un número: 'doce'</text>
+<text x="490" y="376" class="k-fis t-b">MontoInvalido</text><text x="506" y="392">el monto debe ser mayor que cero: -5</text>
+<text x="490" y="416" class="k-fis t-b">CategoriaDesconocida</text><text x="506" y="432">categoría desconocida: 'regalos'</text>
+<text x="490" y="456" class="k-fis t-b">FechaInvalida</text><text x="506" y="472">la fecha debe ser AAAA-MM-DD: '2026-02-30'</text>
+</g>
+</svg></div><figcaption><b>Las excepciones del registro.</b> A la izquierda, la jerarquía: <code>ErrorDeGasto</code> hereda de <code>Exception</code> y tiene tres hijas, <code>MontoInvalido</code>, <code>CategoriaDesconocida</code> y <code>FechaInvalida</code>. <code>FileNotFoundError</code> viene con Python y es de otra familia. A la derecha, el <code>try</code> de <code>main()</code> con sus dos <code>except</code>, ambos con <code>return 1</code>, y los cuatro mensajes reales que producen las hijas.</figcaption></figure><div class="prose"><p>Quien las <b>lanza</b> es <code>modelo.py</code>, en el punto exacto donde se descubre el problema. <code>Gasto.desde_texto</code> recibe los cuatro textos que llegan de un archivo o de la terminal y los convierte; cada paso que puede fallar tiene su excepción:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">@classmethod</span>
+<span class="ln">def desde_texto(cls, fecha: str, descripcion: str, categoria: str, monto: str) -&gt; "Gasto":</span>
+<span class="ln">    """Arma un gasto con los cuatro textos que llegan de un archivo o de la terminal."""</span>
+<span class="ln">    try:</span>
+<span class="ln">        dia = date.fromisoformat(fecha.strip())</span>
+<span class="ln">    except ValueError:</span>
+<span class="ln">        raise FechaInvalida(f"la fecha debe ser AAAA-MM-DD: {fecha!r}") from None</span>
+<span class="ln">    try:</span>
+<span class="ln">        valor = Decimal(monto.strip())</span>
+<span class="ln">    except InvalidOperation:</span>
+<span class="ln">        raise MontoInvalido(f"el monto no es un número: {monto!r}") from None</span>
+<span class="ln">    if not valor.is_finite():</span>
+<span class="ln">        raise MontoInvalido(f"el monto no es un número: {monto!r}")</span>
+<span class="ln">    return cls(dia, descripcion.strip(), categoria.strip().lower(), valor)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay tres detalles de oficio. El primero: <code>from None</code> esconde el error original de Python (<code>ValueError</code>, <code>InvalidOperation</code>) para que quien use el programa vea el mensaje del registro y no dos tracebacks encadenados. El segundo: <code>Decimal("nan")</code> <b>no</b> da error al convertirse, porque «no es un número» es un valor válido para <code>Decimal</code>, y por eso <code>is_finite()</code> lo rechaza a mano; lo mismo pasa con <code>"Infinity"</code>. El tercero: las reglas del negocio (monto mayor que cero, categoría conocida) no están ahí, sino en <code>__post_init__</code> de la clase <code>Gasto</code>, de modo que se cumplen <b>siempre</b>, aunque alguien arme un <code>Gasto(...)</code> directamente, sin pasar por el texto.</p><p>Quien las <b>atrapa</b> es <code>__main__.py</code>, que es el borde del programa, el lugar donde hay algo útil que hacer con un error: avisarle a la persona y terminar con código 1.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">except ErrorDeGasto as e:</span>
+<span class="ln">    print(f"Error: {e}", file=sys.stderr)</span>
+<span class="ln">    return 1</span>
+<span class="ln">except FileNotFoundError as e:</span>
+<span class="ln">    print(f"Error: no encuentro el archivo {e.filename}", file=sys.stderr)</span>
+<span class="ln">    return 1</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Un solo <code>except ErrorDeGasto</code> atrapa a las tres hijas, que es para lo que sirve la clase madre (capítulo 10). <code>FileNotFoundError</code> necesita el suyo porque es de otra familia. Y el mensaje va a <code>sys.stderr</code>, la <b>salida de errores</b> (<i>standard error</i>): es un segundo canal de la terminal, distinto del normal, para que un programa que lea la salida de <code>total</code> no mezcle los resultados con los avisos.</p><p>¿Cuándo ocurre <code>FileNotFoundError</code> si <code>leer_csv</code> ya devuelve una lista vacía cuando el archivo no existe? Cuando se intenta <b>guardar</b> en una carpeta que no existe: <code>guardar_csv</code> no puede crear la carpeta. Y este es el flujo completo de la orden <code>agregar</code>, con cada lugar donde puede fallar:</p></div><figure class="fig fig-flujo" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 600" style="min-width:760px" role="img" aria-label="El flujo de la orden agregar. De arriba abajo: la terminal escribe python -m registro agregar con la fecha, la descripción, la categoría y el monto. main() con argparse separa los argumentos; si falta alguno, argparse avisa y sale con código 2. leer_csv devuelve la lista de gastos del archivo (vacía si no existe). Gasto.desde_texto arma el gasto: si algo no sirve lanza una excepción que hereda de ErrorDeGasto, main imprime Error y el mensaje en la salida de errores y devuelve 1, sin tocar el archivo. Si sirve, gastos.append(nuevo) lo suma a la lista y guardar_csv escribe el archivo completo; si la carpeta no existe, lanza FileNotFoundError y main imprime Error, no encuentro el archivo, y devuelve 1. Si todo sale bien imprime Agregado: Pan (comida) 2,50 USD y devuelve 0.">
+<defs>
+<marker id="f11d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+<marker id="f11d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+</defs>
+<rect x="150" y="14" width="400" height="44" rx="22" class="caja" style="stroke:var(--accent);stroke-width:2"/>
+<text x="350" y="32" class="t t-s t-m" text-anchor="middle">la terminal</text>
+<text x="350" y="49" class="t t-s t-mono" text-anchor="middle">python -m registro agregar 2026-12-08 "Pan" comida 2.50</text>
+<path d="M350 58V82" class="ln" marker-end="url(#f11d2-a)"/>
+
+<rect x="200" y="84" width="300" height="46" rx="8" class="c-apl"/>
+<text x="350" y="104" class="t t-s t-mono k-apl t-b" text-anchor="middle">main(): argparse</text>
+<text x="350" y="121" class="t t-s" text-anchor="middle">separa orden, fecha, descripción, categoría, monto</text>
+<path d="M500 107H560" class="ln" style="stroke:var(--warm);stroke-width:1.5" marker-end="url(#f11d2-w)"/>
+<text x="530" y="99" class="t t-s k-warm" text-anchor="middle">falta uno</text>
+<rect x="562" y="84" width="320" height="46" rx="8" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="722" y="104" class="t t-s t-mono k-warm t-b" text-anchor="middle">argparse avisa y sale</text>
+<text x="722" y="121" class="t t-s" text-anchor="middle">código de salida 2 (no es del registro)</text>
+<path d="M350 130V158" class="ln" marker-end="url(#f11d2-a)"/>
+
+<rect x="200" y="160" width="300" height="46" rx="8" class="c-enl"/>
+<text x="350" y="180" class="t t-s t-mono k-enl t-b" text-anchor="middle">gastos = leer_csv(archivo)</text>
+<text x="350" y="197" class="t t-s" text-anchor="middle">la lista del archivo (vacía si no existe)</text>
+<path d="M350 206V234" class="ln" marker-end="url(#f11d2-a)"/>
+
+<rect x="200" y="236" width="300" height="46" rx="8" class="c-tra"/>
+<text x="350" y="256" class="t t-s t-mono k-tra t-b" text-anchor="middle">Gasto.desde_texto(…)</text>
+<text x="350" y="273" class="t t-s" text-anchor="middle">fecha, monto y categoría, uno por uno</text>
+<path d="M350 282V312" class="ln" marker-end="url(#f11d2-a)"/>
+<path d="M350 314L440 346L350 378L260 346Z" class="caja"/>
+<text x="350" y="351" class="t t-s t-b" text-anchor="middle">¿sirve el gasto?</text>
+<path d="M440 346H520" class="ln" style="stroke:var(--warm);stroke-width:1.5" marker-end="url(#f11d2-w)"/>
+<text x="480" y="338" class="t t-s k-warm" text-anchor="middle">no</text>
+<rect x="522" y="312" width="360" height="68" rx="8" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="702" y="332" class="t t-s t-mono k-warm t-b" text-anchor="middle">except ErrorDeGasto</text>
+<text x="702" y="349" class="t t-s" text-anchor="middle">Error: el monto no es un número: 'doce'</text>
+<text x="702" y="366" class="t t-s t-m" text-anchor="middle">a stderr; devuelve 1; el archivo sigue igual</text>
+<path d="M350 378V408" class="ln" marker-end="url(#f11d2-a)"/>
+<text x="360" y="398" class="t t-s t-m">sí</text>
+
+<rect x="200" y="410" width="300" height="42" rx="8" class="caja"/>
+<text x="350" y="436" class="t t-s t-mono" text-anchor="middle">gastos.append(nuevo)</text>
+<path d="M350 452V470" class="ln" marker-end="url(#f11d2-a)"/>
+<rect x="200" y="472" width="300" height="46" rx="8" class="c-enl"/>
+<text x="350" y="492" class="t t-s t-mono k-enl t-b" text-anchor="middle">guardar_csv(archivo, gastos)</text>
+<text x="350" y="509" class="t t-s" text-anchor="middle">escribe el archivo completo</text>
+<path d="M500 495H580" class="ln" style="stroke:var(--warm);stroke-width:1.5" marker-end="url(#f11d2-w)"/>
+<text x="540" y="487" class="t t-s k-warm" text-anchor="middle">sin carpeta</text>
+<rect x="582" y="470" width="300" height="50" rx="8" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="732" y="490" class="t t-s t-mono k-warm t-b" text-anchor="middle">except FileNotFoundError</text>
+<text x="732" y="507" class="t t-s" text-anchor="middle">Error: no encuentro el archivo …; devuelve 1</text>
+<path d="M350 518V540" class="ln" marker-end="url(#f11d2-a)"/>
+<rect x="150" y="542" width="400" height="44" rx="22" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="350" y="561" class="t t-s t-mono" text-anchor="middle" style="fill:var(--good)">Agregado: Pan (comida) 2,50 USD</text>
+<text x="350" y="577" class="t t-s t-m" text-anchor="middle">devuelve 0</text>
+</svg></div><figcaption><b>El flujo de <code>python -m registro agregar</code>.</b> De arriba abajo: <code>argparse</code> separa los argumentos (si falta uno, sale con código 2 sin pasar por el registro), <code>leer_csv</code> trae la lista, <code>Gasto.desde_texto</code> arma el gasto y, si algo no sirve, el <code>except ErrorDeGasto</code> imprime el error y devuelve 1 <b>antes</b> de guardar: el archivo queda intacto. Si sirve, se agrega a la lista, <code>guardar_csv</code> reescribe el archivo (y si no hay carpeta, el segundo <code>except</code>) y el programa imprime <code>Agregado:</code> y devuelve 0.</figcaption></figure><div class="prose"><p>Mira lo que hace el programa <code>04_errores_del_registro.py</code> con las entradas inválidas del curso, que atrapa con un único <code>except ErrorDeGasto</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">for fecha, descripcion, categoria, monto in ENTRADAS:</span>
+<span class="ln">    try:</span>
+<span class="ln">        gasto = Gasto.desde_texto(fecha, descripcion, categoria, monto)</span>
+<span class="ln">    except ErrorDeGasto as error:</span>
+<span class="ln">        print(f"{type(error).__name__}: {error}")</span>
+<span class="ln">    else:</span>
+<span class="ln">        print(f"Se puede guardar: {gasto.descripcion} {formatear(gasto.monto)}")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Se puede guardar: Pan 2,50 USD</span>
+<span class="ln">MontoInvalido: el monto no es un número: 'doce'</span>
+<span class="ln">MontoInvalido: el monto no es un número: ''</span>
+<span class="ln">MontoInvalido: el monto no es un número: '12,50'</span>
+<span class="ln">MontoInvalido: el monto no es un número: 'nan'</span>
+<span class="ln">MontoInvalido: el monto debe ser mayor que cero: -5</span>
+<span class="ln">MontoInvalido: el monto debe ser mayor que cero: 0</span>
+<span class="ln">CategoriaDesconocida: categoría desconocida: 'regalos'</span>
+<span class="ln">FechaInvalida: la fecha debe ser AAAA-MM-DD: '2026-02-30'</span>
+<span class="ln">FechaInvalida: la fecha debe ser AAAA-MM-DD: '08/12/2026'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Provoca cada error y mira cómo sale</h3></div><p>Con el proyecto <code>gastos</code> en una terminal con el entorno virtual activo, corre el programa de las entradas inválidas. Después haz lo mismo desde la orden <code>agregar</code>, pero sobre una <b>copia</b> del archivo, para no cambiar los datos del curso (las pruebas esperan los 12 gastos).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>copy datos\gastos.csv mis-gastos.csv</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp datos/gastos.csv mis-gastos.csv</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python cap11_proyecto_final/04_errores_del_registro.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m registro --archivo mis-gastos.csv agregar 2026-12-08 "Pan" comida doce</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m registro --archivo mis-gastos.csv agregar 2026-02-30 "Pan" comida 2.50</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m registro --archivo mis-gastos.csv agregar 2026-12-08 "Flores" regalos 10</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m registro --archivo mis-gastos.csv total</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee los diez resultados del primer programa y cuenta cuántos son <code>MontoInvalido</code>.</span></li><li><span>En cada orden <code>agregar</code>, mira qué empieza el mensaje y si el programa mostró un traceback.</span></li><li><span>Después de los tres errores, corre <code>total</code>.</span></li><li><span>Vuelve a correr la tercera orden, pero con el error redirigido a la nada: agrega <code>2&gt;/dev/null</code> al final en macOS y Linux, o <code>2&gt;$null</code> en PowerShell.</span></li><li><span>Mira el código de salida de la última orden: <code>echo $?</code> en macOS y Linux, <code>echo $LASTEXITCODE</code> en PowerShell.</span></li></ol><p><b>Qué observar:</b> seis de los diez resultados son <code>MontoInvalido</code> (cuatro por «no es un número» y dos por «mayor que cero»). Cada error de <code>agregar</code> empieza con <code>Error:</code>, sin traceback, y <code>total</code> sigue diciendo <code>12 gastos, total 275,99 USD</code>: ningún gasto inválido llegó al archivo. En el paso 4 no aparece nada en pantalla, porque el mensaje viaja por la salida de errores y la redirigiste. Y el código de salida es <code>1</code>.</p></div><div class="prose"><p>Cuando termines, borra la copia (<code>del mis-gastos.csv</code> en Windows, <code>rm mis-gastos.csv</code> en macOS y Linux).</p><p>El manejo de errores del registro tiene huecos, y conviene conocerlos antes de presumir de él. Si el CSV tiene una columna de menos, o si lo guardó Excel como «CSV UTF-8» (que le pone una marca invisible al principio, el <i>BOM</i>, <i>byte order mark</i>, marca de orden de bytes, del capítulo 9, y hace que la primera columna no se llame <code>fecha</code>), el programa falla con un <code>KeyError</code> sin explicación. Y cuando una fila trae un dato malo, el mensaje dice cuál es el dato, pero no en qué fila está. Más adelante en este capítulo se los das a un asistente para que los arregle.</p></div></section>
+<section><h2>Las pruebas con pytest que lo cuidan</h2><div class="prose"><p>Una <b>prueba</b> (<i>test</i>) es un programa que usa tu programa y comprueba que dé lo esperado. Si cambias una línea hoy y mañana algo se rompe, la prueba avisa en segundos y antes de que lo vea otra persona (la primera prueba y por qué importan están en <a href="https://aaramirez.github.io/fundamentos-programacion/13-primera-prueba.html" target="_blank" rel="noopener">Fundamentos de programación</a>). El registro usa <b>pytest</b>, una de las herramientas de pruebas más usadas de Python, que instala <code>requirements.txt</code>.</p><p>El proyecto tiene 24 pruebas, repartidas en cuatro archivos de <code>tests/</code>, uno por cada parte que cuidan:</p></div><figure class="fig fig-esquema" id="11-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 410" style="min-width:760px" role="img" aria-label="Las pruebas del registro y el ciclo rojo, verde. A la izquierda, cuatro archivos de pruebas y el archivo del código que cuida cada uno: test_modelo.py, con 12 pruebas, cuida modelo.py y errores.py; test_almacen.py, con 5 pruebas, cuida almacen.py; test_reportes.py, con 5 pruebas, cuida reportes.py; test_principal.py, con 2 pruebas, cuida __main__.py. Suman 24 pruebas. A la derecha, el ciclo de un cambio de requisito en tres pasos: primero rojo, escribir la prueba del requisito y ver que falla; después verde, cambiar el código lo mínimo hasta que pase; al final, revisar, correr todas las pruebas y comprobar que no se rompió ninguna de las que ya existían. Una flecha vuelve del tercer paso al primero.">
+<defs>
+<marker id="f11d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+</defs>
+<text x="20" y="26" class="t t-xs t-m">CUÁNTAS PRUEBAS CUIDAN CADA PARTE (24 EN TOTAL)</text>
+<rect x="20" y="44" width="200" height="56" rx="8" class="caja"/>
+<text x="120" y="66" class="t t-s t-b t-mono" text-anchor="middle">test_modelo.py</text>
+<text x="120" y="86" class="t t-s t-m" text-anchor="middle">12 pruebas</text>
+<rect x="20" y="118" width="200" height="56" rx="8" class="caja"/>
+<text x="120" y="140" class="t t-s t-b t-mono" text-anchor="middle">test_almacen.py</text>
+<text x="120" y="160" class="t t-s t-m" text-anchor="middle">5 pruebas</text>
+<rect x="20" y="192" width="200" height="56" rx="8" class="caja"/>
+<text x="120" y="214" class="t t-s t-b t-mono" text-anchor="middle">test_reportes.py</text>
+<text x="120" y="234" class="t t-s t-m" text-anchor="middle">5 pruebas</text>
+<rect x="20" y="266" width="200" height="56" rx="8" class="caja"/>
+<text x="120" y="288" class="t t-s t-b t-mono" text-anchor="middle">test_principal.py</text>
+<text x="120" y="308" class="t t-s t-m" text-anchor="middle">2 pruebas</text>
+<rect x="290" y="44" width="170" height="56" rx="8" class="c-tra" style="stroke-width:1.5"/>
+<text x="375" y="66" class="t t-s t-b t-mono k-tra" text-anchor="middle">modelo.py</text>
+<text x="375" y="86" class="t t-s t-b t-mono k-fis" text-anchor="middle">+ errores.py</text>
+<rect x="290" y="118" width="170" height="56" rx="8" class="c-enl" style="stroke-width:1.5"/>
+<text x="375" y="151" class="t t-s t-b t-mono k-enl" text-anchor="middle">almacen.py</text>
+<rect x="290" y="192" width="170" height="56" rx="8" class="c-red" style="stroke-width:1.5"/>
+<text x="375" y="225" class="t t-s t-b t-mono k-red" text-anchor="middle">reportes.py</text>
+<rect x="290" y="266" width="170" height="56" rx="8" class="c-apl" style="stroke-width:1.5"/>
+<text x="375" y="299" class="t t-s t-b t-mono k-apl" text-anchor="middle">__main__.py</text>
+<path d="M220 72H288" class="ln" marker-end="url(#f11d5-a)"/>
+<path d="M220 146H288" class="ln" marker-end="url(#f11d5-a)"/>
+<path d="M220 220H288" class="ln" marker-end="url(#f11d5-a)"/>
+<path d="M220 294H288" class="ln" marker-end="url(#f11d5-a)"/>
+<text x="20" y="352" class="t t-s t-m">test_principal.py prueba también todo lo que hay debajo:</text>
+<text x="20" y="368" class="t t-s t-m">llama a main() con una orden y mira lo que imprime.</text>
+
+<text x="520" y="26" class="t t-xs t-m">UN CAMBIO DE REQUISITO, EN TRES PASOS</text>
+<rect x="520" y="44" width="360" height="86" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<circle cx="552" cy="87" r="16" style="fill:var(--warm)"/>
+<text x="552" y="92" class="t t-b" text-anchor="middle" style="fill:var(--card)">1</text>
+<text x="580" y="70" class="t t-b k-warm">Rojo</text>
+<text x="580" y="90" class="t t-s">Escribe la prueba del requisito nuevo.</text>
+<text x="580" y="108" class="t t-s">Córrela: tiene que fallar (el código aún no lo sabe).</text>
+<path d="M700 130V150" class="ln" marker-end="url(#f11d5-a)"/>
+<rect x="520" y="152" width="360" height="86" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<circle cx="552" cy="195" r="16" style="fill:var(--good)"/>
+<text x="552" y="200" class="t t-b" text-anchor="middle" style="fill:var(--card)">2</text>
+<text x="580" y="178" class="t t-b" style="fill:var(--good)">Verde</text>
+<text x="580" y="198" class="t t-s">Cambia el código lo mínimo, hasta que</text>
+<text x="580" y="216" class="t t-s">la prueba nueva pase.</text>
+<path d="M700 238V258" class="ln" marker-end="url(#f11d5-a)"/>
+<rect x="520" y="260" width="360" height="86" rx="8" class="c-red" style="stroke-width:1.5"/>
+<circle cx="552" cy="303" r="16" style="fill:var(--accent)"/>
+<text x="552" y="308" class="t t-b" text-anchor="middle" style="fill:var(--card)">3</text>
+<text x="580" y="286" class="t t-b k-red">Revisa</text>
+<text x="580" y="306" class="t t-s">Corre todas las pruebas: ¿alguna de las que</text>
+<text x="580" y="324" class="t t-s">ya existían avisa? Entonces algo se rompió.</text>
+<path d="M880 303H896V87H884" class="ln ln-d" marker-end="url(#f11d5-a)"/>
+<text x="520" y="376" class="t t-s t-m">Una prueba vieja que falla tras un cambio no es un estorbo:</text>
+<text x="520" y="392" class="t t-s t-m">es el aviso de que cambió algo que funcionaba.</text>
+</svg></div><figcaption><b>Qué cuida cada archivo de pruebas, y el ciclo de un cambio de requisito.</b> A la izquierda, los cuatro archivos y las partes del paquete que prueban: 12 pruebas para <code>modelo.py</code> y <code>errores.py</code>, 5 para <code>almacen.py</code>, 5 para <code>reportes.py</code> y 2 para <code>__main__.py</code>. A la derecha, los tres pasos al cambiar un requisito: rojo (escribir la prueba y ver que falla), verde (cambiar el código lo mínimo) y revisar (correr todas, por si algo que ya funcionaba dejó de funcionar).</figcaption></figure><div class="prose"><p>Una prueba es una función cuyo nombre empieza con <code>test_</code> y que usa <code>assert</code> (<b>aserción</b>, <i>assertion</i>: «afirmo que esto es verdad»). Si la afirmación es falsa, la prueba falla. Mira dos del archivo <code>test_modelo.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def test_la_categoria_se_limpia():</span>
+<span class="ln">    assert Gasto.desde_texto("2026-12-07", "Café", " Comida ", "3.20").categoria == "comida"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@pytest.mark.parametrize("monto", ["doce", "", "12,50", "nan", "-5", "0"])</span>
+<span class="ln">def test_montos_invalidos(monto):</span>
+<span class="ln">    with pytest.raises(MontoInvalido):</span>
+<span class="ln">        Gasto.desde_texto("2026-12-08", "Pan", "comida", monto)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La segunda usa dos herramientas de pytest. <code>@pytest.mark.parametrize</code> <b>parametriza</b> (<i>parametrize</i>) la prueba: la repite una vez por cada valor de la lista, y cada repetición cuenta como una prueba aparte (por eso <code>test_modelo.py</code> tiene 12 pruebas con solo 5 funciones). Y <code>pytest.raises(MontoInvalido)</code> afirma lo contrario de lo habitual: que el código <b>sí</b> lance esa excepción. Una excepción que debe ocurrir es parte del comportamiento, y también se prueba.</p><p>Para el archivo y la terminal, <code>test_principal.py</code> usa dos <b>fixtures</b> (<i>fixtures</i>, accesorios que pytest entrega a la prueba cuando la pide por su nombre): <code>tmp_path</code>, una carpeta temporal que se borra sola, y <code>capsys</code>, que captura lo que el programa imprime para poder compararlo.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def test_total(capsys):</span>
+<span class="ln">    assert main(["--archivo", str(DATOS), "total"]) == 0</span>
+<span class="ln">    assert capsys.readouterr().out == "12 gastos, total 275,99 USD\n"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate que llaman a <code>main(...)</code> con una lista de argumentos, sin abrir ninguna terminal: por eso <code>main</code> recibe <code>argv</code> (<i>argument vector</i>, la lista de argumentos que llegan de la terminal) como parámetro y devuelve un código en lugar de llamar a <code>sys.exit</code> por su cuenta. Un programa diseñado así se puede probar.</p><p>Pero 24 pruebas no cubren todo. Ninguna mira qué pasa si el archivo no existe. Esa es una oportunidad de agregar una: el archivo <code>test_cap11_archivo_ausente.py</code>, de la carpeta de este capítulo, tiene dos pruebas nuevas para los dos casos de la sección anterior.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def test_total_sin_archivo_da_cero(tmp_path, capsys):</span>
+<span class="ln">    assert main(["--archivo", str(tmp_path / "no-existe.csv"), "total"]) == 0</span>
+<span class="ln">    assert capsys.readouterr().out == "0 gastos, total 0,00 USD\n"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def test_agregar_en_una_carpeta_que_no_existe(tmp_path, capsys):</span>
+<span class="ln">    ruta = tmp_path / "carpeta-que-no-existe" / "gastos.csv"</span>
+<span class="ln">    assert main(["--archivo", str(ruta), "agregar", "2026-12-08", "Pan", "comida", "2.50"]) == 1</span>
+<span class="ln">    assert "Error: no encuentro el archivo" in capsys.readouterr().err</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La segunda no compara el mensaje entero, solo el principio: la ruta que sigue cambia según el sistema (<code>\</code> en Windows, <code>/</code> en los demás) y una prueba que depende del sistema falla donde no debe.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre las pruebas y lee un fallo</h3></div><p>Con el entorno virtual activo, en la raíz del proyecto <code>gastos</code>, corre las 24 pruebas del paquete, mira una a una las de <code>test_modelo.py</code> y después las del cambio de requisito «sin clasificar», que fallan a propósito.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m pytest tests</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest -vv tests/test_modelo.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap11_proyecto_final/test_cap11_archivo_ausente.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap11_proyecto_final/rojo_sin_clasificar.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En el segundo comando, cuenta cuántas líneas dicen <code>PASSED</code> y busca las que llevan un valor entre corchetes.</span></li><li><span>En el cuarto, lee el resumen del final: qué pruebas fallaron y cuáles pasaron.</span></li><li><span>Sube hasta el primer fallo y encuentra la línea que empieza con <code>E</code>.</span></li></ol><p><b>Qué observar:</b> el primer comando termina con <code>24 passed</code>. El segundo muestra 12 líneas <code>PASSED</code>, y seis de ellas son la misma prueba repetida con <code>[doce]</code>, <code>[]</code>, <code>[12,50]</code>, <code>[nan]</code>, <code>[-5]</code> y <code>[0]</code>: es la parametrización. (Hace falta <code>-vv</code>: el <code>pytest.ini</code> del proyecto ya trae un <code>-q</code>, y un solo <code>-v</code> lo cancela.) El tercero da <code>2 passed</code>. El cuarto da <code>2 failed, 1 passed</code>: falla la prueba de la categoría vacía y la del reporte; pasa la de «regalos sigue siendo error», que ya se cumple. La línea <code>E</code> dice <code>registro.errores.CategoriaDesconocida: categoría desconocida: ''</code>: el registro todavía rechaza una categoría vacía.</p></div><div class="prose"><h3>Cambia un requisito y mira qué pruebas avisan</h3><p>Un día aparece un requisito nuevo: «los gastos que lleguen sin categoría no deben rechazarse; se guardan como <i>sin clasificar</i>». Las pruebas sirven para hacer ese cambio sin miedo, siguiendo el ciclo de la figura: primero se escribe la prueba (rojo), después se cambia el código (verde) y al final se corren <b>todas</b>, para ver si alguna de las que ya había avisa. Una prueba vieja que se pone en rojo tras un cambio es información valiosa: o rompiste algo que funcionaba, o el requisito cambió el comportamiento y esa prueba hay que actualizarla, y eso es una decisión que se toma a conciencia y no para que el rojo desaparezca. En el laboratorio pruebas tres formas distintas de hacer el cambio y miras cuáles pruebas reaccionan.</p></div><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un cambio de requisito: agrega la categoría «sin clasificar» y mira qué pruebas avisan</h3></div><p class="hint">El paquete <code>registro/</code> completo, sus 24 pruebas y tres pruebas nuevas para el requisito, todo dentro de la página. Elige una de las cuatro versiones del código y pulsa «Correr las pruebas»: verás cada prueba en verde o en rojo, y la lectura te dice qué significa. Cada versión llena las cajas de código con su texto: puedes editarlas a mano y volver a correr.</p><style>
+[id="11-lab-2"] .p112-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+[id="11-lab-2"] .p112-area{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:400 .8rem/1.5 var(--f-mono);background:var(--card);color:var(--ink);white-space:pre;overflow:auto;resize:vertical;tab-size:4}
+[id="11-lab-2"] .p112-area:focus{outline:2px solid var(--accent);outline-offset:-2px}
+[id="11-lab-2"] .p112-que{margin:6px 0 0;font:400 .9rem var(--f-body);color:var(--muted)}
+[id="11-lab-2"] details{margin-top:8px}
+[id="11-lab-2"] summary{cursor:pointer;font:600 .85rem var(--f-display);color:var(--muted)}
+[id="11-lab-2"] .p112-pre{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--paper);font:400 .8rem/1.45 var(--f-mono);white-space:pre;overflow:auto;max-height:16em}
+[id="11-lab-2"] .p112-grupo{font:700 .78rem var(--f-display);color:var(--ink);margin:12px 0 4px}
+[id="11-lab-2"] .p112-lista{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+[id="11-lab-2"] .p112-lista li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:6px;align-items:start;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:400 .8rem/1.4 var(--f-mono)}
+[id="11-lab-2"] .p112-lista li b{font-family:var(--f-display);text-align:center;border-radius:4px;color:var(--card);background:var(--muted)}
+[id="11-lab-2"] .p112-lista li.p112-ok{border-color:var(--good)}
+[id="11-lab-2"] .p112-lista li.p112-ok b{background:var(--good)}
+[id="11-lab-2"] .p112-lista li.p112-mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="11-lab-2"] .p112-lista li.p112-mal b{background:var(--warm)}
+[id="11-lab-2"] .p112-lista small{display:block;color:var(--warm);overflow-wrap:anywhere;white-space:normal;font-family:var(--f-body)}
+[id="11-lab-2"] .p112-lista span{overflow-wrap:anywhere}
+[id="11-lab-2"] .p112-cuenta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;font:600 .85rem var(--f-display)}
+</style>
+<p class="hint">Las pruebas corren con pytest de verdad, dentro de la página. La primera vez tarda unos segundos, porque se descargan Python y pytest.</p>
+<div class="opciones">
+  <label>Cómo se implementa el requisito<select class="p112-v">
+    <option value="ninguno">Sin cambios (el código original)</option>
+    <option value="a">A. «sin clasificar» solo cuando la categoría llega vacía</option>
+    <option value="b">B. Toda categoría desconocida pasa a «sin clasificar»</option>
+    <option value="c">C. A, y el reporte muestra todas las categorías, también las que están en cero</option>
+  </select></label>
+  <label>Archivo que ves y puedes editar<select class="p112-f">
+    <option value="registro/modelo.py">registro/modelo.py</option>
+    <option value="registro/reportes.py">registro/reportes.py</option>
+  </select></label>
+</div>
+<p class="p112-que" aria-live="polite"></p>
+<p class="p112-t">Código del archivo (puedes editarlo)</p>
+<textarea class="p112-area" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código del archivo"></textarea>
+<details><summary>Ver las 3 pruebas nuevas del requisito</summary><pre class="p112-pre p112-nuevas"></pre></details>
+<div class="btns" style="margin-top:10px"><button type="button" class="primary p112-run">Correr las pruebas</button><button type="button" class="p112-rest">Restaurar el código original</button><span class="p112-est hint" aria-live="polite"></span></div>
+<div class="p112-cuenta" aria-live="polite"></div>
+<div class="p112-res"></div>
+<div class="readout texto" aria-live="polite" style="margin-top:10px"><span class="p112-lectura">Elige una versión y pulsa «Correr las pruebas». Con el código original, dos de las tres pruebas nuevas deberían estar en rojo (la tercera ya se cumple): es el primer paso del ciclo.</span></div></div></section>
+<section><h2>Ejecutarlo desde la terminal, en cada sistema operativo</h2><div class="prose"><p>Ya tienes todas las piezas. <code>python -m registro</code> le pide a Python que ejecute el paquete <code>registro</code> como programa, y lo que corre es su <code>__main__.py</code> (capítulo 7). Con el entorno activo, el comando es el mismo en Windows, macOS y Linux, porque el entorno virtual pone en el <code>PATH</code> (la lista de carpetas donde el sistema busca los programas) su propio <code>python</code> (la diferencia entre <code>py</code> y <code>python3</code> solo importa antes de activarlo). Y <code>argparse</code>, la biblioteca estándar que lee los argumentos de la terminal, te regala la ayuda:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m registro -h</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">usage: python -m registro [-h] [--archivo ARCHIVO]</span>
+<span class="ln">                          {total,categorias,meses,agregar} ...</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa línea de uso dice algo que sorprende la primera vez: la opción <code>--archivo</code> va <b>antes</b> de la orden, no después. <code>python -m registro total --archivo otro.csv</code> se rechaza con <code>unrecognized arguments</code>, y el código de salida es 2, el que usa <code>argparse</code> cuando la línea de comandos no se entiende. Lo correcto es <code>python -m registro --archivo otro.csv total</code>. Eso pasa porque <code>--archivo</code> es una opción del programa y no de la orden <code>total</code>. Para no tocar tus datos, la práctica de abajo usa siempre una copia.</p><p>Hay algo que sí cambia de un sistema a otro, y lo ves en los errores: la ruta en <code>Error: no encuentro el archivo carpeta\gastos.csv</code> se escribe con <code>\</code> en Windows y con <code>/</code> en macOS y Linux. Lo demás (la codificación, los saltos de línea, los totales) es igual, porque el código lo dejó fijo en lugar de depender de lo que cada sistema trae por defecto: ese es el valor de haber escrito <code>encoding="utf-8"</code> y <code>newline=""</code> en el capítulo 9.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El registro de gastos en tu terminal</h3></div><p>Ya tienes el proyecto <code>gastos</code> (<a href="gastos.zip">gastos.zip</a>) descomprimido, el entorno virtual creado y activo, y las dependencias instaladas. Abre la terminal en la carpeta <code>gastos</code>.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m registro total</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m registro categorias</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m registro meses</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Ahora agrega un gasto, pero a una copia del archivo, para no cambiar los datos del curso.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>copy datos\gastos.csv mis-gastos.csv</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cp datos/gastos.csv mis-gastos.csv</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m registro --archivo mis-gastos.csv agregar 2026-12-08 "Pan" comida 2.50</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m registro --archivo mis-gastos.csv total</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m registro --archivo mis-gastos.csv categorias</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m registro total --archivo mis-gastos.csv</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Compara la salida de los tres primeros comandos con las cifras de la sección de reportes.</span></li><li><span>Corre el <code>agregar</code> y después el <code>total</code> de la copia. Abre <code>mis-gastos.csv</code> con un editor de texto y mira la última línea.</span></li><li><span>Corre el último comando, con <code>--archivo</code> después de la orden, y lee el mensaje.</span></li><li><span>Corre <code>python -m registro total</code> otra vez, sobre el archivo original.</span></li></ol><p><b>Qué observar:</b> los tres primeros comandos imprimen <code>12 gastos, total 275,99 USD</code> y las dos tablas. Tras el <code>agregar</code>, el programa responde <code>Agregado: Pan (comida) 2,50 USD</code>, el total de la copia es <code>13 gastos, total 278,49 USD</code>, el archivo tiene una línea nueva (<code>2026-12-08,Pan,comida,2.50</code>) y en <code>categorias</code> comida sube a <code>131,75 USD</code>. El último comando de la copia no corre: <code>unrecognized arguments</code>. Y el archivo original no cambió: sigue en 12 gastos. Al terminar, borra la copia (<code>del mis-gastos.csv</code> en Windows, <code>rm mis-gastos.csv</code> en macOS y Linux).</p></div><div class="prose"><p>El laboratorio siguiente es esa misma terminal dentro de la página. Corre el paquete verdadero con Pyodide (Python en el navegador, capítulo 1): lo que haces ahí no toca ningún archivo de tu computador, y al cerrar la página vuelve todo a los 12 gastos.</p></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El registro de gastos en la página: agrega gastos, genera reportes y corre sus pruebas</h3></div><p class="hint">Elige una orden y pulsa «Ejecutar». Con «agregar» puedes escribir un gasto válido o uno inválido (hay botones con ejemplos de entradas que fallan) y ver qué módulo interviene, qué imprime el programa y con qué código de salida termina. «Correr las pruebas» ejecuta las 24 pruebas del paquete.</p><style>
+[id="11-lab-1"] .p111-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+[id="11-lab-1"] .p111-cols>*{min-width:0}
+[id="11-lab-1"] .p111-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+[id="11-lab-1"] .p111-t:first-child{margin-top:0}
+[id="11-lab-1"] .p111-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin:8px 0}
+[id="11-lab-1"] .p111-campos label{display:grid;gap:3px;font:600 .78rem var(--f-display);color:var(--muted);min-width:0}
+[id="11-lab-1"] .p111-campos input,[id="11-lab-1"] .p111-arch select{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:400 .85rem var(--f-mono);background:var(--card);color:var(--ink)}
+[id="11-lab-1"] .p111-arch{display:grid;gap:3px;font:600 .78rem var(--f-display);color:var(--muted);margin:8px 0}
+[id="11-lab-1"] .p111-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+[id="11-lab-1"] .p111-chips button{font-size:.78rem;padding:3px 9px;min-height:0}
+[id="11-lab-1"] .p111-cmd{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:400 .82rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="11-lab-1"] .p111-mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:6px}
+[id="11-lab-1"] .p111-mod{border:1.5px dashed var(--line);border-radius:8px;padding:6px 8px;font:600 .78rem var(--f-mono);color:var(--muted);background:none;overflow-wrap:anywhere}
+[id="11-lab-1"] .p111-mod small{display:block;font:400 .72rem var(--f-body);color:inherit}
+[id="11-lab-1"] .p111-mod.p111-on{border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink)}
+[id="11-lab-1"] .p111-mod.p111-mal{border:1.5px solid var(--warm);background:var(--warm-soft);color:var(--ink)}
+[id="11-lab-1"] .p111-csv{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:400 .8rem/1.45 var(--f-mono);white-space:pre;overflow:auto}
+[id="11-lab-1"] .p111-csv b{color:var(--accent)}
+</style>
+<p class="hint">Corre el paquete <code>registro/</code> verdadero con Python dentro de la página. Nada sale de tu computador: al recargar, vuelven los 12 gastos. La primera vez tarda unos segundos, porque se descarga Python.</p>
+<div class="p111-cols">
+  <div>
+    <p class="p111-t">1. Elige una orden</p>
+    <div class="btns p111-ords" role="group" aria-label="Orden del registro">
+      <button type="button" class="primary" data-o="total" aria-pressed="true">total</button>
+      <button type="button" data-o="categorias" aria-pressed="false">categorias</button>
+      <button type="button" data-o="meses" aria-pressed="false">meses</button>
+      <button type="button" data-o="agregar" aria-pressed="false">agregar</button>
+    </div>
+    <div class="p111-campos p111-form" hidden>
+      <label>fecha<input class="p111-f" value="2026-12-08" spellcheck="false" autocomplete="off"></label>
+      <label>descripción<input class="p111-d" value="Pan" spellcheck="false" autocomplete="off"></label>
+      <label>categoría<input class="p111-c" value="comida" spellcheck="false" autocomplete="off"></label>
+      <label>monto<input class="p111-m" value="2.50" spellcheck="false" autocomplete="off"></label>
+    </div>
+    <div class="p111-ej-wrap" hidden>
+      <p class="p111-t">Ejemplos que fallan</p>
+      <div class="p111-chips">
+        <button type="button" data-e="2026-12-08|Pan|comida|2.50">uno válido</button>
+        <button type="button" data-e="2026-12-08|Pan|comida|doce">monto «doce»</button>
+        <button type="button" data-e="2026-12-08|Pan|comida|12,50">monto «12,50»</button>
+        <button type="button" data-e="2026-12-08|Pan|comida|-5">monto «-5»</button>
+        <button type="button" data-e="2026-12-08|Flores|regalos|10">categoría «regalos»</button>
+        <button type="button" data-e="2026-02-30|Pan|comida|2.50">fecha «2026-02-30»</button>
+        <button type="button" data-e="08/12/2026|Pan|comida|2.50">fecha «08/12/2026»</button>
+      </div>
+    </div>
+    <label class="p111-arch"><span>Archivo de gastos (opción <code>--archivo</code>)</span>
+      <select class="p111-a">
+        <option value="datos/gastos.csv">datos/gastos.csv (el de siempre)</option>
+        <option value="carpeta-nueva/gastos.csv">carpeta-nueva/gastos.csv (no existe)</option>
+      </select>
+    </label>
+    <div class="btns">
+      <button type="button" class="primary p111-run">Ejecutar</button>
+      <button type="button" class="p111-test">Correr las pruebas</button>
+      <button type="button" class="p111-rest">Restaurar los 12 gastos</button>
+      <span class="p111-est hint" aria-live="polite"></span>
+    </div>
+  </div>
+  <div>
+    <p class="p111-t">Lo que escribirías en la terminal</p>
+    <pre class="p111-cmd">python -m registro total</pre>
+    <p class="p111-t">Lo que imprime</p>
+    <pre class="fp-ed-salida p111-sal" aria-live="polite">(todavía nada)</pre>
+    <p class="p111-t">Qué parte del paquete intervino</p>
+    <div class="p111-mods" aria-label="Módulos que intervinieron"></div>
+  </div>
+</div>
+<p class="p111-t" style="margin-top:14px">El archivo datos/gastos.csv, ahora (últimas líneas)</p>
+<pre class="p111-csv" aria-live="polite"></pre>
+<div class="readout texto" aria-live="polite" style="margin-top:10px"><span class="p111-lectura">Elige una orden y pulsa «Ejecutar».</span></div></div></section>
+<section><h2>Pedirle a un asistente que mejore el proyecto: tipos, validación, manejo de errores y pruebas</h2><div class="prose"><p>Un asistente de inteligencia artificial (<i>AI assistant</i>) puede ser un buen compañero para mejorar un proyecto como este, con una condición: <b>tú sigues siendo quien decide</b>. El asistente escribe rápido y con seguridad aunque se equivoque, y el código que acepta tiene tu nombre. Cómo trabajar bien con uno se explica en <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/11-programar-con-ia.html" target="_blank" rel="noopener">Ingeniería de software, capítulo 11</a>; aquí se aplica al registro.</p><p><b>Qué pedirle.</b> Cuatro mejoras salen solas del recorrido de este capítulo:</p><div class="tbl"><table><thead><tr><th>Mejora</th><th>Dónde está el hueco</th></tr></thead><tbody><tr><td><b>Tipos</b> (<i>type hints</i>)</td><td>Casi todo el paquete ya los tiene (<code>list[Gasto]</code>, <code>Iterator[Gasto]</code>); falta revisarlos con un verificador de tipos, como mypy o pyright, que los comprueba sin ejecutar el programa</td></tr><tr><td><b>Validación de la entrada</b></td><td>El CSV con una columna de menos o con BOM da un <code>KeyError</code> en lugar de un mensaje claro</td></tr><tr><td><b>Manejo de errores</b></td><td>Un dato malo en el archivo no dice en qué fila está</td></tr><tr><td><b>Pruebas</b></td><td>Las órdenes <code>categorias</code> y <code>meses</code> no tienen prueba, ni tampoco el JSON mal formado</td></tr></tbody></table></div><p><b>Cómo pedirlo.</b> Una petición buena es pequeña, concreta y trae su contexto: el código y las pruebas que importan, la restricción y el resultado esperado.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Este es el paquete registro (te pego almacen.py, modelo.py y los tests).</span>
+<span class="ln">Si el CSV no trae la columna «categoria», hoy sale un KeyError sin explicación.</span>
+<span class="ln">Quiero que leer_gastos lance ErrorDeGasto con un mensaje que diga qué columna falta.</span>
+<span class="ln">No cambies los nombres públicos, no agregues dependencias y usa solo Python 3.11 o más nuevo.</span>
+<span class="ln">Escribe primero la prueba que falle y después el cambio.</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Cómo revisar lo que propone.</b> Esta es la parte que no se delega:</p><ol class="steps"><li><span><b>Corre las pruebas antes y después.</b> Antes, verde; después del cambio, verde otra vez, más la prueba nueva. Si el asistente toca una prueba vieja, pregunta por qué: a veces la modifica para que «pase», y eso borra justo el aviso.</span></li><li><span><b>Lee el diff</b> (<i>diff</i>, la lista de líneas que cambiaron), línea por línea. ¿Tocó algo que no pediste? ¿Cambió nombres que otros usan?</span></li><li><span><b>Desconfía de lo que esconde errores:</b> un <code>except Exception: pass</code> hace que todo «funcione» mientras no avisa nada, y el capítulo 10 explica por qué se atrapa el error preciso.</span></li><li><span><b>Mira <code>requirements.txt</code>.</b> Una dependencia nueva que no pediste es una decisión que alguien tomó por ti.</span></li><li><span><b>Pide la prueba primero.</b> Una prueba que falla es el enunciado exacto de lo que quieres; sin ella, no hay manera de saber si lo logró.</span></li><li><span><b>No pegues datos privados.</b> Los gastos del curso son inventados; los tuyos de verdad, no los pegues en un servicio ajeno si no sabes qué hace con ellos.</span></li></ol><p>Veamos cómo avisan las pruebas. Imagina que el asistente «simplifica» <code>total</code> para que use <code>float</code>, que parece más corto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def total(gastos: Iterable[Gasto]) -&gt; Decimal:</span>
+<span class="ln">    return sum(float(g.monto) for g in gastos)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El código parece correcto y el programa hasta se ejecuta, pero las pruebas lo atrapan: <code>python -m pytest tests</code> termina con <code>1 failed, 23 passed</code>, y la falla es <code>assert 275.99 == Decimal('275.99')</code>. Hay 24 pruebas y solo <code>test_total</code> avisa, porque mira el tipo exacto del resultado; la prueba de la terminal, que compara texto, no lo notaría. Revisar a conciencia es leer el diff <b>y</b> correr las pruebas, y las pruebas existen para cuando el diff parece inocente.</p></div></section>
+<section><h2>En otros lenguajes</h2><div class="prose"><p>La parte de «programa de terminal con código de salida» es igual en todos los lenguajes; cambian las herramientas. En JavaScript con Node, los argumentos llegan en <code>process.argv</code> (sin una biblioteca como <code>argparse</code>, el análisis es manual) y el código de salida se fija con <code>process.exitCode</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">const [orden] = process.argv.slice(2);</span>
+<span class="ln">if (orden === "total") {</span>
+<span class="ln">  console.log("12 gastos, total 275,99 USD");</span>
+<span class="ln">} else {</span>
+<span class="ln">  console.error("Error: orden desconocida:", orden);</span>
+<span class="ln">  process.exitCode = 1;</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>node registro.js total</code> imprime <code>12 gastos, total 275,99 USD</code>, y con cualquier otra orden imprime el error por <code>console.error</code> (la salida de errores, como <code>sys.stderr</code>) y termina con código 1.</p></div><div class="ml"><b>En la práctica</b><p><b>Dónde corren las pruebas de un proyecto real.</b> En un equipo, las pruebas casi nunca se corren a mano antes de entregar: un servicio de <b>integración continua</b> (<i>continuous integration</i>, CI), como GitHub Actions, las ejecuta solas cada vez que alguien sube un cambio, y avisa si alguna falla antes de que el cambio se junte con el resto. Por eso importa que un proyecto se pueda armar desde cero con dos comandos, crear el entorno virtual e instalar <code>requirements.txt</code>: la máquina que corre las pruebas parte de cero, igual que tú al descomprimir el zip. Cuando un proyecto se publica para que otros lo instalen con <code>pip</code>, además de <code>requirements.txt</code> declara su nombre, su versión y sus dependencias en un archivo <code>pyproject.toml</code>, que define el <b>PEP</b> (<i>Python Enhancement Proposal</i>, propuesta de mejora de Python) 621. La integración continua se explica en <a href="https://aaramirez.github.io/devops/03-integracion-continua.html" target="_blank" rel="noopener">DevOps</a>.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Dividir, guardar, proteger y probar: el esqueleto de cualquier programa en Python.</b> <i>Dividir</i>: un archivo por responsabilidad (<code>modelo.py</code> con las reglas, <code>almacen.py</code> con el archivo, <code>reportes.py</code> con los totales y <code>__main__.py</code> con la terminal), con las dependencias yendo en un solo sentido. <i>Guardar</i>: los datos en un formato de texto abierto, con la codificación escrita, y leídos de a uno con un generador cuando basta con recorrerlos una vez. <i>Proteger</i>: una jerarquía de excepciones propia, lanzada donde se descubre el problema y atrapada en el borde del programa, con un mensaje claro en la salida de errores y un código de salida distinto de cero. <i>Probar</i>: pruebas que cuidan cada parte, que avisan cuando un cambio rompe algo, y un ciclo (rojo, verde, revisar) para cambiar requisitos sin miedo. Y un asistente de inteligencia artificial puede ayudar con cualquiera de los cuatro, mientras lo que proponga se lea, se pruebe y se entienda antes de aceptarlo. Con esto, el curso queda cerrado: lo siguiente es usar Python para trabajar con datos, y <a href="https://aaramirez.github.io/ciencia-de-datos/temario.html" target="_blank" rel="noopener">Ciencia de datos</a> es el curso donde sigue.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué <code>python -m registro total --archivo otro.csv</code> falla y <code>python -m registro --archivo otro.csv total</code> funciona?</summary><p>Porque <code>--archivo</code> es una opción del programa, no de la orden <code>total</code>, y <code>argparse</code> la espera antes de la orden. Si va después, no la reconoce y sale con código 2.</p></details><details><summary>Un gasto con monto <code>doce</code> y un gasto con monto <code>-5</code> lanzan la misma excepción, <code>MontoInvalido</code>. ¿Por qué no <code>ValueError</code>?</summary><p>Porque <code>MontoInvalido</code> es del registro: hereda de <code>ErrorDeGasto</code>, de modo que <code>main</code> atrapa con un solo <code>except</code> todos los problemas de un gasto y los distingue de un error de programación de verdad, como un <code>KeyError</code>.</p></details><details><summary><code>total(del_mes(leer_gastos(ruta), "2026-12"))</code> se ejecuta bien. Si lo guardas en una variable y llamas a <code>total</code> dos veces sobre ella, la segunda da 0,00 USD. ¿Por qué?</summary><p>Porque <code>del_mes</code> y <code>leer_gastos</code> son generadores, y un generador se consume una sola vez: tras el primer <code>total</code>, ya entregó todos sus gastos y no le queda ninguno.</p></details><details><summary>El comando <code>agregar</code> recibe un monto inválido. ¿Queda algo escrito en el archivo?</summary><p>No. <code>Gasto.desde_texto</code> lanza la excepción antes de que se llame a <code>guardar_csv</code>, y <code>main</code> termina con código 1 sin haber tocado el archivo.</p></details><details><summary>Una prueba vieja se pone en rojo después de cambiar el código. ¿Qué haces?</summary><p>Lees qué comprueba y decides: si el cambio rompió algo que funcionaba, arreglas el código; si el requisito cambió ese comportamiento a propósito, actualizas la prueba. No la borras ni la cambias solo para que el rojo desaparezca.</p></details><details><summary>¿Por qué <code>main</code> recibe <code>argv</code> como parámetro y devuelve un número en lugar de llamar a <code>sys.exit</code>?</summary><p>Para poder llamarlo desde una prueba con una lista de argumentos y comprobar el código que devuelve, sin lanzar un programa aparte ni terminar el proceso de pytest.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué significan por convención los códigos de salida mayores que 1 (2, 126, 127, 130) y para qué los usan los scripts y la integración continua?<small>Pista: busca «exit codes convention linux».</small></li><li>¿Por qué <code>os.replace</code> es una operación atómica, y qué garantiza el sistema operativo cuando se usa para reemplazar un archivo?<small>Pista: busca «os.replace atomic rename».</small></li><li>¿Cómo se agregaría al registro una orden nueva, por ejemplo <code>mes 2026-12</code>, con un subcomando de <code>argparse</code>?<small>Pista: busca «argparse add_subparsers».</small></li><li>¿Qué es la cobertura de pruebas (<i>test coverage</i>) y qué herramienta la mide en Python?<small>Pista: busca «coverage.py pytest-cov».</small></li><li>¿Cómo se declaran dependencias opcionales (por ejemplo, <code>pytest</code> solo para desarrollo) en <code>pyproject.toml</code>?<small>Pista: busca «pyproject.toml optional-dependencies».</small></li><li>Si corrieras mypy sobre el paquete <code>registro</code>, ¿qué errores concretos podría encontrar y cuáles no?<small>Pista: busca «mypy common issues».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/library/argparse.html" target="_blank" rel="noopener">argparse <small>el módulo de la biblioteca estándar que lee los argumentos de la terminal, con subcomandos como los de <code>registro</code>, en español</small></a><a class="vid" href="https://docs.pytest.org/en/stable/how-to/index.html" target="_blank" rel="noopener">Cómo escribir y ejecutar pruebas con pytest <small>la guía oficial de pytest: <code>assert</code>, fixtures y parametrización, en inglés</small></a><a class="vid" href="https://docs.python.org/es/3/library/csv.html" target="_blank" rel="noopener">El módulo csv <small>leer y escribir CSV con <code>DictReader</code> y <code>writer</code>, en español</small></a><a class="vid" href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/" target="_blank" rel="noopener">Escribir el archivo pyproject.toml <small>cómo declara un proyecto su nombre, versión y dependencias, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/desarrollo-de-aplicaciones/11-programar-con-ia.html" target="_blank" rel="noopener">Programar con un asistente de inteligencia artificial <small>cómo pedir, revisar y probar el código que propone, en el curso de Ingeniería de software</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="11-lab-2"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const PAQUETE={"registro/__init__.py": "\"\"\"El registro de gastos personales: el programa que crece en todo el curso «Programación en Python».\n\nSe usa desde la terminal con `python -m registro` (ver __main__.py) y desde otros programas con\n`from registro import Gasto, leer_csv, por_categoria`.\n\"\"\"\nfrom .almacen import guardar_csv, guardar_json, leer_csv, leer_gastos, leer_json\nfrom .errores import CategoriaDesconocida, ErrorDeGasto, FechaInvalida, MontoInvalido\nfrom .modelo import CATEGORIAS, Gasto\nfrom .reportes import del_mes, formatear, por_categoria, por_mes, total\n\n__all__ = [\n    \"CATEGORIAS\", \"Gasto\", \"ErrorDeGasto\", \"MontoInvalido\", \"CategoriaDesconocida\", \"FechaInvalida\",\n    \"leer_gastos\", \"leer_csv\", \"guardar_csv\", \"leer_json\", \"guardar_json\",\n    \"formatear\", \"total\", \"del_mes\", \"por_categoria\", \"por_mes\",\n]\n", "registro/__main__.py": "\"\"\"El registro de gastos desde la terminal (capítulo 11).\n\n    python -m registro total\n    python -m registro categorias\n    python -m registro meses\n    python -m registro agregar 2026-12-08 \"Pan\" comida 2.50\n    python -m registro --archivo otra/ruta.csv total\n\"\"\"\nimport argparse\nimport sys\nfrom pathlib import Path\n\nfrom .almacen import guardar_csv, leer_csv\nfrom .errores import ErrorDeGasto\nfrom .modelo import CATEGORIAS, Gasto\nfrom .reportes import formatear, por_categoria, por_mes, total\n\nARCHIVO = Path(\"datos\") / \"gastos.csv\"\n\n\ndef main(argv: list[str] | None = None) -> int:\n    p = argparse.ArgumentParser(prog=\"python -m registro\", description=\"Registro de gastos personales\")\n    p.add_argument(\"--archivo\", type=Path, default=ARCHIVO, help=f\"CSV de gastos (por defecto {ARCHIVO})\")\n    sub = p.add_subparsers(dest=\"orden\", required=True)\n    sub.add_parser(\"total\", help=\"total de todos los gastos\")\n    sub.add_parser(\"categorias\", help=\"total por categoría\")\n    sub.add_parser(\"meses\", help=\"total por mes\")\n    ag = sub.add_parser(\"agregar\", help=\"agrega un gasto y guarda el archivo\")\n    ag.add_argument(\"fecha\", help=\"AAAA-MM-DD\")\n    ag.add_argument(\"descripcion\")\n    ag.add_argument(\"categoria\", help=\", \".join(CATEGORIAS))\n    ag.add_argument(\"monto\", help=\"con punto decimal: 2.50\")\n    a = p.parse_args(argv)\n\n    try:\n        gastos = leer_csv(a.archivo)\n        if a.orden == \"agregar\":\n            nuevo = Gasto.desde_texto(a.fecha, a.descripcion, a.categoria, a.monto)\n            gastos.append(nuevo)\n            guardar_csv(a.archivo, gastos)\n            print(f\"Agregado: {nuevo.descripcion} ({nuevo.categoria}) {formatear(nuevo.monto)}\")\n        elif a.orden == \"total\":\n            print(f\"{len(gastos)} gastos, total {formatear(total(gastos))}\")\n        else:\n            tabla = por_categoria(gastos) if a.orden == \"categorias\" else por_mes(gastos)\n            for clave, monto in tabla.items():\n                print(f\"{clave:<12}{formatear(monto):>14}\")\n    except ErrorDeGasto as e:\n        print(f\"Error: {e}\", file=sys.stderr)\n        return 1\n    except FileNotFoundError as e:\n        print(f\"Error: no encuentro el archivo {e.filename}\", file=sys.stderr)\n        return 1\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n", "registro/almacen.py": "\"\"\"Leer y guardar los gastos en CSV y en JSON (capítulo 9).\"\"\"\nimport csv\nimport json\nfrom datetime import date\nfrom decimal import Decimal\nfrom pathlib import Path\nfrom typing import Iterator\n\nfrom .modelo import Gasto\n\nCAMPOS = [\"fecha\", \"descripcion\", \"categoria\", \"monto\"]\n\n\ndef leer_gastos(ruta: Path) -> Iterator[Gasto]:\n    \"\"\"Produce los gastos del CSV de a uno, sin cargar el archivo entero (un generador).\"\"\"\n    with open(ruta, encoding=\"utf-8\", newline=\"\") as f:\n        for fila in csv.DictReader(f):\n            yield Gasto.desde_texto(fila[\"fecha\"], fila[\"descripcion\"], fila[\"categoria\"], fila[\"monto\"])\n\n\ndef leer_csv(ruta: Path) -> list[Gasto]:\n    \"\"\"Todos los gastos del CSV en una lista. Si el archivo no existe, la lista está vacía.\"\"\"\n    if not Path(ruta).exists():\n        return []\n    return list(leer_gastos(ruta))\n\n\ndef guardar_csv(ruta: Path, gastos: list[Gasto]) -> None:\n    with open(ruta, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        w = csv.writer(f)\n        w.writerow(CAMPOS)\n        for g in gastos:\n            w.writerow([g.fecha.isoformat(), g.descripcion, g.categoria, str(g.monto)])\n\n\ndef guardar_json(ruta: Path, gastos: list[Gasto]) -> None:\n    datos = [{\"fecha\": g.fecha.isoformat(), \"descripcion\": g.descripcion,\n              \"categoria\": g.categoria, \"monto\": str(g.monto)} for g in gastos]\n    with open(ruta, \"w\", encoding=\"utf-8\") as f:\n        json.dump(datos, f, ensure_ascii=False, indent=2)\n\n\ndef leer_json(ruta: Path) -> list[Gasto]:\n    with open(ruta, encoding=\"utf-8\") as f:\n        datos = json.load(f)\n    return [Gasto(date.fromisoformat(d[\"fecha\"]), d[\"descripcion\"], d[\"categoria\"], Decimal(d[\"monto\"]))\n            for d in datos]\n", "registro/errores.py": "\"\"\"Las excepciones propias del registro de gastos (capítulo 10).\n\nTodas heredan de ErrorDeGasto: quien quiera atrapar cualquier problema de un gasto atrapa esa sola clase.\n\"\"\"\n\n\nclass ErrorDeGasto(Exception):\n    \"\"\"Un gasto que no se puede registrar.\"\"\"\n\n\nclass MontoInvalido(ErrorDeGasto):\n    \"\"\"El monto no es un número o no es mayor que cero.\"\"\"\n\n\nclass CategoriaDesconocida(ErrorDeGasto):\n    \"\"\"La categoría no está en la lista de categorías del registro.\"\"\"\n\n\nclass FechaInvalida(ErrorDeGasto):\n    \"\"\"La fecha no tiene la forma AAAA-MM-DD o no existe.\"\"\"\n", "registro/modelo.py": "\"\"\"El tipo Gasto (capítulo 6) y cómo se arma a partir de texto (capítulo 10).\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal, InvalidOperation\n\nfrom .errores import CategoriaDesconocida, FechaInvalida, MontoInvalido\n\nCATEGORIAS = (\"comida\", \"transporte\", \"casa\", \"salud\", \"ocio\")\n\n\n@dataclass(frozen=True)\nclass Gasto:\n    fecha: date\n    descripcion: str\n    categoria: str\n    monto: Decimal\n\n    def __post_init__(self):\n        if self.monto <= 0:\n            raise MontoInvalido(f\"el monto debe ser mayor que cero: {self.monto}\")\n        if self.categoria not in CATEGORIAS:\n            raise CategoriaDesconocida(f\"categoría desconocida: {self.categoria!r}\")\n\n    @property\n    def mes(self) -> str:\n        \"\"\"El mes del gasto como texto: '2026-12'.\"\"\"\n        return f\"{self.fecha:%Y-%m}\"\n\n    @classmethod\n    def desde_texto(cls, fecha: str, descripcion: str, categoria: str, monto: str) -> \"Gasto\":\n        \"\"\"Arma un gasto con los cuatro textos que llegan de un archivo o de la terminal.\"\"\"\n        try:\n            dia = date.fromisoformat(fecha.strip())\n        except ValueError:\n            raise FechaInvalida(f\"la fecha debe ser AAAA-MM-DD: {fecha!r}\") from None\n        try:\n            valor = Decimal(monto.strip())\n        except InvalidOperation:\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\") from None\n        if not valor.is_finite():\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\")\n        return cls(dia, descripcion.strip(), categoria.strip().lower(), valor)\n", "registro/reportes.py": "\"\"\"Totales y reportes del registro (capítulos 2, 4 y 5): diccionarios, generadores y formato al final.\"\"\"\nfrom collections import defaultdict\nfrom decimal import Decimal\nfrom typing import Iterable, Iterator\n\nfrom .modelo import Gasto\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como se escribe en español: 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" USD\"\n\n\ndef total(gastos: Iterable[Gasto]) -> Decimal:\n    return sum((g.monto for g in gastos), Decimal(\"0\"))\n\n\ndef del_mes(gastos: Iterable[Gasto], mes: str) -> Iterator[Gasto]:\n    \"\"\"Solo los gastos de un mes ('2026-12'), de a uno.\"\"\"\n    return (g for g in gastos if g.mes == mes)\n\n\ndef por_categoria(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada categoría, de la que más gasta a la que menos.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.categoria] += g.monto\n    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))\n\n\ndef por_mes(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada mes, en orden de fecha.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.mes] += g.monto\n    return dict(sorted(totales.items()))\n", "datos/gastos.csv": "fecha,descripcion,categoria,monto\n2026-11-03,Mercado,comida,42.30\n2026-11-05,Pase de bus del mes,transporte,25.00\n2026-11-08,Luz,casa,31.75\n2026-11-12,Farmacia,salud,8.90\n2026-11-15,Cine,ocio,12.00\n2026-11-22,Mercado,comida,38.65\n2026-11-28,Internet,casa,29.99\n2026-12-01,Mercado,comida,45.10\n2026-12-02,Taxi,transporte,6.40\n2026-12-04,Agua,casa,14.20\n2026-12-05,Libro,ocio,18.50\n2026-12-07,Café,comida,3.20\n"};
+  const PRUEBAS={"tests/test_almacen.py": "from pathlib import Path\n\nfrom registro import guardar_csv, guardar_json, leer_csv, leer_gastos, leer_json\n\nDATOS = Path(__file__).resolve().parent.parent / \"datos\" / \"gastos.csv\"\n\n\ndef test_leer_el_csv_del_curso():\n    gastos = leer_csv(DATOS)\n    assert len(gastos) == 12\n    assert gastos[0].descripcion == \"Mercado\"\n\n\ndef test_leer_gastos_es_perezoso():\n    it = leer_gastos(DATOS)\n    assert next(it).descripcion == \"Mercado\"\n    assert next(it).categoria == \"transporte\"\n\n\ndef test_archivo_que_no_existe_da_lista_vacia(tmp_path):\n    assert leer_csv(tmp_path / \"no-existe.csv\") == []\n\n\ndef test_csv_ida_y_vuelta(tmp_path):\n    gastos = leer_csv(DATOS)\n    guardar_csv(tmp_path / \"copia.csv\", gastos)\n    assert leer_csv(tmp_path / \"copia.csv\") == gastos\n\n\ndef test_json_ida_y_vuelta(tmp_path):\n    gastos = leer_csv(DATOS)\n    guardar_json(tmp_path / \"gastos.json\", gastos)\n    assert leer_json(tmp_path / \"gastos.json\") == gastos\n    assert \"Café\" in (tmp_path / \"gastos.json\").read_text(encoding=\"utf-8\")\n", "tests/test_modelo.py": "from datetime import date\nfrom decimal import Decimal\n\nimport pytest\n\nfrom registro import CategoriaDesconocida, FechaInvalida, Gasto, MontoInvalido\n\n\ndef test_desde_texto_arma_el_gasto():\n    g = Gasto.desde_texto(\"2026-12-07\", \"Café\", \"comida\", \"3.20\")\n    assert g == Gasto(date(2026, 12, 7), \"Café\", \"comida\", Decimal(\"3.20\"))\n    assert g.mes == \"2026-12\"\n\n\ndef test_la_categoria_se_limpia():\n    assert Gasto.desde_texto(\"2026-12-07\", \"Café\", \" Comida \", \"3.20\").categoria == \"comida\"\n\n\n@pytest.mark.parametrize(\"monto\", [\"doce\", \"\", \"12,50\", \"nan\", \"-5\", \"0\"])\ndef test_montos_invalidos(monto):\n    with pytest.raises(MontoInvalido):\n        Gasto.desde_texto(\"2026-12-08\", \"Pan\", \"comida\", monto)\n\n\ndef test_categoria_desconocida():\n    with pytest.raises(CategoriaDesconocida):\n        Gasto.desde_texto(\"2026-12-08\", \"Flores\", \"regalos\", \"10\")\n\n\n@pytest.mark.parametrize(\"fecha\", [\"2026-13-01\", \"08/12/2026\", \"2026-02-30\"])\ndef test_fechas_invalidas(fecha):\n    with pytest.raises(FechaInvalida):\n        Gasto.desde_texto(fecha, \"Pan\", \"comida\", \"2.50\")\n", "tests/test_principal.py": "import shutil\nfrom pathlib import Path\n\nfrom registro.__main__ import main\n\nDATOS = Path(__file__).resolve().parent.parent / \"datos\" / \"gastos.csv\"\n\n\ndef test_total(capsys):\n    assert main([\"--archivo\", str(DATOS), \"total\"]) == 0\n    assert capsys.readouterr().out == \"12 gastos, total 275,99 USD\\n\"\n\n\ndef test_agregar_y_error(tmp_path, capsys):\n    copia = tmp_path / \"gastos.csv\"\n    shutil.copy(DATOS, copia)\n    assert main([\"--archivo\", str(copia), \"agregar\", \"2026-12-08\", \"Pan\", \"comida\", \"2.50\"]) == 0\n    assert main([\"--archivo\", str(copia), \"total\"]) == 0\n    assert main([\"--archivo\", str(copia), \"agregar\", \"2026-12-08\", \"Pan\", \"comida\", \"doce\"]) == 1\n    salida = capsys.readouterr()\n    assert \"13 gastos, total 278,49 USD\" in salida.out\n    assert \"Error: el monto no es un número: 'doce'\" in salida.err\n", "tests/test_reportes.py": "from decimal import Decimal\nfrom pathlib import Path\n\nfrom registro import del_mes, formatear, leer_csv, por_categoria, por_mes, total\n\nGASTOS = leer_csv(Path(__file__).resolve().parent.parent / \"datos\" / \"gastos.csv\")\n\n\ndef test_total():\n    assert total(GASTOS) == Decimal(\"275.99\")\n    assert total([]) == 0\n\n\ndef test_por_categoria_de_mayor_a_menor():\n    assert por_categoria(GASTOS) == {\n        \"comida\": Decimal(\"129.25\"), \"casa\": Decimal(\"75.94\"), \"transporte\": Decimal(\"31.40\"),\n        \"ocio\": Decimal(\"30.50\"), \"salud\": Decimal(\"8.90\"),\n    }\n    assert list(por_categoria(GASTOS))[0] == \"comida\"\n\n\ndef test_por_mes():\n    assert por_mes(GASTOS) == {\"2026-11\": Decimal(\"188.59\"), \"2026-12\": Decimal(\"87.40\")}\n\n\ndef test_del_mes():\n    assert [g.descripcion for g in del_mes(GASTOS, \"2026-12\")] == [\"Mercado\", \"Taxi\", \"Agua\", \"Libro\", \"Café\"]\n\n\ndef test_formatear():\n    assert formatear(Decimal(\"275.99\")) == \"275,99 USD\"\n    assert formatear(Decimal(\"1234.5\")) == \"1.234,50 USD\"\n", "tests/test_nuevo_requisito.py": "from decimal import Decimal\n\nimport pytest\n\nfrom registro import CategoriaDesconocida, Gasto, por_categoria\n\n\ndef test_categoria_vacia_queda_sin_clasificar():\n    assert Gasto.desde_texto(\"2026-12-08\", \"Pan\", \"\", \"2.50\").categoria == \"sin clasificar\"\n\n\ndef test_una_categoria_inventada_sigue_siendo_error():\n    with pytest.raises(CategoriaDesconocida):\n        Gasto.desde_texto(\"2026-12-08\", \"Flores\", \"regalos\", \"10\")\n\n\ndef test_sin_clasificar_aparece_en_el_reporte():\n    gastos = [Gasto.desde_texto(\"2026-12-08\", \"Pan\", \"\", \"2.50\")]\n    assert por_categoria(gastos) == {\"sin clasificar\": Decimal(\"2.50\")}\n"};
+  const VERSIONES={"ninguno": {"registro/modelo.py": "\"\"\"El tipo Gasto (capítulo 6) y cómo se arma a partir de texto (capítulo 10).\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal, InvalidOperation\n\nfrom .errores import CategoriaDesconocida, FechaInvalida, MontoInvalido\n\nCATEGORIAS = (\"comida\", \"transporte\", \"casa\", \"salud\", \"ocio\")\n\n\n@dataclass(frozen=True)\nclass Gasto:\n    fecha: date\n    descripcion: str\n    categoria: str\n    monto: Decimal\n\n    def __post_init__(self):\n        if self.monto <= 0:\n            raise MontoInvalido(f\"el monto debe ser mayor que cero: {self.monto}\")\n        if self.categoria not in CATEGORIAS:\n            raise CategoriaDesconocida(f\"categoría desconocida: {self.categoria!r}\")\n\n    @property\n    def mes(self) -> str:\n        \"\"\"El mes del gasto como texto: '2026-12'.\"\"\"\n        return f\"{self.fecha:%Y-%m}\"\n\n    @classmethod\n    def desde_texto(cls, fecha: str, descripcion: str, categoria: str, monto: str) -> \"Gasto\":\n        \"\"\"Arma un gasto con los cuatro textos que llegan de un archivo o de la terminal.\"\"\"\n        try:\n            dia = date.fromisoformat(fecha.strip())\n        except ValueError:\n            raise FechaInvalida(f\"la fecha debe ser AAAA-MM-DD: {fecha!r}\") from None\n        try:\n            valor = Decimal(monto.strip())\n        except InvalidOperation:\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\") from None\n        if not valor.is_finite():\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\")\n        return cls(dia, descripcion.strip(), categoria.strip().lower(), valor)\n", "registro/reportes.py": "\"\"\"Totales y reportes del registro (capítulos 2, 4 y 5): diccionarios, generadores y formato al final.\"\"\"\nfrom collections import defaultdict\nfrom decimal import Decimal\nfrom typing import Iterable, Iterator\n\nfrom .modelo import Gasto\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como se escribe en español: 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" USD\"\n\n\ndef total(gastos: Iterable[Gasto]) -> Decimal:\n    return sum((g.monto for g in gastos), Decimal(\"0\"))\n\n\ndef del_mes(gastos: Iterable[Gasto], mes: str) -> Iterator[Gasto]:\n    \"\"\"Solo los gastos de un mes ('2026-12'), de a uno.\"\"\"\n    return (g for g in gastos if g.mes == mes)\n\n\ndef por_categoria(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada categoría, de la que más gasta a la que menos.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.categoria] += g.monto\n    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))\n\n\ndef por_mes(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada mes, en orden de fecha.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.mes] += g.monto\n    return dict(sorted(totales.items()))\n"}, "a": {"registro/modelo.py": "\"\"\"El tipo Gasto (capítulo 6) y cómo se arma a partir de texto (capítulo 10).\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal, InvalidOperation\n\nfrom .errores import CategoriaDesconocida, FechaInvalida, MontoInvalido\n\nCATEGORIAS = (\"comida\", \"transporte\", \"casa\", \"salud\", \"ocio\", \"sin clasificar\")\n\n\n@dataclass(frozen=True)\nclass Gasto:\n    fecha: date\n    descripcion: str\n    categoria: str\n    monto: Decimal\n\n    def __post_init__(self):\n        if self.monto <= 0:\n            raise MontoInvalido(f\"el monto debe ser mayor que cero: {self.monto}\")\n        if self.categoria not in CATEGORIAS:\n            raise CategoriaDesconocida(f\"categoría desconocida: {self.categoria!r}\")\n\n    @property\n    def mes(self) -> str:\n        \"\"\"El mes del gasto como texto: '2026-12'.\"\"\"\n        return f\"{self.fecha:%Y-%m}\"\n\n    @classmethod\n    def desde_texto(cls, fecha: str, descripcion: str, categoria: str, monto: str) -> \"Gasto\":\n        \"\"\"Arma un gasto con los cuatro textos que llegan de un archivo o de la terminal.\"\"\"\n        try:\n            dia = date.fromisoformat(fecha.strip())\n        except ValueError:\n            raise FechaInvalida(f\"la fecha debe ser AAAA-MM-DD: {fecha!r}\") from None\n        try:\n            valor = Decimal(monto.strip())\n        except InvalidOperation:\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\") from None\n        if not valor.is_finite():\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\")\n        return cls(dia, descripcion.strip(), categoria.strip().lower() or \"sin clasificar\", valor)\n", "registro/reportes.py": "\"\"\"Totales y reportes del registro (capítulos 2, 4 y 5): diccionarios, generadores y formato al final.\"\"\"\nfrom collections import defaultdict\nfrom decimal import Decimal\nfrom typing import Iterable, Iterator\n\nfrom .modelo import Gasto\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como se escribe en español: 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" USD\"\n\n\ndef total(gastos: Iterable[Gasto]) -> Decimal:\n    return sum((g.monto for g in gastos), Decimal(\"0\"))\n\n\ndef del_mes(gastos: Iterable[Gasto], mes: str) -> Iterator[Gasto]:\n    \"\"\"Solo los gastos de un mes ('2026-12'), de a uno.\"\"\"\n    return (g for g in gastos if g.mes == mes)\n\n\ndef por_categoria(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada categoría, de la que más gasta a la que menos.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.categoria] += g.monto\n    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))\n\n\ndef por_mes(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada mes, en orden de fecha.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.mes] += g.monto\n    return dict(sorted(totales.items()))\n"}, "b": {"registro/modelo.py": "\"\"\"El tipo Gasto (capítulo 6) y cómo se arma a partir de texto (capítulo 10).\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal, InvalidOperation\n\nfrom .errores import CategoriaDesconocida, FechaInvalida, MontoInvalido\n\nCATEGORIAS = (\"comida\", \"transporte\", \"casa\", \"salud\", \"ocio\", \"sin clasificar\")\n\n\n@dataclass(frozen=True)\nclass Gasto:\n    fecha: date\n    descripcion: str\n    categoria: str\n    monto: Decimal\n\n    def __post_init__(self):\n        if self.monto <= 0:\n            raise MontoInvalido(f\"el monto debe ser mayor que cero: {self.monto}\")\n        if self.categoria not in CATEGORIAS:\n            raise CategoriaDesconocida(f\"categoría desconocida: {self.categoria!r}\")\n\n    @property\n    def mes(self) -> str:\n        \"\"\"El mes del gasto como texto: '2026-12'.\"\"\"\n        return f\"{self.fecha:%Y-%m}\"\n\n    @classmethod\n    def desde_texto(cls, fecha: str, descripcion: str, categoria: str, monto: str) -> \"Gasto\":\n        \"\"\"Arma un gasto con los cuatro textos que llegan de un archivo o de la terminal.\"\"\"\n        try:\n            dia = date.fromisoformat(fecha.strip())\n        except ValueError:\n            raise FechaInvalida(f\"la fecha debe ser AAAA-MM-DD: {fecha!r}\") from None\n        try:\n            valor = Decimal(monto.strip())\n        except InvalidOperation:\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\") from None\n        if not valor.is_finite():\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\")\n        categoria = categoria.strip().lower()\n        if categoria not in CATEGORIAS:\n            categoria = \"sin clasificar\"\n        return cls(dia, descripcion.strip(), categoria, valor)\n", "registro/reportes.py": "\"\"\"Totales y reportes del registro (capítulos 2, 4 y 5): diccionarios, generadores y formato al final.\"\"\"\nfrom collections import defaultdict\nfrom decimal import Decimal\nfrom typing import Iterable, Iterator\n\nfrom .modelo import Gasto\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como se escribe en español: 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" USD\"\n\n\ndef total(gastos: Iterable[Gasto]) -> Decimal:\n    return sum((g.monto for g in gastos), Decimal(\"0\"))\n\n\ndef del_mes(gastos: Iterable[Gasto], mes: str) -> Iterator[Gasto]:\n    \"\"\"Solo los gastos de un mes ('2026-12'), de a uno.\"\"\"\n    return (g for g in gastos if g.mes == mes)\n\n\ndef por_categoria(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada categoría, de la que más gasta a la que menos.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.categoria] += g.monto\n    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))\n\n\ndef por_mes(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada mes, en orden de fecha.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.mes] += g.monto\n    return dict(sorted(totales.items()))\n"}, "c": {"registro/modelo.py": "\"\"\"El tipo Gasto (capítulo 6) y cómo se arma a partir de texto (capítulo 10).\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal, InvalidOperation\n\nfrom .errores import CategoriaDesconocida, FechaInvalida, MontoInvalido\n\nCATEGORIAS = (\"comida\", \"transporte\", \"casa\", \"salud\", \"ocio\", \"sin clasificar\")\n\n\n@dataclass(frozen=True)\nclass Gasto:\n    fecha: date\n    descripcion: str\n    categoria: str\n    monto: Decimal\n\n    def __post_init__(self):\n        if self.monto <= 0:\n            raise MontoInvalido(f\"el monto debe ser mayor que cero: {self.monto}\")\n        if self.categoria not in CATEGORIAS:\n            raise CategoriaDesconocida(f\"categoría desconocida: {self.categoria!r}\")\n\n    @property\n    def mes(self) -> str:\n        \"\"\"El mes del gasto como texto: '2026-12'.\"\"\"\n        return f\"{self.fecha:%Y-%m}\"\n\n    @classmethod\n    def desde_texto(cls, fecha: str, descripcion: str, categoria: str, monto: str) -> \"Gasto\":\n        \"\"\"Arma un gasto con los cuatro textos que llegan de un archivo o de la terminal.\"\"\"\n        try:\n            dia = date.fromisoformat(fecha.strip())\n        except ValueError:\n            raise FechaInvalida(f\"la fecha debe ser AAAA-MM-DD: {fecha!r}\") from None\n        try:\n            valor = Decimal(monto.strip())\n        except InvalidOperation:\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\") from None\n        if not valor.is_finite():\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\")\n        return cls(dia, descripcion.strip(), categoria.strip().lower() or \"sin clasificar\", valor)\n", "registro/reportes.py": "\"\"\"Totales y reportes del registro (capítulos 2, 4 y 5): diccionarios, generadores y formato al final.\"\"\"\nfrom collections import defaultdict\nfrom decimal import Decimal\nfrom typing import Iterable, Iterator\n\nfrom .modelo import CATEGORIAS, Gasto\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como se escribe en español: 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" USD\"\n\n\ndef total(gastos: Iterable[Gasto]) -> Decimal:\n    return sum((g.monto for g in gastos), Decimal(\"0\"))\n\n\ndef del_mes(gastos: Iterable[Gasto], mes: str) -> Iterator[Gasto]:\n    \"\"\"Solo los gastos de un mes ('2026-12'), de a uno.\"\"\"\n    return (g for g in gastos if g.mes == mes)\n\n\ndef por_categoria(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada categoría, de la que más gasta a la que menos.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.categoria] += g.monto\n    for categoria in CATEGORIAS:\n        totales[categoria] += 0  # que aparezcan todas las categorías, también las que están en cero\n    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))\n\n\ndef por_mes(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada mes, en orden de fecha.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.mes] += g.monto\n    return dict(sorted(totales.items()))\n"}};
+  const DESCR={
+    ninguno:'El código tal como está en el proyecto: todavía no conoce «sin clasificar».',
+    a:'Agrega «sin clasificar» a CATEGORIAS y, si la categoría llega vacía, usa esa. Una categoría inventada, como «regalos», sigue siendo un error.',
+    b:'Agrega «sin clasificar» y manda a esa categoría todo lo que no conoce, vacío o no. Es más corto de escribir… y cambia lo que pasa con «regalos».',
+    c:'La versión A, más un cambio en el reporte: que muestre todas las categorías, incluso las que están en cero. Otro requisito que nadie pidió.'
+  };
+  const $=s=>raiz.querySelector(s);
+  const NUEVAS='tests/test_nuevo_requisito.py';
+  let edit={},ocupado=false;
+  const PY=String.raw`
+import sys, io, os, json, importlib
+def _l11_pytest(carpeta, args):
+    import pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    os.environ["COLUMNS"] = "200"
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/lab11_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        importlib.invalidate_caches()
+        codigo = pytest.main(list(args))
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+  async function pytest(archivos,args,aviso){
+    const py=await FP.cargar(aviso);
+    aviso&&aviso('Instalando pytest…');
+    await py.loadPackage('pytest');
+    py.runPython(PY);
+    const dir='/home/pyodide/lab11_'+(window.fpLab11=(window.fpLab11||0)+1);
+    py.FS.mkdirTree(dir);
+    for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+    py.globals.set('_l11_d',dir);py.globals.set('_l11_a',py.toPy(args));
+    return JSON.parse(py.runPython('_l11_pytest(_l11_d, _l11_a)'));
+  }
+  function cargarVersion(v){
+    edit=Object.assign({},VERSIONES[v]);
+    $('.p112-area').value=edit[$('.p112-f').value];
+    $('.p112-que').textContent=DESCR[v];
+  }
+  $('.p112-v').addEventListener('change',()=>cargarVersion($('.p112-v').value));
+  $('.p112-f').addEventListener('change',()=>{$('.p112-area').value=edit[$('.p112-f').value];});
+  $('.p112-area').addEventListener('input',()=>{edit[$('.p112-f').value]=$('.p112-area').value;});
+  $('.p112-rest').addEventListener('click',()=>{$('.p112-v').value='ninguno';cargarVersion('ninguno');});
+  $('.p112-nuevas').textContent=PRUEBAS[NUEVAS];
+  function analizar(salida){
+    const filas={},razones={};
+    salida.split('\n').forEach(l=>{
+      let m=l.match(/^(\S+?)::(\S+) (PASSED|FAILED|ERROR)/);
+      if(m)filas[m[1]+'::'+m[2]]={arch:m[1],id:m[2],estado:m[3]};
+      m=l.match(/^(?:FAILED|ERROR) (\S+?::\S+?)(?: - (.*))?$/);
+      if(m)razones[m[1]]=m[2]||'';
+    });
+    return {filas,razones};
+  }
+  function pintar(salida){
+    const {filas,razones}=analizar(salida);
+    const grupos={viejas:{},nuevas:{}};
+    Object.keys(filas).forEach(k=>{
+      const f=filas[k],g=f.arch===NUEVAS?grupos.nuevas:grupos.viejas;
+      const base=f.id.split('[')[0],clave=f.arch+'::'+base;
+      const x=g[clave]||(g[clave]={nombre:base,arch:f.arch.replace('tests/',''),total:0,mal:0,razon:''});
+      x.total++;
+      if(f.estado!=='PASSED'){x.mal++;if(!x.razon)x.razon=razones[k]||'';}
+    });
+    const cont=(g)=>Object.values(g).reduce((a,x)=>({n:a.n+x.total,m:a.m+x.mal}),{n:0,m:0});
+    const cv=cont(grupos.viejas),cn=cont(grupos.nuevas);
+    $('.p112-cuenta').innerHTML='<span class="'+(cv.m?'warn':'ok')+'" style="color:var(--'+(cv.m?'warm':'good')+')">Las que ya existían: '+(cv.n-cv.m)+' de '+cv.n+' en verde</span><span style="color:var(--'+(cn.m?'warm':'good')+')">Las del requisito: '+(cn.n-cn.m)+' de '+cn.n+' en verde</span>';
+    const lista=(g)=>'<ul class="p112-lista">'+Object.values(g).map(x=>'<li class="'+(x.mal?'p112-mal':'p112-ok')+'"><b>'+(x.mal?'✗':'✓')+'</b><span>'+FP.esc(x.nombre)+(x.total>1?' ×'+x.total+(x.mal?' ('+x.mal+' fallan)':''):'')+' <span style="color:var(--muted)">'+FP.esc(x.arch)+'</span>'+(x.mal&&x.razon?'<small>'+FP.esc(x.razon)+'</small>':'')+'</span></li>').join('')+'</ul>';
+    $('.p112-res').innerHTML='<p class="p112-grupo">Las pruebas nuevas del requisito</p>'+lista(grupos.nuevas)+'<p class="p112-grupo">Las pruebas que ya existían</p>'+lista(grupos.viejas);
+    const malas=Object.values(grupos.viejas).filter(x=>x.mal).map(x=>'<code>'+FP.esc(x.nombre)+'</code>');
+    let t;
+    if(!cv.n){t='<span class="warn">No se pudieron correr las pruebas.</span> Mira el código: puede tener un error de sintaxis.';}
+    else if(!cv.m&&!cn.m)t='<span class="ok">Todo en verde.</span> El requisito se cumple y ninguna de las '+cv.n+' pruebas anteriores se rompió: el cambio es seguro.';
+    else if(!cv.m)t='Las '+cv.n+' pruebas que ya existían siguen en verde, pero <span class="warn">'+(cn.m===1?'falla 1 del requisito':'fallan '+cn.m+' del requisito')+'</span>: el cambio no está terminado. Es el primer paso del ciclo (rojo): ahora toca cambiar el código lo mínimo.';
+    else t='<span class="warn">'+(cv.m===1?'Avisó 1 prueba que ya existía':'Avisaron '+cv.m+' pruebas que ya existían')+':</span> '+malas.join(', ')+'. O el cambio rompió algo que funcionaba, o cambió un comportamiento a propósito. Lee qué comprueban antes de tocarlas.'+(cn.m?(cn.m===1?' Además, falla 1 del requisito.':' Además, fallan '+cn.m+' del requisito.'):'');
+    $('.p112-lectura').innerHTML=t;
+  }
+  $('.p112-run').addEventListener('click',async()=>{
+    if(ocupado)return;ocupado=true;
+    const est=$('.p112-est'),btn=$('.p112-run');
+    btn.disabled=true;est.textContent='Preparando pytest…';
+    try{
+      const a=Object.assign({},PAQUETE,PRUEBAS,edit);
+      const r=await pytest(a,['-v','-rf','--tb=no','-p','no:cacheprovider','--color=no','.'],t=>{est.textContent=t;});
+      pintar(r.salida);est.textContent='Listo.';
+    }catch(e){est.textContent=e.message;}
+    finally{btn.disabled=false;ocupado=false;}
+  });
+  cargarVersion('ninguno');
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="11-lab-1"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const PAQUETE={"registro/__init__.py": "\"\"\"El registro de gastos personales: el programa que crece en todo el curso «Programación en Python».\n\nSe usa desde la terminal con `python -m registro` (ver __main__.py) y desde otros programas con\n`from registro import Gasto, leer_csv, por_categoria`.\n\"\"\"\nfrom .almacen import guardar_csv, guardar_json, leer_csv, leer_gastos, leer_json\nfrom .errores import CategoriaDesconocida, ErrorDeGasto, FechaInvalida, MontoInvalido\nfrom .modelo import CATEGORIAS, Gasto\nfrom .reportes import del_mes, formatear, por_categoria, por_mes, total\n\n__all__ = [\n    \"CATEGORIAS\", \"Gasto\", \"ErrorDeGasto\", \"MontoInvalido\", \"CategoriaDesconocida\", \"FechaInvalida\",\n    \"leer_gastos\", \"leer_csv\", \"guardar_csv\", \"leer_json\", \"guardar_json\",\n    \"formatear\", \"total\", \"del_mes\", \"por_categoria\", \"por_mes\",\n]\n", "registro/__main__.py": "\"\"\"El registro de gastos desde la terminal (capítulo 11).\n\n    python -m registro total\n    python -m registro categorias\n    python -m registro meses\n    python -m registro agregar 2026-12-08 \"Pan\" comida 2.50\n    python -m registro --archivo otra/ruta.csv total\n\"\"\"\nimport argparse\nimport sys\nfrom pathlib import Path\n\nfrom .almacen import guardar_csv, leer_csv\nfrom .errores import ErrorDeGasto\nfrom .modelo import CATEGORIAS, Gasto\nfrom .reportes import formatear, por_categoria, por_mes, total\n\nARCHIVO = Path(\"datos\") / \"gastos.csv\"\n\n\ndef main(argv: list[str] | None = None) -> int:\n    p = argparse.ArgumentParser(prog=\"python -m registro\", description=\"Registro de gastos personales\")\n    p.add_argument(\"--archivo\", type=Path, default=ARCHIVO, help=f\"CSV de gastos (por defecto {ARCHIVO})\")\n    sub = p.add_subparsers(dest=\"orden\", required=True)\n    sub.add_parser(\"total\", help=\"total de todos los gastos\")\n    sub.add_parser(\"categorias\", help=\"total por categoría\")\n    sub.add_parser(\"meses\", help=\"total por mes\")\n    ag = sub.add_parser(\"agregar\", help=\"agrega un gasto y guarda el archivo\")\n    ag.add_argument(\"fecha\", help=\"AAAA-MM-DD\")\n    ag.add_argument(\"descripcion\")\n    ag.add_argument(\"categoria\", help=\", \".join(CATEGORIAS))\n    ag.add_argument(\"monto\", help=\"con punto decimal: 2.50\")\n    a = p.parse_args(argv)\n\n    try:\n        gastos = leer_csv(a.archivo)\n        if a.orden == \"agregar\":\n            nuevo = Gasto.desde_texto(a.fecha, a.descripcion, a.categoria, a.monto)\n            gastos.append(nuevo)\n            guardar_csv(a.archivo, gastos)\n            print(f\"Agregado: {nuevo.descripcion} ({nuevo.categoria}) {formatear(nuevo.monto)}\")\n        elif a.orden == \"total\":\n            print(f\"{len(gastos)} gastos, total {formatear(total(gastos))}\")\n        else:\n            tabla = por_categoria(gastos) if a.orden == \"categorias\" else por_mes(gastos)\n            for clave, monto in tabla.items():\n                print(f\"{clave:<12}{formatear(monto):>14}\")\n    except ErrorDeGasto as e:\n        print(f\"Error: {e}\", file=sys.stderr)\n        return 1\n    except FileNotFoundError as e:\n        print(f\"Error: no encuentro el archivo {e.filename}\", file=sys.stderr)\n        return 1\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n", "registro/almacen.py": "\"\"\"Leer y guardar los gastos en CSV y en JSON (capítulo 9).\"\"\"\nimport csv\nimport json\nfrom datetime import date\nfrom decimal import Decimal\nfrom pathlib import Path\nfrom typing import Iterator\n\nfrom .modelo import Gasto\n\nCAMPOS = [\"fecha\", \"descripcion\", \"categoria\", \"monto\"]\n\n\ndef leer_gastos(ruta: Path) -> Iterator[Gasto]:\n    \"\"\"Produce los gastos del CSV de a uno, sin cargar el archivo entero (un generador).\"\"\"\n    with open(ruta, encoding=\"utf-8\", newline=\"\") as f:\n        for fila in csv.DictReader(f):\n            yield Gasto.desde_texto(fila[\"fecha\"], fila[\"descripcion\"], fila[\"categoria\"], fila[\"monto\"])\n\n\ndef leer_csv(ruta: Path) -> list[Gasto]:\n    \"\"\"Todos los gastos del CSV en una lista. Si el archivo no existe, la lista está vacía.\"\"\"\n    if not Path(ruta).exists():\n        return []\n    return list(leer_gastos(ruta))\n\n\ndef guardar_csv(ruta: Path, gastos: list[Gasto]) -> None:\n    with open(ruta, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        w = csv.writer(f)\n        w.writerow(CAMPOS)\n        for g in gastos:\n            w.writerow([g.fecha.isoformat(), g.descripcion, g.categoria, str(g.monto)])\n\n\ndef guardar_json(ruta: Path, gastos: list[Gasto]) -> None:\n    datos = [{\"fecha\": g.fecha.isoformat(), \"descripcion\": g.descripcion,\n              \"categoria\": g.categoria, \"monto\": str(g.monto)} for g in gastos]\n    with open(ruta, \"w\", encoding=\"utf-8\") as f:\n        json.dump(datos, f, ensure_ascii=False, indent=2)\n\n\ndef leer_json(ruta: Path) -> list[Gasto]:\n    with open(ruta, encoding=\"utf-8\") as f:\n        datos = json.load(f)\n    return [Gasto(date.fromisoformat(d[\"fecha\"]), d[\"descripcion\"], d[\"categoria\"], Decimal(d[\"monto\"]))\n            for d in datos]\n", "registro/errores.py": "\"\"\"Las excepciones propias del registro de gastos (capítulo 10).\n\nTodas heredan de ErrorDeGasto: quien quiera atrapar cualquier problema de un gasto atrapa esa sola clase.\n\"\"\"\n\n\nclass ErrorDeGasto(Exception):\n    \"\"\"Un gasto que no se puede registrar.\"\"\"\n\n\nclass MontoInvalido(ErrorDeGasto):\n    \"\"\"El monto no es un número o no es mayor que cero.\"\"\"\n\n\nclass CategoriaDesconocida(ErrorDeGasto):\n    \"\"\"La categoría no está en la lista de categorías del registro.\"\"\"\n\n\nclass FechaInvalida(ErrorDeGasto):\n    \"\"\"La fecha no tiene la forma AAAA-MM-DD o no existe.\"\"\"\n", "registro/modelo.py": "\"\"\"El tipo Gasto (capítulo 6) y cómo se arma a partir de texto (capítulo 10).\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal, InvalidOperation\n\nfrom .errores import CategoriaDesconocida, FechaInvalida, MontoInvalido\n\nCATEGORIAS = (\"comida\", \"transporte\", \"casa\", \"salud\", \"ocio\")\n\n\n@dataclass(frozen=True)\nclass Gasto:\n    fecha: date\n    descripcion: str\n    categoria: str\n    monto: Decimal\n\n    def __post_init__(self):\n        if self.monto <= 0:\n            raise MontoInvalido(f\"el monto debe ser mayor que cero: {self.monto}\")\n        if self.categoria not in CATEGORIAS:\n            raise CategoriaDesconocida(f\"categoría desconocida: {self.categoria!r}\")\n\n    @property\n    def mes(self) -> str:\n        \"\"\"El mes del gasto como texto: '2026-12'.\"\"\"\n        return f\"{self.fecha:%Y-%m}\"\n\n    @classmethod\n    def desde_texto(cls, fecha: str, descripcion: str, categoria: str, monto: str) -> \"Gasto\":\n        \"\"\"Arma un gasto con los cuatro textos que llegan de un archivo o de la terminal.\"\"\"\n        try:\n            dia = date.fromisoformat(fecha.strip())\n        except ValueError:\n            raise FechaInvalida(f\"la fecha debe ser AAAA-MM-DD: {fecha!r}\") from None\n        try:\n            valor = Decimal(monto.strip())\n        except InvalidOperation:\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\") from None\n        if not valor.is_finite():\n            raise MontoInvalido(f\"el monto no es un número: {monto!r}\")\n        return cls(dia, descripcion.strip(), categoria.strip().lower(), valor)\n", "registro/reportes.py": "\"\"\"Totales y reportes del registro (capítulos 2, 4 y 5): diccionarios, generadores y formato al final.\"\"\"\nfrom collections import defaultdict\nfrom decimal import Decimal\nfrom typing import Iterable, Iterator\n\nfrom .modelo import Gasto\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como se escribe en español: 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" USD\"\n\n\ndef total(gastos: Iterable[Gasto]) -> Decimal:\n    return sum((g.monto for g in gastos), Decimal(\"0\"))\n\n\ndef del_mes(gastos: Iterable[Gasto], mes: str) -> Iterator[Gasto]:\n    \"\"\"Solo los gastos de un mes ('2026-12'), de a uno.\"\"\"\n    return (g for g in gastos if g.mes == mes)\n\n\ndef por_categoria(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada categoría, de la que más gasta a la que menos.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.categoria] += g.monto\n    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))\n\n\ndef por_mes(gastos: Iterable[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada mes, en orden de fecha.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.mes] += g.monto\n    return dict(sorted(totales.items()))\n", "datos/gastos.csv": "fecha,descripcion,categoria,monto\n2026-11-03,Mercado,comida,42.30\n2026-11-05,Pase de bus del mes,transporte,25.00\n2026-11-08,Luz,casa,31.75\n2026-11-12,Farmacia,salud,8.90\n2026-11-15,Cine,ocio,12.00\n2026-11-22,Mercado,comida,38.65\n2026-11-28,Internet,casa,29.99\n2026-12-01,Mercado,comida,45.10\n2026-12-02,Taxi,transporte,6.40\n2026-12-04,Agua,casa,14.20\n2026-12-05,Libro,ocio,18.50\n2026-12-07,Café,comida,3.20\n"};
+  const PRUEBAS={"tests/test_almacen.py": "from pathlib import Path\n\nfrom registro import guardar_csv, guardar_json, leer_csv, leer_gastos, leer_json\n\nDATOS = Path(__file__).resolve().parent.parent / \"datos\" / \"gastos.csv\"\n\n\ndef test_leer_el_csv_del_curso():\n    gastos = leer_csv(DATOS)\n    assert len(gastos) == 12\n    assert gastos[0].descripcion == \"Mercado\"\n\n\ndef test_leer_gastos_es_perezoso():\n    it = leer_gastos(DATOS)\n    assert next(it).descripcion == \"Mercado\"\n    assert next(it).categoria == \"transporte\"\n\n\ndef test_archivo_que_no_existe_da_lista_vacia(tmp_path):\n    assert leer_csv(tmp_path / \"no-existe.csv\") == []\n\n\ndef test_csv_ida_y_vuelta(tmp_path):\n    gastos = leer_csv(DATOS)\n    guardar_csv(tmp_path / \"copia.csv\", gastos)\n    assert leer_csv(tmp_path / \"copia.csv\") == gastos\n\n\ndef test_json_ida_y_vuelta(tmp_path):\n    gastos = leer_csv(DATOS)\n    guardar_json(tmp_path / \"gastos.json\", gastos)\n    assert leer_json(tmp_path / \"gastos.json\") == gastos\n    assert \"Café\" in (tmp_path / \"gastos.json\").read_text(encoding=\"utf-8\")\n", "tests/test_modelo.py": "from datetime import date\nfrom decimal import Decimal\n\nimport pytest\n\nfrom registro import CategoriaDesconocida, FechaInvalida, Gasto, MontoInvalido\n\n\ndef test_desde_texto_arma_el_gasto():\n    g = Gasto.desde_texto(\"2026-12-07\", \"Café\", \"comida\", \"3.20\")\n    assert g == Gasto(date(2026, 12, 7), \"Café\", \"comida\", Decimal(\"3.20\"))\n    assert g.mes == \"2026-12\"\n\n\ndef test_la_categoria_se_limpia():\n    assert Gasto.desde_texto(\"2026-12-07\", \"Café\", \" Comida \", \"3.20\").categoria == \"comida\"\n\n\n@pytest.mark.parametrize(\"monto\", [\"doce\", \"\", \"12,50\", \"nan\", \"-5\", \"0\"])\ndef test_montos_invalidos(monto):\n    with pytest.raises(MontoInvalido):\n        Gasto.desde_texto(\"2026-12-08\", \"Pan\", \"comida\", monto)\n\n\ndef test_categoria_desconocida():\n    with pytest.raises(CategoriaDesconocida):\n        Gasto.desde_texto(\"2026-12-08\", \"Flores\", \"regalos\", \"10\")\n\n\n@pytest.mark.parametrize(\"fecha\", [\"2026-13-01\", \"08/12/2026\", \"2026-02-30\"])\ndef test_fechas_invalidas(fecha):\n    with pytest.raises(FechaInvalida):\n        Gasto.desde_texto(fecha, \"Pan\", \"comida\", \"2.50\")\n", "tests/test_principal.py": "import shutil\nfrom pathlib import Path\n\nfrom registro.__main__ import main\n\nDATOS = Path(__file__).resolve().parent.parent / \"datos\" / \"gastos.csv\"\n\n\ndef test_total(capsys):\n    assert main([\"--archivo\", str(DATOS), \"total\"]) == 0\n    assert capsys.readouterr().out == \"12 gastos, total 275,99 USD\\n\"\n\n\ndef test_agregar_y_error(tmp_path, capsys):\n    copia = tmp_path / \"gastos.csv\"\n    shutil.copy(DATOS, copia)\n    assert main([\"--archivo\", str(copia), \"agregar\", \"2026-12-08\", \"Pan\", \"comida\", \"2.50\"]) == 0\n    assert main([\"--archivo\", str(copia), \"total\"]) == 0\n    assert main([\"--archivo\", str(copia), \"agregar\", \"2026-12-08\", \"Pan\", \"comida\", \"doce\"]) == 1\n    salida = capsys.readouterr()\n    assert \"13 gastos, total 278,49 USD\" in salida.out\n    assert \"Error: el monto no es un número: 'doce'\" in salida.err\n", "tests/test_reportes.py": "from decimal import Decimal\nfrom pathlib import Path\n\nfrom registro import del_mes, formatear, leer_csv, por_categoria, por_mes, total\n\nGASTOS = leer_csv(Path(__file__).resolve().parent.parent / \"datos\" / \"gastos.csv\")\n\n\ndef test_total():\n    assert total(GASTOS) == Decimal(\"275.99\")\n    assert total([]) == 0\n\n\ndef test_por_categoria_de_mayor_a_menor():\n    assert por_categoria(GASTOS) == {\n        \"comida\": Decimal(\"129.25\"), \"casa\": Decimal(\"75.94\"), \"transporte\": Decimal(\"31.40\"),\n        \"ocio\": Decimal(\"30.50\"), \"salud\": Decimal(\"8.90\"),\n    }\n    assert list(por_categoria(GASTOS))[0] == \"comida\"\n\n\ndef test_por_mes():\n    assert por_mes(GASTOS) == {\"2026-11\": Decimal(\"188.59\"), \"2026-12\": Decimal(\"87.40\")}\n\n\ndef test_del_mes():\n    assert [g.descripcion for g in del_mes(GASTOS, \"2026-12\")] == [\"Mercado\", \"Taxi\", \"Agua\", \"Libro\", \"Café\"]\n\n\ndef test_formatear():\n    assert formatear(Decimal(\"275.99\")) == \"275,99 USD\"\n    assert formatear(Decimal(\"1234.5\")) == \"1.234,50 USD\"\n"};
+  const CSV0=PAQUETE['datos/gastos.csv'];
+  const $=s=>raiz.querySelector(s), $$=s=>[...raiz.querySelectorAll(s)];
+  let csv=CSV0, orden='total', ocupado=false;
+  const MODS=[['__main__.py','la terminal'],['almacen.py','el archivo'],['modelo.py','el Gasto'],['reportes.py','los totales'],['errores.py','las excepciones']];
+  const PY=String.raw`
+import sys, io, os, json, importlib
+def _l11_pytest(carpeta, args):
+    import pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    os.environ["COLUMNS"] = "80"
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/lab11_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        importlib.invalidate_caches()
+        codigo = pytest.main(list(args))
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+  async function pytest(archivos,args,aviso){
+    const py=await FP.cargar(aviso);
+    aviso&&aviso('Instalando pytest…');
+    await py.loadPackage('pytest');
+    py.runPython(PY);
+    const dir='/home/pyodide/lab11_'+(window.fpLab11=(window.fpLab11||0)+1);
+    py.FS.mkdirTree(dir);
+    for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+    py.globals.set('_l11_d',dir);py.globals.set('_l11_a',py.toPy(args));
+    return JSON.parse(py.runPython('_l11_pytest(_l11_d, _l11_a)'));
+  }
+  const archivos=()=>Object.assign({},PAQUETE,{'datos/gastos.csv':csv});
+  const nGastos=t=>Math.max(0,t.trim().split('\n').length-1);
+  const comilla=s=>(s===''||/[\s"']/.test(s))?'"'+s.replace(/"/g,'\\"')+'"':s;
+  function pintarCsv(){
+    const l=csv.trim().split('\n');
+    const resto=l.slice(1);
+    const ult=resto.slice(-4);
+    $('.p111-csv').innerHTML=FP.esc(l[0])+'\n'+(resto.length>4?'… ('+(resto.length-4)+' líneas más)\n':'')+ult.map(x=>FP.esc(x)).join('\n')+'\n<b>'+resto.length+' gastos</b>';
+  }
+  function pintarMods(ids,mal,notas){
+    $('.p111-mods').innerHTML=MODS.map(([n,d])=>'<div class="p111-mod'+(mal.includes(n)?' p111-mal':ids.includes(n)?' p111-on':'')+'">'+n+'<small>'+(notas[n]||d)+'</small></div>').join('');
+  }
+  function comando(){
+    const a=$('.p111-a').value,args=['python','-m','registro'];
+    if(a!=='datos/gastos.csv')args.push('--archivo',a);
+    args.push(orden);
+    if(orden==='agregar')args.push(comilla($('.p111-f').value),comilla($('.p111-d').value),comilla($('.p111-c').value),comilla($('.p111-m').value));
+    return args;
+  }
+  function pintarCmd(){$('.p111-cmd').textContent=comando().join(' ');}
+  function elegir(o){
+    orden=o;
+    $$('.p111-ords button').forEach(b=>{const on=b.dataset.o===o;b.setAttribute('aria-pressed',on);b.classList.toggle('primary',on);});
+    $('.p111-form').hidden=$('.p111-ej-wrap').hidden=o!=='agregar';
+    pintarCmd();
+  }
+  $$('.p111-ords button').forEach(b=>b.addEventListener('click',()=>elegir(b.dataset.o)));
+  $$('.p111-chips button').forEach(b=>b.addEventListener('click',()=>{
+    const [f,d,c,m]=b.dataset.e.split('|');
+    $('.p111-f').value=f;$('.p111-d').value=d;$('.p111-c').value=c;$('.p111-m').value=m;elegir('agregar');
+  }));
+  $$('.p111-campos input,.p111-a').forEach(e=>{e.addEventListener('input',pintarCmd);e.addEventListener('change',pintarCmd);});
+  async function ejecutar(){
+    if(ocupado)return;ocupado=true;
+    const est=$('.p111-est'),btn=$('.p111-run'),sal=$('.p111-sal'),lect=$('.p111-lectura');
+    btn.disabled=true;est.textContent='Ejecutando…';
+    const a=$('.p111-a').value;
+    const real=[];if(a!=='datos/gastos.csv')real.push('--archivo',a);real.push(orden);
+    if(orden==='agregar')real.push($('.p111-f').value,$('.p111-d').value,$('.p111-c').value,$('.p111-m').value);
+    const lit=JSON.stringify(JSON.stringify(real));
+    const codigo='import io, json\nfrom contextlib import redirect_stderr\nfrom registro.__main__ import main\n'+
+      '_argv = json.loads('+lit+')\n_err = io.StringIO()\n'+
+      'with redirect_stderr(_err):\n    try:\n        _codigo = main(_argv)\n    except SystemExit as _e:\n        _codigo = _e.code\n'+
+      'print("\\n@@" + json.dumps({"codigo": _codigo, "err": _err.getvalue()}))\n';
+    try{
+      const r=await FP.correr(codigo,{archivos:archivos}, t=>{est.textContent=t;});
+      if(r.error){sal.innerHTML='<span class="fp-ed-error">'+FP.esc(r.error.texto)+'</span>';lect.innerHTML='<span class="warn">El programa de la página falló.</span>';return;}
+      const i=r.salida.lastIndexOf('\n@@');
+      const out=r.salida.slice(0,i).replace(/\s+$/,''),meta=JSON.parse(r.salida.slice(i+3));
+      const err=(meta.err||'').replace(/\s+$/,'');
+      sal.innerHTML=FP.esc(out)+(out&&err?'\n':'')+(err?'<span class="fp-ed-error">'+FP.esc(err)+'</span>':'')+(!out&&!err?'<span class="hint">(no imprimió nada)</span>':'');
+      let usados=['__main__.py'],mal=[],notas={},texto='';
+      const antes=nGastos(csv);
+      if(meta.codigo===0){
+        if(r.archivos&&r.archivos['datos/gastos.csv']!==undefined&&orden==='agregar')csv=r.archivos['datos/gastos.csv'];
+        usados=a==='datos/gastos.csv'?['__main__.py','almacen.py','modelo.py','reportes.py']:['__main__.py','almacen.py','reportes.py'];
+        if(orden==='agregar'){notas['almacen.py']='leyó y guardó';notas['modelo.py']='armó el Gasto';texto='Agregó el gasto y reescribió el archivo, que ahora tiene <b>'+nGastos(csv)+' gastos</b>. Terminó con código <b>0</b>.';}
+        else if(a==='datos/gastos.csv')texto='Leyó '+antes+' gastos, armó el reporte y lo imprimió. Terminó con código <b>0</b>.';
+        else texto='El archivo no existe y <code>leer_csv</code> devuelve una lista vacía: 0 gastos. No es un error. Terminó con código <b>0</b>.';
+      }else if(meta.codigo===2){
+        mal=['__main__.py'];texto='<span class="warn">Código 2:</span> <code>argparse</code> no entendió la línea de comandos y salió antes de llegar al registro.';
+      }else{
+        const m=err;
+        if(/no encuentro el archivo/.test(m)){usados=['__main__.py','almacen.py','modelo.py'];mal=['almacen.py'];notas['almacen.py']='FileNotFoundError';texto='<span class="warn">No pudo guardar:</span> la carpeta no existe. <code>main</code> atrapó <code>FileNotFoundError</code> e imprimió el error por la salida de errores. Código <b>1</b>.';}
+        else{
+          const cual=/la fecha/.test(m)?'FechaInvalida':/categor/.test(m)?'CategoriaDesconocida':'MontoInvalido';
+          usados=['__main__.py','almacen.py','modelo.py'];mal=['errores.py'];notas['errores.py']=cual;notas['modelo.py']='lo lanzó';
+          texto='<span class="warn">'+cual+'.</span> <code>modelo.py</code> detectó el dato malo y lanzó la excepción; <code>main</code> la atrapó con <code>except ErrorDeGasto</code>, imprimió el mensaje por la salida de errores (en rojo) y terminó con código <b>1</b>. El archivo no se tocó: sigue con '+nGastos(csv)+' gastos.';
+        }
+      }
+      pintarMods(usados,mal,notas);pintarCsv();lect.innerHTML=texto;
+      est.textContent='Listo.';
+    }catch(e){est.textContent=e.message;sal.textContent=e.message;}
+    finally{btn.disabled=false;ocupado=false;}
+  }
+  async function probar(){
+    if(ocupado)return;ocupado=true;
+    const est=$('.p111-est'),btn=$('.p111-test');
+    btn.disabled=true;est.textContent='Preparando pytest…';
+    try{
+      const a=Object.assign({},PAQUETE,PRUEBAS,{'datos/gastos.csv':CSV0});
+      const r=await pytest(a,['-q','-p','no:cacheprovider','--color=no','.'],t=>{est.textContent=t;});
+      $('.p111-cmd').textContent='python -m pytest tests';
+      $('.p111-sal').textContent=r.salida.replace(/\s+$/,'');
+      const ult=r.salida.trim().split('\n').pop();
+      $('.p111-lectura').innerHTML=r.codigo===0?'<span class="ok">'+FP.esc(ult.replace(/=/g,'').trim())+'.</span> Son las 24 pruebas del paquete, corridas con pytest de verdad y con los 12 gastos originales, no con los que agregaste aquí.':'<span class="warn">'+FP.esc(ult)+'</span>';
+      pintarMods([],[],{});
+      est.textContent='Listo.';
+    }catch(e){est.textContent=e.message;}
+    finally{btn.disabled=false;ocupado=false;}
+  }
+  $('.p111-run').addEventListener('click',ejecutar);
+  $('.p111-test').addEventListener('click',probar);
+  $('.p111-rest').addEventListener('click',()=>{csv=CSV0;pintarCsv();$('.p111-lectura').textContent='Se restauraron los 12 gastos originales.';});
+  pintarCsv();pintarCmd();pintarMods([],[],{});
+})();
+</script>
+</body>
+</html>

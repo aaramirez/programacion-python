@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Módulos y paquetes · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="modulos-y-paquetes">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 07 DE 11</span><h1>Módulos, paquetes y la biblioteca estándar</h1><p class="lede">El registro de gastos creció: tiene su tipo Gasto, sus totales, su lectura de archivo. Todo en un solo archivo se vuelve difícil de leer y de cambiar. Este capítulo lo reparte en tres archivos que se importan entre sí, y enseña lo que hay detrás de la palabra import: qué es un módulo, para qué sirve if __name__ == "__main__", cómo se agrupan los módulos en un paquete, en qué carpetas busca Python y por qué un archivo tuyo llamado random.py rompe cosas. También muestra lo que Python ya trae instalado (math, random, datetime, statistics, pathlib) y cómo evitar que dos módulos se esperen el uno al otro para siempre.</p><p class="descargas"><a href="07-modulos-y-paquetes.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Hasta el capítulo 6, el registro de gastos cabía en un solo archivo: una clase <code>Gasto</code>, unas funciones de totales, un poco de formato. Con cada capítulo seguirá creciendo, y llega un momento en que buscar una función entre cientos de líneas cuesta más que escribirla. Este capítulo resuelve ese problema repartiendo el registro en tres archivos con una responsabilidad cada uno, y deja a mano todo lo que Python ya trae escrito para no repetirlo. El código está en la carpeta <code>cap07_modulos_y_paquetes</code> del proyecto <a href="gastos.zip">gastos.zip</a>; los entornos y los paquetes de terceros llegan en el <a href="https://aaramirez.github.io/programacion-python/08-entornos-virtuales-y-pip.html" target="_blank" rel="noopener">capítulo 8</a>.</p></div></section>
+<section><h2>Un módulo es un archivo: <code>import</code> y <code>from ... import</code></h2><div class="analogia"><b>Imagínalo así</b><p>Un taller con un mueble de cajones. En un cajón van los destornilladores, en otro las llaves, en otro los clavos. Cuando necesitas un destornillador no fabricas uno: abres el cajón y lo tomas. Si el taller tuviera todo mezclado en una sola caja, encontrar algo sería una búsqueda cada vez. Un <b>módulo</b> (<i>module</i>) es un cajón: un archivo de Python con herramientas relacionadas, que otros archivos abren con <code>import</code>.</p></div><div class="prose"><p>Cualquier archivo que termina en <code>.py</code> es un módulo, y su nombre es el del archivo sin la extensión. Este, <code>mi_formato.py</code>, guarda lo necesario para escribir un monto como se escribe en español:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from decimal import Decimal</span>
+<span class="ln"></span>
+<span class="ln">print(f"(se ejecuta mi_formato.py; __name__ vale {__name__!r})")</span>
+<span class="ln"></span>
+<span class="ln">MONEDA = "USD"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def formatear(monto: Decimal) -&gt; str:</span>
+<span class="ln">    """Un monto como 1.234,50 USD."""</span>
+<span class="ln">    texto = f"{monto:,.2f}"  # 1,234.50</span>
+<span class="ln">    return texto.replace(",", "_").replace(".", ",").replace("_", ".") + " " + MONEDA</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El <code>print</code> de la segunda línea está ahí para que veas cuándo se ejecuta el archivo. Otro archivo lo usa con <code>import</code>, que en español es <b>importar</b> (<i>to import</i>): traer un módulo a tu programa. Hay tres formas, y todas dejan un nombre en tu programa:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import mi_formato</span>
+<span class="ln">from mi_formato import formatear</span>
+<span class="ln">import mi_formato as mf  # otra etiqueta para el mismo módulo</span>
+<span class="ln"></span>
+<span class="ln">print(mi_formato.formatear(Decimal("45.10")))</span>
+<span class="ln">print(formatear(Decimal("1234.5")))</span>
+<span class="ln">print(mf is mi_formato)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">(se ejecuta mi_formato.py; __name__ vale 'mi_formato')</span>
+<span class="ln">45,10 USD</span>
+<span class="ln">1.234,50 USD</span>
+<span class="ln">True</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Lee la salida con calma. La línea entre paréntesis aparece <b>una sola vez</b>, aunque el módulo se importó tres veces. La primera vez que ves <code>import mi_formato</code>, Python busca el archivo, lo <b>ejecuta</b> de arriba abajo (por eso corre el <code>print</code> y se define <code>formatear</code>) y guarda el resultado en un diccionario llamado <code>sys.modules</code>. Las importaciones siguientes encuentran el módulo ahí y devuelven el mismo objeto, sin volver a ejecutar nada. Por eso <code>mf is mi_formato</code> da <code>True</code>: son dos etiquetas para un solo objeto, como las etiquetas del capítulo 2.</p></div><figure class="fig fig-esquema" id="07-diagrama-1"><div class="lienzo"><svg viewBox="0 0 880 340" style="min-width:720px" role="img" aria-label="Un módulo es un archivo: tres formas de traerlo. A la izquierda, tres líneas de código. La primera, import mi_formato, deja en tu programa el nombre mi_formato, que apunta al módulo entero; se usa como mi_formato punto formatear. La segunda, from mi_formato import formatear, deja el nombre formatear, que apunta directamente a la función dentro del módulo; se usa como formatear. La tercera, import mi_formato as mf, deja el nombre mf, otra etiqueta para el mismo módulo. A la derecha, el objeto módulo mi_formato, con dos nombres adentro: MONEDA, que vale USD, y formatear, que es una función. Python ejecuta el archivo solo la primera vez y guarda el módulo en sys.modules, así que los demás import reciben el mismo objeto.">
+<defs><marker id="f07d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UN MÓDULO ES UN ARCHIVO: TRES FORMAS DE TRAERLO</text>
+<text x="20" y="52" class="t t-s t-m">lo que escribes</text>
+<text x="340" y="52" class="t t-s t-m">el nombre que queda en tu programa</text>
+<text x="580" y="52" class="t t-s t-m">lo que Python guarda en memoria</text>
+<rect x="20" y="64" width="270" height="50" rx="8" class="c-red"/>
+<text x="34" y="94" class="t t-s t-mono t-b">import mi_formato</text>
+<rect x="20" y="144" width="270" height="50" rx="8" class="c-red"/>
+<text x="34" y="174" class="t t-s t-mono t-b">from mi_formato import formatear</text>
+<rect x="20" y="224" width="270" height="50" rx="8" class="c-red"/>
+<text x="34" y="254" class="t t-s t-mono t-b">import mi_formato as mf</text>
+<path d="M290 89H336" class="ln" marker-end="url(#f07d1-a)"/>
+<path d="M290 169H336" class="ln" marker-end="url(#f07d1-a)"/>
+<path d="M290 249H336" class="ln" marker-end="url(#f07d1-a)"/>
+<rect x="340" y="64" width="150" height="50" rx="8" class="caja"/>
+<text x="415" y="94" class="t t-mono t-b" text-anchor="middle">mi_formato</text>
+<rect x="340" y="144" width="150" height="50" rx="8" class="caja"/>
+<text x="415" y="174" class="t t-mono t-b" text-anchor="middle">formatear</text>
+<rect x="340" y="224" width="150" height="50" rx="8" class="caja"/>
+<text x="415" y="254" class="t t-mono t-b" text-anchor="middle">mf</text>
+<text x="340" y="130" class="t t-s t-mono">mi_formato.formatear(x)</text>
+<text x="340" y="210" class="t t-s t-mono">formatear(x)</text>
+<text x="340" y="290" class="t t-s t-mono">mf.formatear(x)</text>
+<path d="M490 89H578" class="ln s-apl" marker-end="url(#f07d1-a)"/>
+<path d="M490 169H598" class="ln s-apl" marker-end="url(#f07d1-a)"/>
+<path d="M490 249H578" class="ln s-apl" marker-end="url(#f07d1-a)"/>
+<rect x="580" y="64" width="280" height="250" rx="10" class="c-apl"/>
+<text x="596" y="86" class="t t-b k-apl">módulo mi_formato</text>
+<rect x="600" y="100" width="240" height="40" rx="6" class="caja"/>
+<text x="614" y="125" class="t t-s t-mono">MONEDA → "USD"</text>
+<rect x="600" y="150" width="240" height="40" rx="6" class="caja"/>
+<text x="614" y="175" class="t t-s t-mono">formatear → función</text>
+<text x="596" y="222" class="t t-s">Python ejecuta el archivo solo</text>
+<text x="596" y="240" class="t t-s">la primera vez y guarda el módulo</text>
+<text x="596" y="258" class="t t-s">en <tspan class="t-mono">sys.modules</tspan>: cada import</text>
+<text x="596" y="276" class="t t-s">siguiente recibe este mismo objeto.</text>
+</svg></div><figcaption><b>Tres formas de traer un módulo.</b> A la izquierda, las tres líneas de código; al centro, el nombre que cada una deja en tu programa; a la derecha, el objeto módulo <code>mi_formato</code>, que guarda dos nombres: <code>MONEDA</code> y <code>formatear</code>. <code>import mi_formato</code> deja el nombre <code>mi_formato</code>, que apunta al módulo entero (se usa <code>mi_formato.formatear(x)</code>). <code>from mi_formato import formatear</code> deja el nombre <code>formatear</code>, que apunta directo a la función. <code>import mi_formato as mf</code> deja <code>mf</code>, otra etiqueta para el mismo módulo. El archivo se ejecuta solo la primera vez.</figcaption></figure><div class="prose"><p>Un módulo es un objeto más, como todo en Python (capítulo 2): <code>type(mi_formato)</code> da <code>&lt;class 'module'&gt;</code>, y sus nombres son sus atributos. <code>import mi_formato</code> te obliga a escribir el nombre del módulo cada vez, y eso es una ventaja: al leer <code>mi_formato.formatear</code> sabes de dónde viene la función. <code>from mi_formato import formatear</code> es más corto, pero el nombre <code>formatear</code> queda suelto y quien lea el programa tiene que buscar de dónde llegó. Con pocos nombres y bien elegidos funciona bien; con muchos, conviene el <code>import</code> a secas.</p><p>Hay una tercera tentación, <code>from mi_formato import *</code>, que trae todos los nombres de golpe. La guía de estilo oficial, la <b>PEP 8</b> (<i>Python Enhancement Proposal</i>, propuesta de mejora de Python número 8), pide evitarla: no se sabe qué nombres entraron, y un nombre del módulo puede tapar sin aviso otro tuyo. La misma guía pide un orden en los <code>import</code>: al principio del archivo, en tres grupos separados por una línea en blanco, primero los de la biblioteca estándar, después los de terceros y por último los de tu propio proyecto. Los verás así en todo el código de este curso.</p><h3>En otros lenguajes</h3><p>La misma idea en JavaScript, con los módulos de ECMAScript (<code>import</code> y <code>export</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// formato.js</span>
+<span class="ln">export const MONEDA = "USD";</span>
+<span class="ln">export function formatear(monto) { return `${monto.toFixed(2)} ${MONEDA}`; }</span>
+<span class="ln"></span>
+<span class="ln">// programa.js</span>
+<span class="ln">import { formatear } from "./formato.js";        // trae solo ese nombre</span>
+<span class="ln">import * as formato from "./formato.js";         // trae el módulo entero con una etiqueta</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se parecen en lo esencial: un archivo es una unidad, se ejecuta una vez y se importa por nombre. La diferencia es que en JavaScript hay que declarar con <code>export</code> qué sale del archivo; en Python, todo nombre que no empieza con guion bajo es importable. Más sobre JavaScript en su <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">curso</a>.</p></div></section>
+<section><h2><code>if __name__ == "__main__"</code></h2><div class="prose"><p>Un archivo de Python sirve para dos cosas: como programa, que se corre (<code>python mi_formato.py</code>), y como módulo, que otros importan. A veces un mismo archivo hace las dos, y hace falta saber cuál de las dos está pasando.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una cafetera con un botón de demostración. Si la enciendes sola, sobre el mostrador, hace la demostración: sirve un café de prueba. Si la instalas como una pieza dentro de una máquina más grande, nadie quiere que cada vez que la máquina arranque la cafetera sirva cafés de prueba. La cafetera necesita saber si está sola o instalada. Python se lo dice con el nombre del módulo.</p></div><div class="prose"><p>Cada módulo tiene un atributo <code>__name__</code>, el nombre con que Python lo conoce. Si el archivo se <b>importa</b>, <code>__name__</code> vale el nombre del módulo (<code>"mi_formato"</code>). Si el archivo se <b>corre directamente</b> como programa, Python lo llama <code>"__main__"</code>, que viene de <i>main</i>, «principal». Con eso se escribe la condición que separa los dos usos, al final de <code>mi_formato.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    print(formatear(Decimal("1234.5")))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">(se ejecuta mi_formato.py; __name__ vale '__main__')</span>
+<span class="ln">1.234,50 USD</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa es la salida de <code>python cap07_modulos_y_paquetes/mi_formato.py</code>: el módulo corrido como programa. Cuando otro archivo lo importa, la condición es falsa y el bloque no corre: solo se define <code>formatear</code>. Así un archivo puede traer su propia demostración o su programa principal sin molestar a quien lo importa. Es el <b>punto de entrada</b> (<i>entry point</i>) del archivo.</p></div><figure class="fig fig-flujo" id="07-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 380" style="min-width:720px" role="img" aria-label="Lo que vale __name__ según cómo se use el archivo. Arriba, el archivo mi_formato.py, que termina con if __name__ igual a __main__ y la línea print formatear de 1234.5. Se puede usar de dos maneras. A la izquierda, se corre directamente con python mi_formato.py: Python le pone a __name__ el valor __main__, la condición es verdadera y se imprime 1.234,50 USD. A la derecha, otro archivo lo importa con import mi_formato: Python le pone a __name__ el valor mi_formato, la condición es falsa y no se imprime nada de la prueba; el otro archivo solo recibe la función formatear. En el otro archivo, __name__ vale __main__ porque es el que se corre.">
+<defs><marker id="f07d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f07d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UN MISMO ARCHIVO, DOS USOS: __NAME__ DICE CUÁL</text>
+<rect x="240" y="44" width="400" height="86" rx="10" class="c-red"/>
+<text x="256" y="68" class="t t-b k-red">mi_formato.py</text>
+<text x="256" y="90" class="t t-s t-mono">def formatear(monto): ...</text>
+<text x="256" y="108" class="t t-s t-mono">if __name__ == "__main__":</text>
+<text x="256" y="124" class="t t-s t-mono">    print(formatear(Decimal("1234.5")))</text>
+<path d="M340 132L190 176" class="ln" marker-end="url(#f07d2-a)"/>
+<path d="M540 132L690 176" class="ln" marker-end="url(#f07d2-a)"/>
+<rect x="30" y="180" width="320" height="64" rx="10" class="caja"/>
+<text x="46" y="204" class="t t-b">se corre directamente</text>
+<text x="46" y="226" class="t t-s t-mono">python mi_formato.py</text>
+<rect x="530" y="180" width="320" height="64" rx="10" class="caja"/>
+<text x="546" y="204" class="t t-b">otro archivo lo importa</text>
+<text x="546" y="226" class="t t-s t-mono">import mi_formato</text>
+<path d="M190 246V272" class="ln" marker-end="url(#f07d2-a)"/>
+<path d="M690 246V272" class="ln" marker-end="url(#f07d2-a)"/>
+<rect x="30" y="276" width="320" height="44" rx="10" class="c-apl"/>
+<text x="46" y="303" class="t t-s">dentro del módulo, <tspan class="t-mono t-b">__name__</tspan> vale <tspan class="t-mono t-b">"__main__"</tspan></text>
+<rect x="530" y="276" width="320" height="44" rx="10" class="c-apl"/>
+<text x="546" y="303" class="t t-s">dentro del módulo, <tspan class="t-mono t-b">__name__</tspan> vale <tspan class="t-mono t-b">"mi_formato"</tspan></text>
+<path d="M190 322V342" style="stroke:var(--good);stroke-width:2" marker-end="url(#f07d2-g)"/>
+<path d="M690 322V342" class="ln s-warm" style="stroke-width:2" marker-end="url(#f07d2-a)"/>
+<rect x="30" y="346" width="320" height="28" rx="8" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="46" y="365" class="t t-s">la condición es cierta: imprime <tspan class="t-mono t-b">1.234,50 USD</tspan></text>
+<rect x="530" y="346" width="320" height="28" rx="8" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="546" y="365" class="t t-s">la condición es falsa: no corre la prueba</text>
+</svg></div><figcaption><b>Un mismo archivo, dos usos.</b> Arriba, <code>mi_formato.py</code> con <code>formatear</code> y, al final, <code>if __name__ == "__main__"</code>. A la izquierda, se corre directamente con <code>python mi_formato.py</code>: <code>__name__</code> vale <code>"__main__"</code>, la condición es cierta y se imprime <code>1.234,50 USD</code>. A la derecha, otro archivo lo importa con <code>import mi_formato</code>: <code>__name__</code> vale <code>"mi_formato"</code>, la condición es falsa y la prueba no corre.</figcaption></figure><div class="prose"><p>El archivo que tú corres es siempre <code>__main__</code>, sin importar qué importe. El programa <code>02_el_nombre.py</code> lo muestra:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import mi_formato</span>
+<span class="ln"></span>
+<span class="ln">print("este archivo:", __name__)</span>
+<span class="ln">print("el módulo importado:", mi_formato.__name__)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">(se ejecuta mi_formato.py; __name__ vale 'mi_formato')</span>
+<span class="ln">este archivo: __main__</span>
+<span class="ln">el módulo importado: mi_formato</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La costumbre es poner el programa principal en una función <code>main()</code> y llamarla debajo de esta condición. Así se hace en el programa final del curso, y <code>python -m registro</code> (el <a href="https://aaramirez.github.io/programacion-python/11-proyecto-final.html" target="_blank" rel="noopener">capítulo 11</a>) corre el archivo <code>__main__.py</code> de un paquete.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre el mismo archivo de dos maneras</h3></div><p>Necesitas Python 3.11 o más nuevo y el proyecto <code>gastos</code> (<a href="gastos.zip">gastos.zip</a>), descomprimido, con una terminal abierta en su carpeta raíz.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py cap07_modulos_y_paquetes/mi_formato.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py cap07_modulos_y_paquetes/02_el_nombre.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 cap07_modulos_y_paquetes/mi_formato.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cap07_modulos_y_paquetes/02_el_nombre.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el primer comando y lee las dos líneas que imprime.</span></li><li><span>Corre el segundo y compara lo que vale <code>__name__</code> en las dos líneas con lo que valía en el paso anterior.</span></li><li><span>Abre <code>cap07_modulos_y_paquetes/mi_formato.py</code> en un editor de texto, cambia <code>"1234.5"</code> por <code>"99.9"</code>, guarda y repite el primer comando.</span></li></ol><p><b>Qué observar:</b> el primer comando imprime <code>(se ejecuta mi_formato.py; __name__ vale '__main__')</code> y <code>1.234,50 USD</code>. El segundo imprime la línea de carga con <code>'mi_formato'</code>, sin la de <code>1.234,50 USD</code> (la condición era falsa), y después los dos nombres: <code>__main__</code> para el archivo que corriste y <code>mi_formato</code> para el importado. Tras el cambio del paso 3, el primer comando muestra <code>99,90 USD</code>. El archivo es el mismo, y cada uso ve un <code>__name__</code> distinto.</p></div></section>
+<section><h2>Paquetes: carpetas con módulos y <code>__init__.py</code></h2><div class="prose"><p>Cuando los módulos son muchos, un cajón por herramienta ya no alcanza: se necesitan cajoneras, con una etiqueta que diga qué hay en cada una.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un archivador de oficina. Cada carpeta del archivador junta hojas de un mismo tema, y la carpeta tiene una portada que dice qué contiene y, si hace falta, un resumen de lo más usado. Un <b>paquete</b> (<i>package</i>) es una carpeta de módulos; su portada es el archivo <code>__init__.py</code>.</p></div><div class="prose"><p>Un paquete es una carpeta con módulos adentro y un archivo <code>__init__.py</code>, que se ejecuta cuando alguien importa el paquete. Puede estar vacío, o servir de portada: importar ahí los nombres más usados para que quien use el paquete no tenga que saber en qué archivo vive cada uno. (Desde Python 3.3 una carpeta sin <code>__init__.py</code> también se puede importar, como paquete de espacio de nombres; lo normal sigue siendo escribirlo.) El registro de gastos se reparte así en el paquete <code>misgastos</code>, que es la versión del capítulo (el proyecto final, en el capítulo 11, usa <code>registro</code>):</p><ul><li><code>modelo.py</code>: el tipo <code>Gasto</code> y las categorías, lo que todos necesitan.</li><li><code>almacen.py</code>: leer los gastos de un archivo <b>CSV</b> (<i>comma-separated values</i>, valores separados por comas: texto con una línea por fila y las columnas separadas por comas).</li><li><code>reportes.py</code>: totales y formato.</li></ul><p>El módulo <code>almacen.py</code> lee el archivo con <code>pathlib</code> (que verás en la sección de la biblioteca estándar) y arma los gastos con el tipo <code>Gasto</code>, que está en <code>modelo.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from datetime import date</span>
+<span class="ln">from decimal import Decimal</span>
+<span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">from .modelo import Gasto</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def leer_csv(ruta: Path) -&gt; list[Gasto]:</span>
+<span class="ln">    """Todos los gastos del archivo, en una lista."""</span>
+<span class="ln">    lineas = Path(ruta).read_text(encoding="utf-8").splitlines()</span>
+<span class="ln">    gastos = []</span>
+<span class="ln">    for linea in lineas[1:]:  # la primera línea es el encabezado</span>
+<span class="ln">        fecha, descripcion, categoria, monto = linea.split(",")</span>
+<span class="ln">        gastos.append(Gasto(date.fromisoformat(fecha), descripcion, categoria, Decimal(monto)))</span>
+<span class="ln">    return gastos</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>read_text</code> lee un archivo entero como texto, y <code>encoding="utf-8"</code> evita que las tildes de «Café» se estropeen en Windows; el <a href="https://aaramirez.github.io/programacion-python/09-archivos.html" target="_blank" rel="noopener">capítulo 9</a> explica los archivos y la codificación. Lo nuevo está en la línea <code>from .modelo import Gasto</code>. El punto delante de <code>modelo</code> significa «en esta misma carpeta»: es una <b>importación relativa</b> (<i>relative import</i>). La forma completa, <code>from misgastos.modelo import Gasto</code>, se llama <b>importación absoluta</b> (<i>absolute import</i>) y también funciona. Un punto es la carpeta actual y dos puntos son la de arriba. La guía de estilo recomienda las absolutas y acepta las relativas dentro de un paquete; este curso usa las relativas entre archivos hermanos. Las relativas solo funcionan dentro de un paquete: en un archivo que corres directamente, dan error.</p><p>El <code>__init__.py</code> de <code>misgastos</code> es la portada. Importa lo más usado y declara con <code>__all__</code> qué nombres ofrece el paquete:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from .almacen import leer_csv</span>
+<span class="ln">from .modelo import CATEGORIAS, Gasto</span>
+<span class="ln">from .reportes import formatear, por_categoria, total</span>
+<span class="ln"></span>
+<span class="ln">__all__ = ["CATEGORIAS", "Gasto", "leer_csv", "formatear", "por_categoria", "total"]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Gracias a la portada, el programa principal escribe <code>from misgastos import leer_csv, total</code> sin saber en qué archivo vive cada función. <code>03_el_paquete.py</code> hace el recorrido completo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">import misgastos</span>
+<span class="ln">from misgastos import formatear, leer_csv, por_categoria, total</span>
+<span class="ln"></span>
+<span class="ln">gastos = leer_csv(Path("datos") / "gastos.csv")</span>
+<span class="ln">print(f"{len(gastos)} gastos, total {formatear(total(gastos))}")</span>
+<span class="ln">for categoria, monto in por_categoria(gastos).items():</span>
+<span class="ln">    print(f"{categoria:&lt;12}{formatear(monto):&gt;14}")</span>
+<span class="ln">print(misgastos.__name__, "-&gt;", misgastos.modelo.__name__)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">12 gastos, total 275,99 USD</span>
+<span class="ln">comida          129,25 USD</span>
+<span class="ln">casa             75,94 USD</span>
+<span class="ln">transporte       31,40 USD</span>
+<span class="ln">ocio             30,50 USD</span>
+<span class="ln">salud             8,90 USD</span>
+<span class="ln">misgastos -&gt; misgastos.modelo</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los nombres con puntos, como <code>misgastos.modelo</code>, son la dirección del módulo dentro del paquete: el paquete, un punto, el módulo. Y hay una regla que conviene mirar en la figura: las flechas de importación nunca deben volver hacia atrás. <code>modelo.py</code> no importa a nadie de la casa, y los demás se apoyan en él.</p></div><figure class="fig fig-mapa" id="07-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 370" style="min-width:720px" role="img" aria-label="Un paquete: carpeta con módulos y quién importa a quién. A la izquierda, el árbol de carpetas: la carpeta cap07_modulos_y_paquetes contiene el programa 03_el_paquete.py y la carpeta misgastos, que a su vez contiene __init__.py, modelo.py, almacen.py y reportes.py. A la derecha, el mapa de importaciones, con flechas desde quien importa hacia lo importado. El programa 03_el_paquete.py importa el paquete misgastos, o sea su __init__.py. El __init__.py importa a los tres módulos: almacen.py, modelo.py y reportes.py. almacen.py y reportes.py importan a modelo.py con from punto modelo import Gasto. modelo.py no importa a ningún módulo del paquete: es la base, y no hay flechas de vuelta, así que no hay ciclos.">
+<defs><marker id="f07d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UN PAQUETE: UNA CARPETA CON MÓDULOS, Y QUIÉN IMPORTA A QUIÉN</text>
+<rect x="20" y="44" width="330" height="190" rx="10" class="caja"/>
+<g class="t-mono t-s">
+<text x="36" y="72" class="t t-s t-mono t-b">cap07_modulos_y_paquetes/</text>
+<text x="36" y="96" class="t t-s t-mono">├─ 03_el_paquete.py</text>
+<text x="36" y="120" class="t t-s t-mono t-b">└─ misgastos/</text>
+<text x="36" y="144" class="t t-s t-mono">   ├─ __init__.py</text>
+<text x="36" y="168" class="t t-s t-mono">   ├─ modelo.py</text>
+<text x="36" y="192" class="t t-s t-mono">   ├─ almacen.py</text>
+<text x="36" y="216" class="t t-s t-mono">   └─ reportes.py</text>
+</g>
+<rect x="515" y="44" width="210" height="40" rx="8" class="c-red"/>
+<text x="620" y="69" class="t t-s t-mono t-b" text-anchor="middle">03_el_paquete.py</text>
+<rect x="525" y="126" width="190" height="40" rx="8" class="c-tra"/>
+<text x="620" y="151" class="t t-s t-mono t-b" text-anchor="middle">misgastos/__init__.py</text>
+<rect x="405" y="222" width="130" height="40" rx="8" class="c-tra"/>
+<text x="470" y="247" class="t t-s t-mono t-b" text-anchor="middle">almacen.py</text>
+<rect x="705" y="222" width="130" height="40" rx="8" class="c-tra"/>
+<text x="770" y="247" class="t t-s t-mono t-b" text-anchor="middle">reportes.py</text>
+<rect x="555" y="296" width="130" height="40" rx="8" class="c-enl"/>
+<text x="620" y="321" class="t t-s t-mono t-b" text-anchor="middle">modelo.py</text>
+<path d="M620 86V124" class="ln" marker-end="url(#f07d3-a)"/>
+<text x="632" y="110" class="t t-s t-mono">import misgastos</text>
+<path d="M580 168L490 220" class="ln" marker-end="url(#f07d3-a)"/>
+<path d="M660 168L750 220" class="ln" marker-end="url(#f07d3-a)"/>
+<path d="M620 168V294" class="ln" marker-end="url(#f07d3-a)"/>
+<path d="M500 264L568 294" class="ln" marker-end="url(#f07d3-a)"/>
+<path d="M740 264L672 294" class="ln" marker-end="url(#f07d3-a)"/>
+<text x="385" y="300" class="t t-s t-mono">from .modelo import Gasto</text>
+<text x="695" y="334" class="t t-s t-mono">from .modelo import Gasto</text>
+<text x="20" y="360" class="t t-s t-m">Las flechas van de quien importa a lo importado. modelo.py no importa a nadie de la casa: es la base y no hay flechas de vuelta.</text>
+</svg></div><figcaption><b>Un paquete y su mapa de importaciones.</b> A la izquierda, el árbol de carpetas: <code>cap07_modulos_y_paquetes</code> con el programa <code>03_el_paquete.py</code> y la carpeta <code>misgastos</code> con <code>__init__.py</code>, <code>modelo.py</code>, <code>almacen.py</code> y <code>reportes.py</code>. A la derecha, las flechas van de quien importa a lo importado: el programa importa el paquete; el <code>__init__.py</code> importa los tres módulos; <code>almacen.py</code> y <code>reportes.py</code> importan a <code>modelo.py</code>. De <code>modelo.py</code> no sale ninguna flecha: es la base, y por eso no hay ciclos.</figcaption></figure><div class="lab" id="07-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Divide el registro de gastos en tres archivos y mira el mapa de quién importa a quién</h3></div><p class="hint">El registro de gastos ya está repartido en el paquete <code>misgastos</code>: <code>modelo.py</code>, <code>almacen.py</code> y <code>reportes.py</code>, más el <code>__init__.py</code> y un programa principal. Elige un archivo en las pestañas y edítalo. A la derecha, el mapa de importaciones se redibuja con cada letra que escribes: una flecha por cada <code>import</code> que dice quién importa a quién. Pulsa «Ejecutar» para correr el programa con Python de verdad. Tres botones cambian el ejemplo: «Estado inicial», «Provocar un ciclo» (hace que <code>modelo.py</code> importe a <code>reportes.py</code>: el mapa marca la flecha que cierra el ciclo y Python avisa con un <code>ImportError</code>) y «Mover <code>formatear</code> a <code>formato.py</code>» (crea un cuarto archivo y deshace el ciclo).</p><style>
+[id="07-lab-2"] .p07b-cuerpo{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}
+[id="07-lab-2"] .p07b-cuerpo>*{min-width:0}
+[id="07-lab-2"] .p07b-area{width:100%;box-sizing:border-box;min-height:15em;font:500 .8rem/1.5 var(--f-mono);tab-size:4;white-space:pre;overflow:auto}
+[id="07-lab-2"] .p07b-tabs button{font-family:var(--f-mono);font-size:.8rem;padding:5px 9px}
+[id="07-lab-2"] .p07b-mapa{display:block;width:100%;height:auto;background:var(--paper);border-radius:8px}
+[id="07-lab-2"] .p07b-mapa .p07b-nodo{stroke-width:1.5}
+[id="07-lab-2"] .p07b-mapa text{font:600 11.5px var(--f-mono);fill:var(--ink)}
+[id="07-lab-2"] .p07b-mapa .p07b-t{font:700 10px var(--f-display);letter-spacing:.06em;fill:var(--muted)}
+[id="07-lab-2"] .p07b-mapa .p07b-flecha{fill:none;stroke:var(--muted);stroke-width:1.5}
+[id="07-lab-2"] .p07b-mapa .p07b-ciclo{stroke:var(--warm);stroke-width:2.6}
+[id="07-lab-2"] .p07b-t2{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
+</style>
+<p class="hint">Cada letra que escribes redibuja el mapa de importaciones. «Ejecutar» corre el programa con Python de verdad, con los archivos como estén en las pestañas.</p>
+<div class="btns" role="group" aria-label="Ejemplos">
+  <button type="button" class="p07b-ej" data-estado="inicial">Estado inicial</button>
+  <button type="button" class="p07b-ej" data-estado="ciclo">Provocar un ciclo</button>
+  <button type="button" class="p07b-ej" data-estado="arreglado">Mover <code>formatear</code> a <code>formato.py</code></button>
+</div>
+<div class="p07b-cuerpo">
+  <div class="p07b-izq">
+    <div class="btns p07b-tabs" role="group" aria-label="Archivos del paquete"></div>
+    <textarea class="fp-ed-area p07b-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Contenido del archivo elegido"></textarea>
+    <div class="btns"><button type="button" class="primary p07b-correr">Ejecutar</button><span class="p07b-est hint" aria-live="polite"></span></div>
+    <pre class="fp-ed-salida p07b-sal" aria-live="polite" hidden></pre>
+  </div>
+  <div class="p07b-der">
+    <p class="p07b-t2">Mapa: quién importa a quién</p>
+    <svg class="p07b-mapa" viewBox="0 0 440 330" role="img" aria-label="Mapa de importaciones entre los archivos del paquete. Se redibuja con cada cambio.">
+      <defs>
+        <marker id="p07b-ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+        <marker id="p07b-mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+      </defs>
+      <g class="p07b-flechas"></g>
+      <g class="p07b-nodos"></g>
+    </svg>
+  </div>
+</div>
+<div class="readout texto" aria-live="polite"><span class="p07b-lectura"></span></div></div></section>
+<section><h2>Dónde busca Python los módulos: <code>sys.path</code></h2><div class="prose"><p>Cuando escribes <code>import misgastos</code>, ¿cómo sabe Python en qué carpeta está? Se lo dice una lista.</p></div><div class="analogia"><b>Imagínalo así</b><p>Buscas la llave del auto. Primero miras en tus bolsillos, que es lo más cercano. Después en el cajón de la entrada, donde la familia guarda lo de uso común. Por último en el armario de las cosas guardadas. Revisas en ese orden, y la primera llave que aparece es la que usas: no sigues buscando. Si no aparece en ningún lado, «no encuentro la llave». Python busca igual.</p></div><div class="prose"><p>La lista se llama <code>sys.path</code>, la <b>ruta de búsqueda</b> (<i>search path</i>): las carpetas donde Python busca módulos, en orden. Antes de recorrerla, <code>import</code> mira en <code>sys.modules</code>, la memoria de lo ya importado. Si no está, recorre <code>sys.path</code> carpeta por carpeta, y <b>la primera que tiene el módulo gana</b>. Si ninguna lo tiene, el error es <code>ModuleNotFoundError: No module named '…'</code>. El programa <code>04_donde_busca_python.py</code> imprime la lista y dice dónde está cada módulo. Esta es su salida en Windows, con Python 3.12 y un <b>entorno virtual</b> (<i>virtual environment</i>) activo (en tu computador cambian los nombres y el orden de las últimas carpetas):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">sys.path, carpeta por carpeta:</span>
+<span class="ln">  0  cap07_modulos_y_paquetes</span>
+<span class="ln">  1  python312.zip</span>
+<span class="ln">  2  DLLs</span>
+<span class="ln">  3  Lib</span>
+<span class="ln">  4  Python312</span>
+<span class="ln">  5  .venv</span>
+<span class="ln">  6  site-packages</span>
+<span class="ln">dónde está cada módulo:</span>
+<span class="ln">  mi_formato cap07_modulos_y_paquetes</span>
+<span class="ln">  misgastos  misgastos</span>
+<span class="ln">  pathlib    Lib</span>
+<span class="ln">  math       built-in</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Son cuatro tipos de carpeta, en este orden:</p><ol class="steps"><li><span><b>La posición 0, la carpeta del programa que corres</b> (aquí, <code>cap07_modulos_y_paquetes</code>, porque el programa está ahí). Por eso <code>mi_formato</code> y <code>misgastos</code> se encuentran: están al lado de <code>04_donde_busca_python.py</code>. Cuando no corres un archivo sino un texto con <code>python -c</code>, la posición 0 es una cadena vacía, que significa «la carpeta desde donde abriste la terminal».</span></li><li><span>Las carpetas de la <b>variable de entorno</b> (<i>environment variable</i>) <code>PYTHONPATH</code>, si existe, que van justo después de la posición 0 y antes de las de la biblioteca. Casi nunca se usa; las variables de entorno se explican en <a href="https://aaramirez.github.io/linea-de-comandos/10-entorno-y-programas.html" target="_blank" rel="noopener">Línea de comandos y PowerShell</a>.</span></li><li><span><b>La biblioteca estándar</b>, la carpeta <code>Lib</code> (y compañeras como <code>DLLs</code> y <code>python312.zip</code> en Windows): los módulos que Python trae. <code>pathlib</code> está aquí. Algunos, como <code>math</code>, vienen metidos en el propio intérprete y por eso dicen <code>built-in</code>.</span></li><li><span><b><code>site-packages</code></b>, donde <code>pip</code> instala los <b>paquetes de terceros</b> (<i>third-party packages</i>). Con un entorno virtual activo, es la carpeta de ese entorno; el capítulo 8 lo explica.</span></li></ol><p>En Windows aparecen además las carpetas raíz de la instalación (<code>Python312</code>) y del entorno (<code>.venv</code>); no cambian lo que sigue.</p></div><figure class="fig fig-flujo" id="07-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 400" style="min-width:720px" role="img" aria-label="Cómo busca Python un módulo. Arriba, la línea import random. Primero Python mira en sys.modules, la lista de módulos ya cargados: si está, lo usa y termina. Si no está, recorre las carpetas de sys.path en orden. La posición cero es la carpeta del programa que se corre; después viene la biblioteca estándar y al final site-packages, donde se instalan los paquetes de terceros. En cada carpeta pregunta si existe random.py o una carpeta random; la primera que lo tiene gana y Python deja de buscar. Si ninguna lo tiene, el error es ModuleNotFoundError: No module named. Advertencia: si pones en la carpeta de tu programa un archivo llamado random.py, gana la posición cero y tapa el random de la biblioteca estándar.">
+<defs><marker id="f07d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f07d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+<marker id="f07d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">DÓNDE BUSCA PYTHON UN MÓDULO: SYS.MODULES Y SYS.PATH, EN ORDEN</text>
+<rect x="20" y="44" width="170" height="44" rx="8" class="c-red"/>
+<text x="105" y="72" class="t t-mono t-b" text-anchor="middle">import random</text>
+<path d="M190 66H238" class="ln" marker-end="url(#f07d4-a)"/>
+<rect x="240" y="44" width="230" height="44" rx="8" class="c-apl"/>
+<text x="355" y="62" class="t t-s t-b k-apl" text-anchor="middle">1 · ¿ya está en sys.modules?</text>
+<text x="355" y="78" class="t t-s t-m" text-anchor="middle">módulos ya cargados</text>
+<path d="M470 66H578" style="stroke:var(--good);stroke-width:2" marker-end="url(#f07d4-g)"/>
+<text x="524" y="58" class="t t-s t-b" style="fill:var(--good)" text-anchor="middle">sí</text>
+<rect x="580" y="44" width="280" height="44" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="720" y="72" class="t t-s t-b" style="fill:var(--good)" text-anchor="middle">lo usa tal cual: no lo vuelve a cargar</text>
+<path d="M355 90V122" class="ln" marker-end="url(#f07d4-a)"/>
+<text x="366" y="112" class="t t-s t-m">no: recorre sys.path en orden</text>
+<rect x="20" y="126" width="520" height="40" rx="8" class="c-red"/>
+<text x="34" y="144" class="t t-s t-b k-red">posición 0 · la carpeta del programa que corres</text>
+<text x="34" y="159" class="t t-s t-mono">cap07_modulos_y_paquetes/  →  mi_formato.py, misgastos/, ¿random.py?</text>
+<rect x="20" y="176" width="520" height="40" rx="8" class="c-enl"/>
+<text x="34" y="194" class="t t-s t-b k-enl">siguientes · la biblioteca estándar</text>
+<text x="34" y="209" class="t t-s t-mono">Lib/  →  random.py, math, pathlib.py, statistics.py, csv.py…</text>
+<rect x="20" y="226" width="520" height="40" rx="8" class="c-tra"/>
+<text x="34" y="244" class="t t-s t-b k-tra">al final · site-packages</text>
+<text x="34" y="259" class="t t-s t-mono">.venv/…/site-packages/  →  pytest, pip… (lo que instalas con pip)</text>
+<path d="M552 146H588" style="stroke:var(--good);stroke-width:2" marker-end="url(#f07d4-g)"/>
+<path d="M552 196H588" style="stroke:var(--good);stroke-width:2" marker-end="url(#f07d4-g)"/>
+<path d="M552 246H588" style="stroke:var(--good);stroke-width:2" marker-end="url(#f07d4-g)"/>
+<text x="600" y="150" class="t t-s">¿está aquí? sí: la primera gana</text>
+<text x="600" y="200" class="t t-s">y Python deja de buscar</text>
+<text x="600" y="250" class="t t-s t-m">no: pasa a la carpeta siguiente</text>
+<path d="M280 268V300" class="ln s-warm" style="stroke-width:2" marker-end="url(#f07d4-w)"/>
+<rect x="20" y="304" width="520" height="40" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="34" y="322" class="t t-s t-b k-warm">ninguna carpeta lo tiene</text>
+<text x="34" y="337" class="t t-s t-mono">ModuleNotFoundError: No module named 'random'</text>
+<rect x="580" y="288" width="280" height="86" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-dasharray:5 4"/>
+<text x="594" y="310" class="t t-s t-b k-warm">Cuidado con las sombras</text>
+<text x="594" y="328" class="t t-s">Un archivo tuyo llamado</text>
+<text x="594" y="344" class="t t-s"><tspan class="t-mono t-b">random.py</tspan> en la posición 0 gana</text>
+<text x="594" y="360" class="t t-s">y tapa al de la biblioteca estándar.</text>
+</svg></div><figcaption><b>Cómo busca Python un módulo.</b> <code>import random</code> primero consulta <code>sys.modules</code>: si ya está, lo usa y termina. Si no, recorre <code>sys.path</code> en orden: la posición 0 (la carpeta de tu programa), después la biblioteca estándar y al final <code>site-packages</code>. En cada carpeta pregunta si está <code>random.py</code>; la primera que lo tiene gana y Python deja de buscar. Si ninguna lo tiene: <code>ModuleNotFoundError: No module named 'random'</code>. Al costado, la advertencia: un <code>random.py</code> tuyo en la posición 0 gana y tapa al de la biblioteca estándar.</figcaption></figure><div class="prose"><p>Esa regla de «la primera gana» tiene una consecuencia práctica que sorprende a casi todos. Como la carpeta de tu programa va primero, <b>un archivo tuyo con el nombre de un módulo de la biblioteca estándar lo tapa</b>. Se llama <b>sombra</b> (<i>shadowing</i>). Si guardas un archivo <code>random.py</code> junto a tu programa e importas <code>random</code>, Python encuentra el tuyo en la posición 0 y nunca llega al de la biblioteca estándar. Lo comprobé en Python 3.12: un programa que hace <code>import random</code> y <code>random.choice([1, 2])</code> junto a un <code>random.py</code> propio termina con <code>AttributeError: module 'random' has no attribute 'choice'</code>. Desde Python 3.13 el mensaje agrega una pista: «considera renombrar ese archivo, porque tiene el mismo nombre que un módulo de la biblioteca estándar». La defensa es simple: no nombres tus archivos <code>random.py</code>, <code>math.py</code>, <code>csv.py</code>, <code>json.py</code> ni <code>statistics.py</code>. Si un error dice que un módulo conocido «no tiene» una función que debería tener, mira si hay un archivo tuyo con su nombre.</p></div><div class="lab" id="07-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Dónde busca Python: escribe un <code>import</code> y sigue la búsqueda por las carpetas hasta encontrar el módulo</h3></div><p class="hint">Un programa de ejemplo con sus carpetas: la del programa, la biblioteca estándar y <code>site-packages</code>, cada una con sus módulos. Escribe un nombre o elige uno de la lista (<code>math</code>, <code>misgastos.modelo</code>, <code>pytest</code>, <code>no_existe</code>…) y pulsa «Importar»: la búsqueda recorre las carpetas en orden, se detiene en la primera que lo tiene y dice cuál fue. Marca la casilla «Agregar un <code>random.py</code> mío» y vuelve a importar <code>random</code> para ver cómo la sombra gana. Abajo, el mismo tipo de búsqueda con Python de verdad. El laboratorio simula las carpetas con una lista de ejemplo; las respuestas de la parte de abajo vienen del intérprete.</p><style>
+[id="07-lab-1"] .p07a-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+[id="07-lab-1"] .p07a-form label{display:grid;gap:2px;font:600 .8rem var(--f-display);color:var(--muted)}
+[id="07-lab-1"] .p07a-form input[type=text],[id="07-lab-1"] .p07a-form select{font:500 .9rem var(--f-mono);padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%;box-sizing:border-box}
+[id="07-lab-1"] .p07a-form .p07a-nom{width:14em}
+[id="07-lab-1"] .p07a-form label.p07a-chk{display:flex;align-items:center;gap:6px;font:600 .82rem var(--f-display);color:var(--ink)}
+[id="07-lab-1"] .p07a-cod{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:500 .84rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="07-lab-1"] .p07a-rejilla{display:grid;gap:8px}
+[id="07-lab-1"] .p07a-card{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;display:grid;gap:6px;transition:border-color .2s,background .2s}
+[id="07-lab-1"] .p07a-card h4{margin:0;font:700 .8rem var(--f-display);color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+[id="07-lab-1"] .p07a-card h4 b{font-family:var(--f-mono);color:var(--ink)}
+[id="07-lab-1"] .p07a-card h4 span{margin-left:auto;font:700 .76rem var(--f-display)}
+[id="07-lab-1"] .p07a-chips{display:flex;flex-wrap:wrap;gap:5px}
+[id="07-lab-1"] .p07a-chip{font:500 .78rem var(--f-mono);border:1px solid var(--line);border-radius:5px;padding:2px 7px;background:var(--card);color:var(--ink)}
+[id="07-lab-1"] .p07a-chip.p07a-esta{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+[id="07-lab-1"] .p07a-chip.p07a-tapado{border-style:dashed;border-color:var(--warm);color:var(--warm);background:var(--warm-soft)}
+[id="07-lab-1"] .p07a-chip.p07a-mio{border-color:var(--c-red);background:var(--c-red-s)}
+[id="07-lab-1"] .p07a-card.p07a-mira{border-color:var(--accent)}
+[id="07-lab-1"] .p07a-card.p07a-no{opacity:.7}
+[id="07-lab-1"] .p07a-card.p07a-gana{border-color:var(--good);background:var(--good-soft)}
+[id="07-lab-1"] .p07a-card.p07a-gana h4 span{color:var(--good)}
+[id="07-lab-1"] .p07a-card.p07a-no h4 span{color:var(--muted)}
+[id="07-lab-1"] .p07a-card.p07a-mira h4 span{color:var(--accent)}
+[id="07-lab-1"] .p07a-card.p07a-error{border-color:var(--warm);background:var(--warm-soft)}
+[id="07-lab-1"] .p07a-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
+</style>
+<p class="hint">Simula la búsqueda con las carpetas de ejemplo de la sección. Las respuestas de la parte de abajo vienen de Python de verdad.</p>
+<div class="p07a-form">
+  <label>import <input type="text" class="p07a-nom" value="misgastos.modelo" spellcheck="false" autocapitalize="off" aria-label="Nombre del módulo a importar"></label>
+  <label>Ejemplos
+    <select class="p07a-ej" aria-label="Ejemplos de módulos">
+      <option value="">Elegir uno…</option>
+      <option>mi_formato</option><option>misgastos.modelo</option><option>random</option><option>statistics</option><option>pathlib</option><option>math</option><option>pytest</option><option>misgastos.no_esta</option><option>no_existe</option>
+    </select>
+  </label>
+  <label class="p07a-chk"><input type="checkbox" class="p07a-sombra"> Agregar un <code>random.py</code> mío a la carpeta del programa</label>
+</div>
+<div class="btns">
+  <button type="button" class="primary p07a-ir">Importar</button>
+  <button type="button" class="p07a-limpiar">Vaciar sys.modules</button>
+</div>
+<pre class="p07a-cod" aria-label="La línea de Python"></pre>
+<div class="p07a-rejilla" aria-live="polite"></div>
+<div class="readout texto" aria-live="polite"><span class="p07a-lectura"></span></div>
+<p class="p07a-t">Lo mismo con Python de verdad</p>
+<div class="p07a-ed"></div>
+<div class="readout texto" aria-live="polite"><span class="p07a-lectura2">Pulsa «Ejecutar»: el programa pregunta a Python dónde encuentra cada módulo. Cambia los nombres de la lista y vuelve a ejecutar.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Importa el mismo paquete desde dos carpetas distintas</h3></div><p>Necesitas el proyecto <code>gastos</code> y una terminal abierta en su carpeta raíz. Los comandos usan la opción <code>-c</code>, que corre un texto como programa; las comillas de afuera van como se muestran.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py -c "import misgastos"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd cap07_modulos_y_paquetes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py -c "import misgastos; print(misgastos.__name__)"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ..</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -c "import misgastos"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd cap07_modulos_y_paquetes</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -c "import misgastos; print(misgastos.__name__)"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ..</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el primer comando desde la raíz del proyecto y lee la última línea del error.</span></li><li><span>Entra a la carpeta del capítulo y corre el segundo comando.</span></li><li><span>Vuelve a la raíz con el último comando, y desde ahí corre <code>04_donde_busca_python.py</code> (<code>py cap07_modulos_y_paquetes/04_donde_busca_python.py</code> en Windows, o <code>python3 cap07_modulos_y_paquetes/04_donde_busca_python.py</code> en macOS y Linux). Mira la posición 0 de la lista.</span></li></ol><p><b>Qué observar:</b> el primer comando termina con <code>ModuleNotFoundError: No module named 'misgastos'</code>. Con <code>-c</code>, la posición 0 es la carpeta donde estás, y <code>misgastos</code> no está en la raíz del proyecto, sino dentro de <code>cap07_modulos_y_paquetes</code>. El segundo comando imprime <code>misgastos</code>: desde la carpeta del capítulo, la posición 0 sí la contiene. En el paso 3 pasa lo contrario: aunque estás en la raíz, la posición 0 es la carpeta del <i>programa</i> (<code>cap07_modulos_y_paquetes</code>), no la tuya. Lo que cuenta no es dónde estás, sino cómo corres Python.</p></div></section>
+<section><h2>La biblioteca estándar: <code>math</code>, <code>random</code>, <code>datetime</code>, <code>statistics</code>, <code>pathlib</code></h2><div class="prose"><p>Lo que va en <code>Lib</code> no es poca cosa. Python se presenta con la idea de que viene con «pilas incluidas» (<i>batteries included</i>): una <b>biblioteca estándar</b> (<i>standard library</i>) con módulos para trabajar con números, fechas, archivos, texto, formatos de datos y más, que se importan sin instalar nada. Antes de buscar un paquete de terceros, vale la pena mirar si la biblioteca estándar ya lo resuelve.</p></div><div class="analogia"><b>Imagínalo así</b><p>La cocina de un departamento amoblado: viene con estufa, nevera, ollas y cuchillos. No trae todo lo imaginable (si quieres una batidora, la compras), pero para cocinar lo de todos los días no necesitas salir a ninguna tienda. La biblioteca estándar es esa cocina equipada.</p></div><div class="prose"><p>Estos cinco módulos aparecen en casi todo programa. El archivo <code>05_biblioteca_estandar.py</code> los usa con los gastos de diciembre (los de los capítulos 1 y 2):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln">import statistics</span>
+<span class="ln">from datetime import date, timedelta</span>
+<span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">diciembre = [45.10, 6.40, 14.20, 18.50, 3.20]</span>
+<span class="ln">print("math:", math.ceil(sum(diciembre)), math.isclose(0.1 + 0.2, 0.3))</span>
+<span class="ln">print("statistics:", round(statistics.mean(diciembre), 2), statistics.median(diciembre))</span>
+<span class="ln"></span>
+<span class="ln">random.seed(7)</span>
+<span class="ln">primero = random.random()</span>
+<span class="ln">random.seed(7)</span>
+<span class="ln">print("random: la misma semilla da lo mismo:", random.random() == primero)</span>
+<span class="ln"></span>
+<span class="ln">primero_de_noviembre = date.fromisoformat("2026-11-03")</span>
+<span class="ln">ultimo = date(2026, 12, 7)</span>
+<span class="ln">print("datetime:", (ultimo - primero_de_noviembre).days, "días;", ultimo + timedelta(days=30))</span>
+<span class="ln"></span>
+<span class="ln">ruta = Path("datos") / "gastos.csv"</span>
+<span class="ln">print("pathlib:", ruta.name, ruta.suffix, ruta.parent, ruta.exists())</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 21 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">math: 88 True</span>
+<span class="ln">statistics: 17.48 14.2</span>
+<span class="ln">random: la misma semilla da lo mismo: True</span>
+<span class="ln">datetime: 34 días; 2027-01-06</span>
+<span class="ln">pathlib: gastos.csv .csv datos True</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ul><li><b><code>math</code></b>: las funciones matemáticas. <code>math.ceil</code> redondea hacia arriba (87,4 USD pasan a 88), y <code>math.isclose</code> compara decimales con tolerancia: <code>0.1 + 0.2</code> no es igual a <code>0.3</code> (capítulo 2), pero sí están «cerca». Trae también <code>sqrt</code>, <code>floor</code>, <code>pi</code>, <code>log</code> y las funciones trigonométricas.</li><li><b><code>statistics</code></b>: el promedio y la mediana sin escribir el bucle. El promedio de diciembre es 17,48 USD, el mismo que sale de <code>sum(diciembre) / len(diciembre)</code>, y la mediana, el valor del medio de la lista ordenada, es 14,20 USD. Con montos <code>Decimal</code> el resultado también es <code>Decimal</code>: <code>statistics.mean</code> de los cinco montos como <code>Decimal("45.10")</code>, <code>Decimal("6.40")</code>… da <code>Decimal('17.48')</code>. También trae la desviación estándar (<code>stdev</code>) y la moda.</li><li><b><code>random</code></b>: números al azar. Son <b>pseudoaleatorios</b> (<i>pseudorandom</i>): los produce una fórmula a partir de un número inicial, la <b>semilla</b> (<i>seed</i>). Con la misma semilla sale siempre la misma secuencia, y eso sirve para que una prueba con azar se pueda repetir. No sirven para contraseñas ni claves: para eso hay otro módulo, <code>secrets</code>.</li><li><b><code>datetime</code></b>: fechas y horas. <code>date.fromisoformat("2026-11-03")</code> convierte el texto de la fecha en un objeto <code>date</code> (el que usa <code>Gasto</code>), la resta de dos fechas da un <code>timedelta</code> (34 días entre el primer y el último gasto del ejemplo) y <code>timedelta(days=30)</code> suma un intervalo. Con <code>date.today()</code> obtienes el día de hoy.</li><li><b><code>pathlib</code></b>: rutas de archivos como objetos. El operador <code>/</code> junta las partes con el separador de cada sistema (<code>Path("datos") / "gastos.csv"</code> funciona igual con <code>\</code> en Windows que con <code>/</code> en macOS y Linux), y trae <code>.name</code>, <code>.suffix</code>, <code>.parent</code>, <code>.exists()</code> y <code>.read_text()</code>. El capítulo 9 lo usa a fondo.</li></ul><p>No necesitas memorizar nada de esto. Lo que cuenta es el hábito de buscar primero: la lista completa está en la <a href="https://docs.python.org/es/3/library/index.html" target="_blank" rel="noopener">referencia de la biblioteca estándar</a>, y en la terminal, <code>help(math.ceil)</code> o <code>dir(math)</code> dicen qué trae un módulo. Esta misma biblioteca es la que usa el proyecto: <code>csv</code>, <code>json</code>, <code>decimal</code>, <code>collections</code>, <code>itertools</code>, <code>dataclasses</code>, <code>argparse</code> y <code>unittest</code> son estándar, y por eso el registro de gastos no necesita instalar nada para funcionar. Solo las pruebas piden pytest, un paquete de terceros, y se instala con <code>pip</code> (capítulo 8).</p></div><div class="ml"><b>En la práctica</b><p><b>Un paquete de verdad: mira dentro de tu Python.</b> La biblioteca estándar está hecha de módulos y paquetes como los de este capítulo, y se puede leer. En la carpeta <code>Lib</code> de tu instalación hay un paquete <code>json</code>: una carpeta con <code>__init__.py</code> (la portada, que define <code>dumps</code> y <code>loads</code>), <code>decoder.py</code>, <code>encoder.py</code> y <code>scanner.py</code>, repartidos por responsabilidad. En Windows con Python 3.12, <code>Lib\json</code> tiene justamente esos archivos y <code>tool.py</code>. Puedes encontrar la carpeta con <code>import json; print(json.__file__)</code>. Los proyectos reales siguen la misma idea que el registro de gastos: un paquete con módulos pequeños, y una portada que decide qué se ofrece al resto.</p></div></section>
+<section><h2>Importaciones circulares y cómo evitarlas</h2><div class="prose"><p>Un paquete bien repartido tiene una dirección: unos módulos se apoyan en otros, y no al revés. Cuando dos módulos se necesitan el uno al otro, aparece un problema que casi todo el que reparte código se encuentra.</p></div><div class="analogia"><b>Imagínalo así</b><p>Dos amigos que quedan en una puerta con dos cerraduras. Cada uno tiene la llave de la cerradura del otro, y cada uno espera que el otro abra primero. Ninguno puede entrar hasta que el otro lo haga, y ninguno lo hace. Una <b>importación circular</b> (<i>circular import</i>) es eso: <code>modelo.py</code> necesita algo de <code>reportes.py</code> para terminar de cargarse, y <code>reportes.py</code> necesita algo de <code>modelo.py</code>.</p></div><div class="prose"><p>Suponte que quieres que un gasto se imprima con su monto ya formateado: <code>print(gasto)</code> debería mostrar «Café: 3,20 USD». Para eso <code>modelo.py</code> necesita <code>formatear</code>, que está en <code>reportes.py</code>, y a la vez <code>reportes.py</code> ya importa <code>Gasto</code> de <code>modelo.py</code> para anotar sus tipos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># ciclo_gastos/modelo.py</span>
+<span class="ln">from .reportes import formatear  # modelo importa a reportes...</span>
+<span class="ln"></span>
+<span class="ln">@dataclass(frozen=True)</span>
+<span class="ln">class Gasto:</span>
+<span class="ln">    ...</span>
+<span class="ln"></span>
+<span class="ln"># ciclo_gastos/reportes.py</span>
+<span class="ln">from .modelo import Gasto  # ...y reportes importa a modelo: un ciclo</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El programa <code>06_ciclo_que_falla.py</code> solo hace <code>import ciclo_gastos.modelo</code>, y termina así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">ImportError: cannot import name 'Gasto' from partially initialized module 'ciclo_gastos.modelo' (most likely due to a circular import)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Python lo dice casi con todas las letras: «no puedo importar el nombre <code>Gasto</code> de un módulo <b>parcialmente inicializado</b>, probablemente por una importación circular». Para entender qué pasó, sigue los pasos. Python empieza a ejecutar <code>modelo.py</code> de arriba abajo; en su primera línea importa <code>reportes</code>, y salta a ejecutar <code>reportes.py</code>; allí, la primera línea pide <code>Gasto</code> a <code>modelo</code>, que todavía no llegó a la línea donde define la clase, porque estaba esperando a que termine el <code>import</code>. El nombre no existe todavía, y el <code>import</code> falla. La <a href="https://docs.python.org/3/faq/programming.html" target="_blank" rel="noopener">documentación oficial</a> (preguntas frecuentes de programación) describe el mismo mecanismo.</p></div><figure class="fig fig-comparacion" id="07-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 330" style="min-width:720px" role="img" aria-label="Una importación circular y cómo romperla. A la izquierda, el ciclo: modelo.py importa formatear desde reportes.py, y reportes.py importa Gasto desde modelo.py. Al importar modelo, Python empieza a ejecutarlo, llega a su primera línea de import, salta a reportes, que pide Gasto a un modelo que todavía no terminó de ejecutarse; el resultado es ImportError: cannot import name Gasto from partially initialized module. A la derecha, la salida: formatear se mueve a un tercer módulo, formato.py, que no importa a nadie. modelo.py importa a formato.py, y reportes.py importa a modelo.py y a formato.py. Todas las flechas bajan hacia formato.py: no hay ciclo.">
+<defs><marker id="f07d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f07d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+<marker id="f07d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UNA IMPORTACIÓN CIRCULAR Y CÓMO ROMPERLA</text>
+<rect x="20" y="40" width="400" height="280" rx="12" style="fill:var(--warm-soft);stroke:var(--warm);stroke-opacity:.5"/>
+<text x="36" y="64" class="t t-b k-warm">Con ciclo: falla</text>
+<rect x="60" y="90" width="130" height="44" rx="8" class="c-tra"/>
+<text x="125" y="117" class="t t-s t-mono t-b" text-anchor="middle">modelo.py</text>
+<rect x="250" y="90" width="130" height="44" rx="8" class="c-tra"/>
+<text x="315" y="117" class="t t-s t-mono t-b" text-anchor="middle">reportes.py</text>
+<path d="M192 104H246" class="ln s-warm" style="stroke-width:2" marker-end="url(#f07d5-w)"/>
+<path d="M248 122H194" class="ln s-warm" style="stroke-width:2" marker-end="url(#f07d5-w)"/>
+<text x="220" y="84" class="t t-s k-warm" text-anchor="middle">pide formatear</text>
+<text x="220" y="152" class="t t-s k-warm" text-anchor="middle">pide Gasto</text>
+<text x="36" y="186" class="t t-s t-b">Lo que pasa al importar modelo</text>
+<text x="36" y="206" class="t t-s">1 · empieza a ejecutar modelo.py y llega a su import</text>
+<text x="36" y="224" class="t t-s">2 · salta a reportes.py, que pide Gasto a modelo</text>
+<text x="36" y="242" class="t t-s">3 · pero modelo aún no definió Gasto: está a medias</text>
+<text x="36" y="268" class="t t-s t-mono k-warm">ImportError: cannot import name</text>
+<text x="36" y="284" class="t t-s t-mono k-warm">'Gasto' from partially initialized</text>
+<text x="36" y="300" class="t t-s t-mono k-warm">module 'ciclo_gastos.modelo'</text>
+<rect x="460" y="40" width="400" height="280" rx="12" style="fill:var(--good-soft);stroke:var(--good);stroke-opacity:.5"/>
+<text x="476" y="64" class="t t-b" style="fill:var(--good)">Sin ciclo: lo común va a un tercer módulo</text>
+<rect x="640" y="84" width="130" height="40" rx="8" class="c-tra"/>
+<text x="705" y="109" class="t t-s t-mono t-b" text-anchor="middle">reportes.py</text>
+<rect x="510" y="164" width="130" height="40" rx="8" class="c-tra"/>
+<text x="575" y="189" class="t t-s t-mono t-b" text-anchor="middle">modelo.py</text>
+<rect x="640" y="250" width="130" height="40" rx="8" class="c-enl"/>
+<text x="705" y="275" class="t t-s t-mono t-b" text-anchor="middle">formato.py</text>
+<path d="M660 126L600 162" class="ln" marker-end="url(#f07d5-a)"/>
+<path d="M705 126V248" class="ln" marker-end="url(#f07d5-a)"/>
+<path d="M600 206L662 248" class="ln" marker-end="url(#f07d5-a)"/>
+<text x="474" y="116" class="t t-s">reportes importa a modelo</text>
+<text x="474" y="132" class="t t-s">y a formato</text>
+<text x="474" y="236" class="t t-s">modelo importa a formato</text>
+<text x="705" y="309" class="t t-s" text-anchor="middle">formato no importa a nadie</text>
+</svg></div><figcaption><b>Un ciclo de importaciones y su arreglo.</b> A la izquierda, <code>modelo.py</code> pide <code>formatear</code> a <code>reportes.py</code> y <code>reportes.py</code> pide <code>Gasto</code> a <code>modelo.py</code>. Al importar <code>modelo</code>, Python salta a <code>reportes</code>, que pide <code>Gasto</code> a un <code>modelo</code> que aún no terminó de ejecutarse, y falla con <code>ImportError</code>. A la derecha, la salida: <code>formatear</code> pasa a un tercer módulo, <code>formato.py</code>, que no importa a nadie. <code>modelo.py</code> importa <code>formato</code>, y <code>reportes.py</code> importa <code>modelo</code> y <code>formato</code>: todas las flechas llegan a <code>formato.py</code> y no hay ciclo.</figcaption></figure><div class="prose"><p>Hay tres formas de arreglarlo, y no se excluyen:</p><ol class="steps"><li><span><b>Reorganizar</b> para que no haya ciclo. Es la mejor, y casi siempre se puede: lo que los dos módulos necesitan se mueve a un tercero que no importa a ninguno de los dos. Aquí, <code>formatear</code> va a un módulo <code>formato.py</code>. La carpeta <code>sin_ciclo_gastos</code> del proyecto tiene esa versión, y <code>07_ciclo_resuelto.py</code> la usa: imprime <code>Café: 3,20 USD</code> y <code>2 gastos, total 5,70 USD</code>.</span></li><li><span><b>Importar dentro de la función</b> que lo necesita, en lugar de arriba del archivo. El <code>import</code> se ejecuta cuando la función se llama, cuando los dos módulos ya terminaron de cargarse. Es un remiendo útil, pero esconde la dependencia: quien lea el archivo no ve del primer vistazo de qué módulos depende.</span></li><li><span><b>Importar el módulo y no el nombre</b>: <code>import ciclo_gastos.reportes</code> en lugar de <code>from .reportes import formatear</code>, y usar <code>ciclo_gastos.reportes.formatear(...)</code> solo dentro de funciones, cuando ya todo cargó. Las preguntas frecuentes de Python recogen esta salida, y la reorganización de la primera como la más sana.</span></li></ol><p>La señal de que tienes un ciclo no es el error: es el dibujo. Si al trazar las flechas de importación entre tus módulos puedes volver al punto de partida siguiéndolas, hay un ciclo, y aunque hoy no falle, mañana, con otro orden de importación, puede fallar. Un paquete sano se dibuja como un árbol que baja: arriba lo que usa a los demás, abajo lo básico que no usa a nadie.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Provoca un ciclo de importaciones y desátalo</h3></div><p>Usas el laboratorio «Divide el registro de gastos en tres archivos…», de la sección de paquetes, en esta misma página.</p><ol class="steps"><li><span>Pulsa «Ejecutar» con el programa original y anota lo que imprime.</span></li><li><span>Pulsa «Provocar un ciclo». Mira el mapa y busca la flecha marcada en rojo, y luego pulsa «Ejecutar».</span></li><li><span>Pulsa «Mover <code>formatear</code> a <code>formato.py</code>», mira cómo cambia el mapa y ejecuta otra vez.</span></li><li><span>Elige la pestaña <code>formato.py</code> y agrega como primera línea <code>from .modelo import Gasto</code> (aunque no se use). Mira el mapa y ejecuta.</span></li></ol><p><b>Qué observar:</b> el paso 1 imprime <code>12 gastos, total 275,99 USD</code>. En el paso 2 el mapa marca el ciclo entre <code>modelo.py</code> y <code>reportes.py</code>, y Python responde con un <code>ImportError</code> que dice «partially initialized module» y «circular import». En el paso 3, las flechas del mapa vuelven a ir todas hacia abajo, con <code>formato.py</code> en el fondo, y el programa imprime el total y una línea más: <code>Mercado: 42,30 USD</code>. En el paso 4 el ciclo reaparece, ahora entre <code>modelo.py</code> y <code>formato.py</code>, aunque el nombre <code>Gasto</code> no se use: basta el <code>import</code> para que Python ejecute el archivo. La regla es dibujar las flechas: si una puede volver al punto de partida, hay ciclo.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Cada archivo con una responsabilidad.</b> Un módulo es un archivo de Python, y se trae con <code>import</code>, que ejecuta el archivo una sola vez y guarda el resultado en <code>sys.modules</code>. <code>if __name__ == "__main__"</code> separa lo que corre cuando el archivo es el programa de lo que solo se define cuando lo importan. Una carpeta con <code>__init__.py</code> es un paquete, y su portada decide qué ofrece. Python busca los módulos en <code>sys.path</code>, en orden: la carpeta del programa primero, después la biblioteca estándar y <code>site-packages</code>; la primera que lo tiene gana, y por eso un archivo tuyo llamado <code>random.py</code> tapa al de Python. La biblioteca estándar (<code>math</code>, <code>random</code>, <code>datetime</code>, <code>statistics</code>, <code>pathlib</code> y muchos más) resuelve lo de todos los días sin instalar nada. Y las flechas de importación se dibujan hacia abajo: lo común va a un módulo que no importa a nadie, y así no hay ciclos. El registro de gastos ya vive en tres archivos con un mapa claro; falta saber instalar lo que Python no trae, que es el tema del siguiente capítulo.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>Importas dos veces el mismo módulo en el mismo programa. ¿Cuántas veces se ejecuta su archivo y por qué?</summary><p>Una sola. Python guarda el módulo en <code>sys.modules</code> la primera vez, y las siguientes importaciones devuelven ese mismo objeto sin volver a ejecutar el archivo.</p></details><details><summary>¿Qué vale <code>__name__</code> en un archivo que corres con <code>python archivo.py</code>, y qué vale en ese mismo archivo cuando otro lo importa?</summary><p>Cuando lo corres vale <code>"__main__"</code>. Cuando lo importan vale el nombre del módulo, que es el nombre del archivo sin <code>.py</code>.</p></details><details><summary>¿Qué diferencia hay entre <code>import mi_formato</code> y <code>from mi_formato import formatear</code>?</summary><p>La primera deja el nombre del módulo, y la función se llama como <code>mi_formato.formatear(x)</code>. La segunda deja el nombre <code>formatear</code> suelto, y se llama como <code>formatear(x)</code>. En los dos casos el archivo se ejecuta una sola vez.</p></details><details><summary>Tu programa hace <code>import statistics</code> y falla con <code>AttributeError: module 'statistics' has no attribute 'mean'</code>. ¿Qué sospechas y cómo lo compruebas?</summary><p>Que hay un archivo tuyo llamado <code>statistics.py</code> junto al programa: está en la posición 0 de <code>sys.path</code> y tapa al de la biblioteca estándar. Se comprueba con <code>print(statistics.__file__)</code>, que muestra la ruta del módulo que Python eligió.</p></details><details><summary>¿Por qué <code>import misgastos</code> funciona desde la carpeta del capítulo y falla desde la raíz con <code>python -c</code>?</summary><p>Con <code>-c</code>, la posición 0 de <code>sys.path</code> es la carpeta donde estás, y <code>misgastos</code> solo está dentro de <code>cap07_modulos_y_paquetes</code>. Desde esa carpeta, la posición 0 sí lo contiene.</p></details><details><summary><code>modelo.py</code> importa a <code>reportes.py</code> y <code>reportes.py</code> importa a <code>modelo.py</code>. ¿Qué pasa y cuál es la mejor solución?</summary><p>Falla con <code>ImportError</code>, porque cada uno se carga a medias esperando al otro. La mejor solución es reorganizar: lo que ambos necesitan va a un tercer módulo que no importa a ninguno de los dos.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es <code>__all__</code> en un módulo y qué cambia con <code>from modulo import *</code>?<small>Pista: busca «Python __all__ import star».</small></li><li>¿Qué guarda la carpeta <code>__pycache__</code> que aparece junto a tus módulos y por qué Python la crea?<small>Pista: busca «archivos .pyc» y «bytecode de Python».</small></li><li>¿Qué es el archivo <code>__main__.py</code> dentro de un paquete y qué pasa cuando corres <code>python -m nombre_del_paquete</code>?<small>Pista: busca «python -m package __main__.py».</small></li><li>¿Para qué sirve <code>TYPE_CHECKING</code> del módulo <code>typing</code> y cómo ayuda cuando un ciclo de importaciones existe solo por las anotaciones de tipos?<small>Pista: busca «typing TYPE_CHECKING circular import».</small></li><li>¿Qué hace <code>importlib.reload</code> y por qué casi nunca se usa en un programa normal?<small>Pista: busca «importlib reload» en la documentación de <code>importlib</code>.</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/tutorial/modules.html" target="_blank" rel="noopener">Módulos <small>el capítulo del tutorial oficial sobre módulos, paquetes y <code>sys.path</code>, en español</small></a><a class="vid" href="https://docs.python.org/es/3/reference/import.html" target="_blank" rel="noopener">El sistema de importación <small>la referencia completa de cómo funciona <code>import</code>, en español</small></a><a class="vid" href="https://docs.python.org/es/3/tutorial/stdlib.html" target="_blank" rel="noopener">Un recorrido por la biblioteca estándar <small>los módulos de uso diario con ejemplos, en español</small></a><a class="vid" href="https://peps.python.org/pep-0008/#imports" target="_blank" rel="noopener">PEP 8: importaciones <small>el orden y el estilo de los <code>import</code> en la guía oficial, en inglés</small></a><a class="vid" href="https://docs.python.org/3/faq/programming.html" target="_blank" rel="noopener">¿Cómo puedo tener módulos que se importen entre sí? <small>la pregunta frecuente sobre importaciones circulares (busca el título en la página), en inglés</small></a><a class="vid" href="https://pythontutor.com/" target="_blank" rel="noopener">Python Tutor <small>visualizador gratuito y sin registro que dibuja cada módulo y cada nombre mientras el programa corre, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-2"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s),esc=FP.esc;
+  const CSV="fecha,descripcion,categoria,monto\n2026-11-03,Mercado,comida,42.30\n2026-11-05,Pase de bus del mes,transporte,25.00\n2026-11-08,Luz,casa,31.75\n2026-11-12,Farmacia,salud,8.90\n2026-11-15,Cine,ocio,12.00\n2026-11-22,Mercado,comida,38.65\n2026-11-28,Internet,casa,29.99\n2026-12-01,Mercado,comida,45.10\n2026-12-02,Taxi,transporte,6.40\n2026-12-04,Agua,casa,14.20\n2026-12-05,Libro,ocio,18.50\n2026-12-07,Café,comida,3.20\n";
+  const ESTADOS={"inicial": {"programa.py": "from pathlib import Path\n\nfrom misgastos import formatear, leer_csv, total\n\ngastos = leer_csv(Path(\"datos\") / \"gastos.csv\")\nprint(f\"{len(gastos)} gastos, total {formatear(total(gastos))}\")\n", "__init__.py": "\"\"\"misgastos: el registro de gastos repartido en tres archivos (capítulo 7).\n\n    modelo.py    el tipo Gasto y las categorías\n    almacen.py   leer los gastos de un CSV\n    reportes.py  totales y formato\n\"\"\"\nfrom .almacen import leer_csv\nfrom .modelo import CATEGORIAS, Gasto\nfrom .reportes import formatear, por_categoria, total\n\n__all__ = [\"CATEGORIAS\", \"Gasto\", \"leer_csv\", \"formatear\", \"por_categoria\", \"total\"]\n", "modelo.py": "\"\"\"El gasto: el dato que recorre todo el programa.\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal\n\nCATEGORIAS = (\"comida\", \"transporte\", \"casa\", \"salud\", \"ocio\")\n\n\n@dataclass(frozen=True)\nclass Gasto:\n    fecha: date\n    descripcion: str\n    categoria: str\n    monto: Decimal\n\n    @property\n    def mes(self) -> str:\n        \"\"\"El mes del gasto como texto: '2026-12'.\"\"\"\n        return f\"{self.fecha:%Y-%m}\"\n", "almacen.py": "\"\"\"Leer los gastos de un archivo CSV.\"\"\"\nfrom datetime import date\nfrom decimal import Decimal\nfrom pathlib import Path\n\nfrom .modelo import Gasto\n\n\ndef leer_csv(ruta: Path) -> list[Gasto]:\n    \"\"\"Todos los gastos del archivo, en una lista.\"\"\"\n    lineas = Path(ruta).read_text(encoding=\"utf-8\").splitlines()\n    gastos = []\n    for linea in lineas[1:]:  # la primera línea es el encabezado\n        fecha, descripcion, categoria, monto = linea.split(\",\")\n        gastos.append(Gasto(date.fromisoformat(fecha), descripcion, categoria, Decimal(monto)))\n    return gastos\n", "reportes.py": "\"\"\"Totales y formato de los gastos.\"\"\"\nfrom collections import defaultdict\nfrom decimal import Decimal\n\nfrom .modelo import Gasto\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como se escribe en español: 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" USD\"\n\n\ndef total(gastos: list[Gasto]) -> Decimal:\n    return sum((g.monto for g in gastos), Decimal(\"0\"))\n\n\ndef por_categoria(gastos: list[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada categoría, de la que más gasta a la que menos.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.categoria] += g.monto\n    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))\n"}, "ciclo": {"programa.py": "from pathlib import Path\n\nfrom misgastos import formatear, leer_csv, total\n\ngastos = leer_csv(Path(\"datos\") / \"gastos.csv\")\nprint(f\"{len(gastos)} gastos, total {formatear(total(gastos))}\")\n", "__init__.py": "\"\"\"misgastos: el registro de gastos repartido en tres archivos (capítulo 7).\n\n    modelo.py    el tipo Gasto y las categorías\n    almacen.py   leer los gastos de un CSV\n    reportes.py  totales y formato\n\"\"\"\nfrom .almacen import leer_csv\nfrom .modelo import CATEGORIAS, Gasto\nfrom .reportes import formatear, por_categoria, total\n\n__all__ = [\"CATEGORIAS\", \"Gasto\", \"leer_csv\", \"formatear\", \"por_categoria\", \"total\"]\n", "modelo.py": "\"\"\"El gasto: el dato que recorre todo el programa.\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal\n\nfrom .reportes import formatear\n\nCATEGORIAS = (\"comida\", \"transporte\", \"casa\", \"salud\", \"ocio\")\n\n\n@dataclass(frozen=True)\nclass Gasto:\n    fecha: date\n    descripcion: str\n    categoria: str\n    monto: Decimal\n\n    @property\n    def mes(self) -> str:\n        \"\"\"El mes del gasto como texto: '2026-12'.\"\"\"\n        return f\"{self.fecha:%Y-%m}\"\n\n    def __str__(self) -> str:\n        return f\"{self.descripcion}: {formatear(self.monto)}\"\n", "almacen.py": "\"\"\"Leer los gastos de un archivo CSV.\"\"\"\nfrom datetime import date\nfrom decimal import Decimal\nfrom pathlib import Path\n\nfrom .modelo import Gasto\n\n\ndef leer_csv(ruta: Path) -> list[Gasto]:\n    \"\"\"Todos los gastos del archivo, en una lista.\"\"\"\n    lineas = Path(ruta).read_text(encoding=\"utf-8\").splitlines()\n    gastos = []\n    for linea in lineas[1:]:  # la primera línea es el encabezado\n        fecha, descripcion, categoria, monto = linea.split(\",\")\n        gastos.append(Gasto(date.fromisoformat(fecha), descripcion, categoria, Decimal(monto)))\n    return gastos\n", "reportes.py": "\"\"\"Totales y formato de los gastos.\"\"\"\nfrom collections import defaultdict\nfrom decimal import Decimal\n\nfrom .modelo import Gasto\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como se escribe en español: 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" USD\"\n\n\ndef total(gastos: list[Gasto]) -> Decimal:\n    return sum((g.monto for g in gastos), Decimal(\"0\"))\n\n\ndef por_categoria(gastos: list[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada categoría, de la que más gasta a la que menos.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.categoria] += g.monto\n    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))\n"}, "arreglado": {"programa.py": "from pathlib import Path\n\nfrom misgastos import formatear, leer_csv, total\n\ngastos = leer_csv(Path(\"datos\") / \"gastos.csv\")\nprint(f\"{len(gastos)} gastos, total {formatear(total(gastos))}\")\nprint(gastos[0])\n", "__init__.py": "\"\"\"misgastos: el registro de gastos repartido en tres archivos (capítulo 7).\n\n    modelo.py    el tipo Gasto y las categorías\n    almacen.py   leer los gastos de un CSV\n    reportes.py  totales y formato\n\"\"\"\nfrom .almacen import leer_csv\nfrom .modelo import CATEGORIAS, Gasto\nfrom .reportes import formatear, por_categoria, total\n\n__all__ = [\"CATEGORIAS\", \"Gasto\", \"leer_csv\", \"formatear\", \"por_categoria\", \"total\"]\n", "modelo.py": "\"\"\"El gasto: el dato que recorre todo el programa.\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal\n\nfrom .formato import formatear\n\nCATEGORIAS = (\"comida\", \"transporte\", \"casa\", \"salud\", \"ocio\")\n\n\n@dataclass(frozen=True)\nclass Gasto:\n    fecha: date\n    descripcion: str\n    categoria: str\n    monto: Decimal\n\n    @property\n    def mes(self) -> str:\n        \"\"\"El mes del gasto como texto: '2026-12'.\"\"\"\n        return f\"{self.fecha:%Y-%m}\"\n\n    def __str__(self) -> str:\n        return f\"{self.descripcion}: {formatear(self.monto)}\"\n", "almacen.py": "\"\"\"Leer los gastos de un archivo CSV.\"\"\"\nfrom datetime import date\nfrom decimal import Decimal\nfrom pathlib import Path\n\nfrom .modelo import Gasto\n\n\ndef leer_csv(ruta: Path) -> list[Gasto]:\n    \"\"\"Todos los gastos del archivo, en una lista.\"\"\"\n    lineas = Path(ruta).read_text(encoding=\"utf-8\").splitlines()\n    gastos = []\n    for linea in lineas[1:]:  # la primera línea es el encabezado\n        fecha, descripcion, categoria, monto = linea.split(\",\")\n        gastos.append(Gasto(date.fromisoformat(fecha), descripcion, categoria, Decimal(monto)))\n    return gastos\n", "reportes.py": "\"\"\"Totales y formato de los gastos.\"\"\"\nfrom collections import defaultdict\nfrom decimal import Decimal\n\nfrom .formato import formatear\nfrom .modelo import Gasto\n\n\ndef total(gastos: list[Gasto]) -> Decimal:\n    return sum((g.monto for g in gastos), Decimal(\"0\"))\n\n\ndef por_categoria(gastos: list[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada categoría, de la que más gasta a la que menos.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.categoria] += g.monto\n    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))\n", "formato.py": "\"\"\"Escribir un monto como se escribe en español.\"\"\"\nfrom decimal import Decimal\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como se escribe en español: 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" USD\"\n"}};
+  const ORDEN=['programa','__init__','modelo','almacen','reportes','formato'];
+  const POS={programa:[220,28],__init__:[220,88],almacen:[75,162],reportes:[365,162],modelo:[150,240],formato:[330,300]};
+  const COLOR={programa:'red',__init__:'tra',modelo:'enl',almacen:'tra',reportes:'tra',formato:'enl'};
+  const W=118,H=30;
+  let F={},actual='modelo.py';
+  const area=$('.p07b-area'),tabs=$('.p07b-tabs'),lec=$('.p07b-lectura'),est=$('.p07b-est'),sal=$('.p07b-sal');
+
+  function cargarEstado(nombre){
+    F=JSON.parse(JSON.stringify(ESTADOS[nombre]));
+    if(!F[actual])actual='modelo.py';
+    sal.hidden=true;est.textContent='';
+    pintarTabs();mostrar();mapa(nombre);
+  }
+  function nombresOrdenados(){return ORDEN.map(n=>n+'.py').filter(n=>F[n]!==undefined);}
+  function pintarTabs(){
+    tabs.innerHTML=nombresOrdenados().map(n=>'<button type="button" aria-pressed="'+(n===actual)+'" data-f="'+n+'">'+esc(n)+'</button>').join('');
+    tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{actual=b.dataset.f;pintarTabs();mostrar();}));
+  }
+  function mostrar(){area.value=F[actual];area.rows=Math.max(10,F[actual].split('\n').length+1);}
+  area.addEventListener('input',()=>{F[actual]=area.value;mapa();});
+
+  /* El mapa: una flecha por cada import de nivel superior que apunta a otro archivo del paquete. */
+  function aristas(){
+    const E=[];
+    Object.keys(F).forEach(nombre=>{
+      const de=nombre.replace('.py','');
+      F[nombre].split('\n').forEach(l=>{
+        let m,a=null;
+        if(de!=='programa'&&(m=l.match(/^from\s+\.(\w+)\s+import\b/)))a=m[1];
+        else if((m=l.match(/^from\s+misgastos\.(\w+)\s+import\b/)))a=m[1];
+        else if((m=l.match(/^import\s+misgastos\.(\w+)/)))a=m[1];
+        else if(/^from\s+misgastos\s+import\b/.test(l)||/^import\s+misgastos\s*(#.*)?$/.test(l))a='__init__';
+        if(a&&a!==de&&F[a+'.py']!==undefined&&!E.some(e=>e[0]===de&&e[1]===a))E.push([de,a]);
+      });
+    });
+    return E;
+  }
+  function alcanza(E,desde,hasta){
+    const vistos={},pila=[desde];
+    while(pila.length){const n=pila.pop();if(n===hasta)return true;if(vistos[n])continue;vistos[n]=1;E.forEach(e=>{if(e[0]===n)pila.push(e[1]);});}
+    return false;
+  }
+  function borde(c,hacia){
+    const dx=hacia[0]-c[0],dy=hacia[1]-c[1];
+    const k=Math.min(Math.abs(dx)>0?(W/2)/Math.abs(dx):1e9,Math.abs(dy)>0?(H/2)/Math.abs(dy):1e9);
+    return [c[0]+dx*k,c[1]+dy*k];
+  }
+  function mapa(){
+    const E=aristas(),ciclo=E.filter(e=>alcanza(E,e[1],e[0]));
+    const esCiclo=e=>ciclo.some(c=>c[0]===e[0]&&c[1]===e[1]);
+    let fl='';
+    E.forEach(e=>{
+      const a=POS[e[0]],b=POS[e[1]],pa=borde(a,b),pb=borde(b,a),doble=E.some(x=>x[0]===e[1]&&x[1]===e[0]);
+      let mx=(pa[0]+pb[0])/2,my=(pa[1]+pb[1])/2;
+      if(doble){const dx=pb[0]-pa[0],dy=pb[1]-pa[1],L=Math.hypot(dx,dy)||1;const s=e[0]<e[1]?1:-1;mx+=-dy/L*16*s;my+=dx/L*16*s;}
+      const c=esCiclo(e);
+      fl+='<path class="p07b-flecha'+(c?' p07b-ciclo':'')+'" d="M'+pa[0].toFixed(1)+' '+pa[1].toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+pb[0].toFixed(1)+' '+pb[1].toFixed(1)+'" marker-end="url(#'+(c?'p07b-mw':'p07b-ma')+')"/>';
+    });
+    $('.p07b-flechas').innerHTML=fl;
+    $('.p07b-nodos').innerHTML=Object.keys(F).map(f=>f.replace('.py','')).sort((x,y)=>ORDEN.indexOf(x)-ORDEN.indexOf(y)).map(n=>{
+      const p=POS[n],c=COLOR[n],enCiclo=ciclo.some(e=>e[0]===n||e[1]===n);
+      return '<rect class="p07b-nodo" x="'+(p[0]-W/2)+'" y="'+(p[1]-H/2)+'" width="'+W+'" height="'+H+'" rx="7" style="fill:'+(enCiclo?'var(--warm-soft)':'var(--c-'+c+'-s)')+';stroke:'+(enCiclo?'var(--warm)':'var(--c-'+c+')')+'"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle">'+esc(n==='programa'?'programa.py':n==='__init__'?'__init__.py':n+'.py')+'</text>';
+    }).join('')+'<text class="p07b-t" x="10" y="322">las flechas van de quien importa a lo importado</text>';
+    let t=Object.keys(F).length+' archivos · '+E.length+' importaciones entre ellos · ';
+    if(ciclo.length){
+      const nom=[...new Set(ciclo.flatMap(e=>[e[0],e[1]]))].filter(x=>x!=='programa');
+      t+='<span class="warn">hay un ciclo ('+esc(nom.join(', '))+'): se puede volver al punto de partida siguiendo las flechas rojas.</span>';
+    }else t+='<span class="ok">sin ciclos:</span> todas las flechas bajan y ninguna vuelve atrás.';
+    lec.innerHTML=t;
+    return ciclo;
+  }
+  function archivos(){
+    const a={'datos/gastos.csv':CSV};
+    Object.keys(F).forEach(n=>{if(n!=='programa.py')a['misgastos/'+n]=F[n];});
+    return a;
+  }
+  async function ejecutar(){
+    const btn=$('.p07b-correr');btn.disabled=true;est.textContent='Ejecutando…';
+    try{
+      const r=await FP.correr(F['programa.py'],{archivos:archivos()},t=>{est.textContent=t;});
+      sal.hidden=false;
+      sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+      if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+      est.textContent=r.error?'Error.':'Listo.';
+      const ciclo=mapa();
+      const base=lec.innerHTML;
+      if(r.error&&/circular|partially initialized/.test(r.error.texto))lec.innerHTML=base+'<br><span class="warn">Python lo confirma:</span> «partially initialized module… circular import». El mapa ya lo mostraba antes de ejecutar.';
+      else if(r.error)lec.innerHTML=base+'<br><span class="warn">'+esc(r.error.tipo)+':</span> '+esc(r.error.mensaje);
+      else lec.innerHTML=base+'<br><span class="ok">El programa corrió</span> y mostró '+FP.lineas(r.salida).length+(FP.lineas(r.salida).length===1?' línea.':' líneas.');
+    }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+    finally{btn.disabled=false;}
+  }
+  $('.p07b-correr').addEventListener('click',ejecutar);
+  raiz.querySelectorAll('.p07b-ej').forEach(b=>b.addEventListener('click',()=>{
+    cargarEstado(b.dataset.estado);
+    if(b.dataset.estado==='ciclo')actual='modelo.py';
+    if(b.dataset.estado==='arreglado')actual='formato.py';
+    pintarTabs();mostrar();
+  }));
+  cargarEstado('inicial');
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-1"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s),esc=FP.esc;
+  const ARCHIVOS={"mi_formato.py": "\"\"\"Un módulo propio: escribir montos como se escriben en español.\"\"\"\nfrom decimal import Decimal\n\nprint(f\"(se ejecuta mi_formato.py; __name__ vale {__name__!r})\")\n\nMONEDA = \"USD\"\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" \" + MONEDA\n\n\nif __name__ == \"__main__\":\n    print(formatear(Decimal(\"1234.5\")))\n", "datos/gastos.csv": "fecha,descripcion,categoria,monto\n2026-11-03,Mercado,comida,42.30\n2026-11-05,Pase de bus del mes,transporte,25.00\n2026-11-08,Luz,casa,31.75\n2026-11-12,Farmacia,salud,8.90\n2026-11-15,Cine,ocio,12.00\n2026-11-22,Mercado,comida,38.65\n2026-11-28,Internet,casa,29.99\n2026-12-01,Mercado,comida,45.10\n2026-12-02,Taxi,transporte,6.40\n2026-12-04,Agua,casa,14.20\n2026-12-05,Libro,ocio,18.50\n2026-12-07,Café,comida,3.20\n", "misgastos/__init__.py": "\"\"\"misgastos: el registro de gastos repartido en tres archivos (capítulo 7).\n\n    modelo.py    el tipo Gasto y las categorías\n    almacen.py   leer los gastos de un CSV\n    reportes.py  totales y formato\n\"\"\"\nfrom .almacen import leer_csv\nfrom .modelo import CATEGORIAS, Gasto\nfrom .reportes import formatear, por_categoria, total\n\n__all__ = [\"CATEGORIAS\", \"Gasto\", \"leer_csv\", \"formatear\", \"por_categoria\", \"total\"]\n", "misgastos/modelo.py": "\"\"\"El gasto: el dato que recorre todo el programa.\"\"\"\nfrom dataclasses import dataclass\nfrom datetime import date\nfrom decimal import Decimal\n\nCATEGORIAS = (\"comida\", \"transporte\", \"casa\", \"salud\", \"ocio\")\n\n\n@dataclass(frozen=True)\nclass Gasto:\n    fecha: date\n    descripcion: str\n    categoria: str\n    monto: Decimal\n\n    @property\n    def mes(self) -> str:\n        \"\"\"El mes del gasto como texto: '2026-12'.\"\"\"\n        return f\"{self.fecha:%Y-%m}\"\n", "misgastos/almacen.py": "\"\"\"Leer los gastos de un archivo CSV.\"\"\"\nfrom datetime import date\nfrom decimal import Decimal\nfrom pathlib import Path\n\nfrom .modelo import Gasto\n\n\ndef leer_csv(ruta: Path) -> list[Gasto]:\n    \"\"\"Todos los gastos del archivo, en una lista.\"\"\"\n    lineas = Path(ruta).read_text(encoding=\"utf-8\").splitlines()\n    gastos = []\n    for linea in lineas[1:]:  # la primera línea es el encabezado\n        fecha, descripcion, categoria, monto = linea.split(\",\")\n        gastos.append(Gasto(date.fromisoformat(fecha), descripcion, categoria, Decimal(monto)))\n    return gastos\n", "misgastos/reportes.py": "\"\"\"Totales y formato de los gastos.\"\"\"\nfrom collections import defaultdict\nfrom decimal import Decimal\n\nfrom .modelo import Gasto\n\n\ndef formatear(monto: Decimal) -> str:\n    \"\"\"Un monto como se escribe en español: 1.234,50 USD.\"\"\"\n    texto = f\"{monto:,.2f}\"  # 1,234.50\n    return texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\") + \" USD\"\n\n\ndef total(gastos: list[Gasto]) -> Decimal:\n    return sum((g.monto for g in gastos), Decimal(\"0\"))\n\n\ndef por_categoria(gastos: list[Gasto]) -> dict[str, Decimal]:\n    \"\"\"El total de cada categoría, de la que más gasta a la que menos.\"\"\"\n    totales: defaultdict[str, Decimal] = defaultdict(Decimal)\n    for g in gastos:\n        totales[g.categoria] += g.monto\n    return dict(sorted(totales.items(), key=lambda par: par[1], reverse=True))\n"};
+  /* Las carpetas de ejemplo: lo que hay en cada una (simulación). */
+  const CARPETAS=[
+    {pos:0,nombre:'cap07_modulos_y_paquetes/',rotulo:'la carpeta del programa',
+      mods:['mi_formato.py','04_donde_busca_python.py'],pkgs:{misgastos:['__init__','modelo','almacen','reportes']}},
+    {pos:1,nombre:'Lib/',rotulo:'la biblioteca estándar',
+      mods:['random.py','statistics.py','pathlib.py','csv.py','datetime.py','decimal.py'],pkgs:{json:['__init__','decoder','encoder','scanner']}},
+    {pos:2,nombre:'.venv/…/site-packages/',rotulo:'lo que instalas con pip',
+      mods:[],pkgs:{pytest:['__init__','__main__'],pip:['__init__','__main__']}}
+  ];
+  const INCORPORADOS=['math','sys','time','builtins'];
+  let cargados=['sys','builtins'],pasos=[],hecho=0,timer=null;
+  const reducir=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function carpetasAhora(){
+    const sombra=$('.p07a-sombra').checked;
+    return CARPETAS.map((c,i)=>i===0&&sombra?Object.assign({},c,{mods:c.mods.concat(['random.py'])}):c);
+  }
+  function tiene(c,nombre){
+    if(c.mods.indexOf(nombre+'.py')>=0)return 'archivo';
+    if(c.pkgs[nombre])return 'paquete';
+    return null;
+  }
+  const VALIDO=/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/;
+  /* Calcula la búsqueda completa y devuelve los pasos y el resultado final. */
+  function buscar(nombre){
+    const partes=nombre.split('.'),r0=partes[0],cs=carpetasAhora(),p=[];
+    if(!VALIDO.test(nombre))return {p,tipo:'sintaxis',error:'SyntaxError: "'+nombre+'" no es un nombre de módulo válido'};
+    if(cargados.indexOf(nombre)>=0){p.push({t:'sys',ok:true});return {p,ya:true,nombre};}
+    p.push({t:'sys',ok:false});
+    let donde=-1,clase=null;
+    if(partes.length>1&&cargados.indexOf(r0)>=0){
+      for(let i=0;i<cs.length;i++)if(tiene(cs[i],r0)==='paquete'){donde=i;clase='paquete';break;}
+      if(donde>=0)p.push({t:'padre',i:donde});
+    }
+    if(donde===-1){
+      if(INCORPORADOS.indexOf(r0)>=0){
+        p.push({t:'inc'});
+        if(partes.length>1)return {p,nombre,error:"ModuleNotFoundError: No module named '"+nombre+"'; '"+r0+"' is not a package"};
+        return {p,nombre,donde:-3};
+      }
+      for(let i=0;i<cs.length;i++){
+        const r=tiene(cs[i],r0);
+        p.push({t:'carpeta',i,ok:!!r});
+        if(r){donde=i;clase=r;break;}
+      }
+    }
+    if(donde===-1)return {p,nombre,noEsta:r0,error:"ModuleNotFoundError: No module named '"+r0+"'"};
+    const tapados=[];
+    for(let j=donde+1;j<cs.length;j++)if(tiene(cs[j],r0))tapados.push(j);
+    if(partes.length>1){
+      if(clase==='archivo')return {p,nombre,donde,tapados,error:"ModuleNotFoundError: No module named '"+nombre+"'; '"+r0+"' is not a package"};
+      const hijos=cs[donde].pkgs[r0];
+      for(let k=1;k<partes.length;k++){
+        const ok=k===1&&hijos.indexOf(partes[k])>=0,n=partes.slice(0,k+1).join('.');
+        p.push({t:'hijo',nombre:n,i:donde,ok});
+        if(!ok)return {p,nombre,donde,tapados,error:k===1?"ModuleNotFoundError: No module named '"+n+"'":"ModuleNotFoundError: No module named '"+n+"'; '"+partes.slice(0,k).join('.')+"' is not a package"};
+      }
+    }
+    return {p,nombre,donde,clase,tapados};
+  }
+  function pintar(res,hasta){
+    const cs=carpetasAhora(),est=[null,null,null],visto=res?res.p.slice(0,hasta):[];
+    visto.forEach(s=>{
+      if(s.t==='carpeta')est[s.i]=s.ok?'gana':'no';
+      if(s.t==='padre')est[s.i]='gana';
+    });
+    const completo=!!res&&hasta>=res.p.length;
+    const r0=res&&res.nombre?res.nombre.split('.')[0]:null;
+    let h='';
+    {
+      let cl='p07a-card',estado='se mira primero';
+      if(visto.length){const ok=visto[0].ok;cl+=ok?' p07a-gana':' p07a-no';estado=ok?'✓ ya está: no se busca más':(res&&hasta>=res.p.length&&!res.error?'✗ no estaba: ahora ya está':'✗ no está');}
+      h+='<div class="'+cl+'"><h4><b>sys.modules</b> los módulos ya cargados<span>'+estado+'</span></h4><div class="p07a-chips">'+cargados.map(m=>'<span class="p07a-chip">'+esc(m)+'</span>').join('')+'</div></div>';
+    }
+    if(visto.some(s=>s.t==='inc'))h+='<div class="p07a-card p07a-gana"><h4><b>incorporado</b> dentro del intérprete<span>✓ ahí está</span></h4><div class="p07a-chips"><span class="p07a-chip p07a-esta">'+esc(r0)+'</span></div></div>';
+    cs.forEach((c,i)=>{
+      let cl='p07a-card',estado='se mira en orden';
+      if(est[i]==='gana'){cl+=' p07a-gana';estado=visto.some(s=>s.t==='padre')?'✓ la carpeta del paquete':'✓ ahí está: gana';}
+      else if(est[i]==='no'){cl+=' p07a-no';estado='✗ aquí no está';}
+      const chips=[];
+      c.mods.forEach(m=>{
+        let k='p07a-chip';
+        if(r0&&m===r0+'.py'){
+          if(est[i]==='gana')k+=' p07a-esta';
+          else if(completo&&res.tapados&&res.tapados.indexOf(i)>=0)k+=' p07a-tapado';
+        }
+        if(i===0&&m==='random.py'&&$('.p07a-sombra').checked)k+=' p07a-mio';
+        chips.push('<span class="'+k+'">'+esc(m)+(k.indexOf('p07a-tapado')>=0?' (tapado)':'')+'</span>');
+      });
+      Object.keys(c.pkgs).forEach(n=>{
+        let k='p07a-chip';
+        if(r0&&n===r0){
+          if(est[i]==='gana')k+=' p07a-esta';
+          else if(completo&&res.tapados&&res.tapados.indexOf(i)>=0)k+=' p07a-tapado';
+        }
+        chips.push('<span class="'+k+'">'+esc(n)+'/'+(k.indexOf('p07a-tapado')>=0?' (tapado)':'')+'</span>');
+      });
+      h+='<div class="'+cl+'"><h4>posición <b>'+c.pos+'</b> <b>'+esc(c.nombre)+'</b> '+esc(c.rotulo)+'<span>'+estado+'</span></h4><div class="p07a-chips">'+chips.join('')+'</div></div>';
+    });
+    $('.p07a-rejilla').innerHTML=h;
+  }
+  function lectura(res){
+    const el=$('.p07a-lectura');
+    if(res.tipo==='sintaxis'){el.innerHTML='<span class="warn">'+esc(res.error)+'.</span> Un nombre de módulo es un identificador, con puntos si va dentro de un paquete.';return;}
+    if(res.ya){el.innerHTML='<span class="ok">Ya estaba en <code>sys.modules</code>.</span> Python no recorre ninguna carpeta ni vuelve a ejecutar el archivo: devuelve el mismo objeto. Pulsa «Vaciar sys.modules» para empezar de cero.';return;}
+    if(res.error){
+      el.innerHTML='<span class="warn">'+esc(res.error)+'.</span> '+(res.noEsta?'Ninguna de las tres carpetas lo tiene. Si fuera un paquete de terceros, se instala con <code>pip</code> en el entorno activo (capítulo 8); si es tuyo, tiene que estar en la carpeta del programa.':'El paquete existe, pero no tiene ese módulo adentro.');
+      return;
+    }
+    if(res.donde===-3){el.innerHTML='<span class="ok">Módulo incorporado.</span> <code>'+esc(res.nombre)+'</code> viene metido en el propio intérprete (en Windows): Python lo encuentra sin mirar ninguna carpeta.';return;}
+    const c=carpetasAhora()[res.donde],porPadre=res.p.some(s=>s.t==='padre');
+    if(porPadre){el.innerHTML='<span class="ok">Encontrado dentro del paquete.</span> El paquete <code>'+esc(res.nombre.split('.')[0])+'</code> ya estaba en <code>sys.modules</code>, así que Python busca el submódulo solo dentro de la carpeta del paquete, sin recorrer <code>sys.path</code>.';return;}
+    let t='<span class="ok">Encontrado en la posición '+res.donde+'</span> ('+esc(c.nombre)+'): la primera carpeta que lo tiene gana y Python deja de buscar.';
+    if(res.nombre.indexOf('.')>0)t+=' Después busca <code>'+esc(res.nombre.split('.').slice(1).join('.'))+'</code> dentro de la carpeta del paquete.';
+    if(res.tapados&&res.tapados.length){
+      t+=' <span class="warn">Sombra:</span> también hay un <code>'+esc(res.nombre.split('.')[0])+'</code> en la posición '+res.tapados[0]+' ('+esc(carpetasAhora()[res.tapados[0]].nombre)+'), pero nunca se llega a él. Ese es el riesgo de nombrar un archivo como un módulo de la biblioteca estándar.';
+    }
+    el.innerHTML=t;
+  }
+  function parar(){if(timer){clearTimeout(timer);timer=null;}}
+  function revelar(res){
+    hecho=0;
+    function paso(){
+      pintar(res,hecho+1>res.p.length?res.p.length:hecho+1);
+      hecho++;
+      if(hecho<res.p.length){timer=setTimeout(paso,reducir?0:520);}
+      else{timer=null;fin(res);}
+    }
+    if(!res.p.length){pintar(res,0);fin(res);return;}
+    paso();
+  }
+  function fin(res){
+    lectura(res);
+    if(!res.error&&!res.ya){
+      const partes=res.nombre.split('.');
+      for(let k=1;k<=partes.length;k++){const n=partes.slice(0,k).join('.');if(cargados.indexOf(n)<0)cargados.push(n);}
+    }
+    pintar(res,res.p.length);
+  }
+  function importar(){
+    parar();
+    const nombre=$('.p07a-nom').value.trim();
+    $('.p07a-cod').textContent='import '+nombre;
+    const res=buscar(nombre);
+    if(res.tipo==='sintaxis'){pintar(null,0);lectura(res);return;}
+    if(res.ya){pintar(res,1);lectura(res);return;}
+    revelar(res);
+  }
+  $('.p07a-ir').addEventListener('click',importar);
+  $('.p07a-nom').addEventListener('keydown',e=>{if(e.key==='Enter')importar();});
+  $('.p07a-ej').addEventListener('change',e=>{if(e.target.value){$('.p07a-nom').value=e.target.value;importar();e.target.value='';}});
+  $('.p07a-sombra').addEventListener('change',()=>{parar();pintar(null,0);$('.p07a-lectura').innerHTML='Ahora hay un <code>random.py</code> tuyo en la posición 0. Importa <code>random</code>: si ya estaba cargado, ni lo mira (vacía <code>sys.modules</code> primero).';});
+  $('.p07a-limpiar').addEventListener('click',()=>{parar();cargados=['sys','builtins'];pintar(null,0);$('.p07a-lectura').innerHTML='<code>sys.modules</code> quedó solo con lo básico. Importa algo y mira por dónde pasa la búsqueda.';});
+  pintar(null,0);
+  $('.p07a-lectura').innerHTML='Escribe un nombre (con puntos si va dentro de un paquete) o elige un ejemplo, y pulsa «Importar». Prueba <code>random</code>, marca la casilla del <code>random.py</code> propio, vacía <code>sys.modules</code> e impórtalo otra vez.';
+  $('.p07a-cod').textContent='import misgastos.modelo';
+
+  const lec2=$('.p07a-lectura2');
+  FP.editor($('.p07a-ed'),{
+    codigo:'import importlib.util\nimport os\nimport sys\n\nprint("la carpeta del programa va primera en sys.path:", sys.path[0] == os.getcwd())\nfor nombre in ("mi_formato", "misgastos.modelo", "json", "no_existe"):\n    spec = importlib.util.find_spec(nombre)\n    print(f"{nombre:<18}", "no se encuentra" if spec is None else "se encuentra")\n',
+    filas:9,
+    archivos:()=>ARCHIVOS,
+    alCorrer(r){
+      lec2.innerHTML=r.error
+        ?'<span class="warn">'+esc(r.error.tipo)+'.</span> Lee la última línea del mensaje: dice qué módulo no encontró.'
+        :'<span class="ok">Listo.</span> <code>find_spec</code> es lo que usa <code>import</code> para buscar: devuelve <code>None</code> si ninguna carpeta de <code>sys.path</code> tiene el módulo. Cambia «no_existe» por <code>misgastos.reportes</code> o por <code>random</code>.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

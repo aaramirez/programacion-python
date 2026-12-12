@@ -235,6 +235,11 @@ footer{margin-top:40px;font-size:.88rem;color:var(--muted);display:grid;gap:4px}
 .page-head{display:grid;gap:10px;padding-block:2px 4px}
 .page-head .num{font:600 .8rem var(--f-mono);color:var(--accent);letter-spacing:.06em}
 .page-head .lede{font-size:1.12rem}
+/* Descargas en Markdown, para leer el curso con un asistente de IA */
+.descargas{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 0;font:500 .82rem var(--f-mono);color:var(--muted)}
+.descargas a{color:var(--accent);text-decoration:none;border-bottom:1px dashed currentColor;overflow-wrap:anywhere}
+.descargas a:hover{border-bottom-style:solid}
+.descargas.para-ia{margin-top:14px}
 main section>h2{font-size:clamp(1.3rem,2.6vw,1.65rem)}
 figure{margin:0}
 .fig{display:grid;gap:6px;min-width:0}
@@ -471,3 +476,35 @@ details.pista,details.solucion{margin-top:-8px}
 /* ---- Propio de este curso ---- */
 /* Tabla de contenido: separa cada capítulo */
 [data-page="temario"] .prose h3{margin-top:2rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+
+/* Componente Python común (componentes/python.js): editor y visualizador paso a paso */
+.fp-ed,.fp-tr{display:grid;gap:8px;min-width:0}
+.fp-ed-codigo{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.fp-ed-num{margin:0;padding:8px 6px 8px 8px;text-align:right;color:var(--muted);background:var(--paper);font:400 .85rem/1.5 var(--f-mono);overflow:hidden;user-select:none;min-width:2.2em}
+.fp-ed-num b{color:var(--card);background:var(--warm);border-radius:3px;padding:0 3px}
+.fp-ed-area{width:100%;box-sizing:border-box;border:0;resize:vertical;padding:8px 10px;font:400 .85rem/1.5 var(--f-mono);background:var(--card);color:var(--ink);tab-size:4;white-space:pre;overflow:auto;min-height:5em}
+.fp-tr-fuente .fp-ed-area{border:1px solid var(--line);border-radius:8px}
+.fp-ed-area:focus{outline:2px solid var(--accent);outline-offset:-2px}
+.fp-ed-ent{display:block;font:500 .84rem var(--f-display)}
+.fp-ed-ent textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:400 .85rem/1.5 var(--f-mono);border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card);color:var(--ink);resize:vertical}
+.fp-ed-salida{margin:0;padding:10px 12px;border-radius:8px;background:var(--paper);font:400 .84rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:22em;overflow:auto}
+.fp-ed-error{color:var(--warm);display:block}
+.fp-ed-estado{align-self:center}
+.fp-tr-lista{margin:0;padding:6px 0 6px 3em;border:1px solid var(--line);border-radius:8px;background:var(--card);font:400 .85rem/1.5 var(--f-mono);max-height:24em;overflow:auto}
+.fp-tr-lista li{padding:0 8px;color:var(--muted)}
+.fp-tr-lista li code{white-space:pre;color:var(--ink);background:none;padding:0;font-size:inherit}
+.fp-tr-lista li.fp-tr-ahora{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+.fp-tr-lista li.fp-tr-ahora::marker{content:"➜ ";color:var(--accent)}
+.fp-tr-lista li.fp-tr-mal{background:var(--warm-soft);box-shadow:inset 4px 0 0 var(--warm)}
+.fp-tr-pila{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.fp-tr-marco{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);min-width:9em;max-width:100%}
+.fp-tr-marco.fp-tr-arriba{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.fp-tr-nombre{font:700 .78rem var(--f-display);letter-spacing:.04em;color:var(--accent);margin-bottom:2px}
+.fp-tr-marco table{margin:0;font:400 .82rem var(--f-mono)}
+.fp-tr-marco th,.fp-tr-marco td{padding:2px 8px 2px 0;border:0;font:inherit;color:var(--ink);overflow-wrap:anywhere}
+.fp-tr-marco th{color:var(--muted)}
+.fp-tr-cambio td{background:var(--mark);border-radius:3px}
+
+/* Sin ligaduras en el código (la fuente mono dibuja >= como ≥): se ve tal como se escribe */
+code, pre, kbd, samp, textarea, .fp-ed, .fp-ed *, .fp-tr, .fp-tr * { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "calt" 0 !important; }
+.fp-ed>*,.fp-tr>*{min-width:0}

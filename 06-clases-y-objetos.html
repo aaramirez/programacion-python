@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clases y objetos · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="clases-y-objetos">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 11</span><h1>Tus propios tipos: clases y objetos</h1><p class="lede">En el capítulo anterior cada gasto era un diccionario: cómodo, pero sin reglas. Si escribes mnto en lugar de monto, Python no se queja; el error aparece más adelante, lejos de su causa, o no aparece y el total sale mal. Este capítulo te enseña a crear tu propio tipo, Gasto, que junta los datos de un gasto con lo que sabe hacer. Aprendes class, __init__ y self, cómo se muestra un objeto, los métodos especiales que dejan comparar y recorrer tus objetos y el atajo @dataclass, con el que queda el Gasto definitivo del proyecto.</p><p class="descargas"><a href="06-clases-y-objetos.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Hasta aquí tu registro de gastos guardó cada gasto en un diccionario con cuatro claves: <code>fecha</code>, <code>descripcion</code>, <code>categoria</code> y <code>monto</code>. Funciona, y para empezar es lo correcto. Pero un diccionario no sabe qué es un gasto: acepta cualquier clave, no avisa si falta una y no trae nada de lo que un gasto sabe hacer, como decir de qué mes es. Este capítulo resuelve eso con una herramienta de casi todos los lenguajes y que en Python se escribe corta: la <b>clase</b> (<i>class</i>). Al final tendrás el tipo <code>Gasto</code> tal como está en el proyecto <code>gastos</code>, con sus montos como <code>Decimal</code>, como se explicó en el <a href="https://aaramirez.github.io/programacion-python/02-valores-tipos-y-cadenas.html" target="_blank" rel="noopener">capítulo 2</a>.</p><p>La orientación a objetos como forma de pensar un programa, con sus principios y sus patrones de diseño, se estudia en <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/05-patrones-gof.html" target="_blank" rel="noopener">Ingeniería de software</a>. Aquí se ve solo lo que Python te da para escribir tus tipos.</p></div></section>
+<section><h2>Por qué un tipo propio: el gasto como algo más que un diccionario</h2><div class="prose"><p>Ya usas clases sin saberlo: <code>date</code>, <code>Decimal</code>, <code>list</code> y <code>str</code> son clases de Python. Un <b>tipo</b> (<i>type</i>) es un molde que dice qué datos tiene algo y qué se puede hacer con él. Una <b>clase</b> es la forma de escribir ese molde, y un <b>objeto</b> (<i>object</i>) o <b>instancia</b> (<i>instance</i>) es una pieza hecha con ese molde.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un formulario impreso en blanco y los formularios llenos. El formulario en blanco, con sus cuatro casillas («fecha», «descripción», «categoría», «monto»), es la clase: dice qué datos tiene un gasto. Cada formulario lleno es un objeto: el del café, el del taxi, el del mercado. Todos tienen las mismas casillas, pero cada uno con sus propios datos. Y si alguien intenta escribir en una casilla que no existe, el formulario se lo impide.</p></div><figure class="fig fig-esquema" id="06-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 372" style="min-width:740px" role="img" aria-label="La clase Gasto como molde y dos objetos. A la izquierda, la clase Gasto con los cuatro campos que todo gasto tiene, fecha, descripcion, categoria y monto, y los dos métodos que todo gasto sabe hacer, es_del_mes y con_propina. Al centro, dos objetos creados con ese molde: cafe, con fecha 2026-12-07, descripcion Café, categoria comida y monto 3.20; y taxi, con fecha 2026-12-02, descripcion Taxi, categoria transporte y monto 6.40. A la derecha, una nota: los datos son de cada objeto, así que cambiar cafe.monto no toca taxi.monto; los métodos son del molde y los dos objetos usan el mismo, cada uno con sus propios datos.">
+<defs><marker id="p06f1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p06f1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p06f1-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p06f1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">LA CLASE ES EL MOLDE; CADA OBJETO, UNA PIEZA CON SUS PROPIOS DATOS</text>
+<rect x="20" y="44" width="290" height="250" rx="10" class="c-tra"/>
+<text x="36" y="70" class="t t-b t-mono k-tra">class Gasto</text>
+<text x="36" y="96" class="t t-s t-m">lo que todo gasto tiene</text>
+<rect x="36" y="106" width="130" height="24" rx="5" class="caja"/>
+<text x="46" y="123" class="t t-s t-mono">fecha</text>
+<rect x="36" y="136" width="130" height="24" rx="5" class="caja"/>
+<text x="46" y="153" class="t t-s t-mono">descripcion</text>
+<rect x="36" y="166" width="130" height="24" rx="5" class="caja"/>
+<text x="46" y="183" class="t t-s t-mono">categoria</text>
+<rect x="36" y="196" width="130" height="24" rx="5" class="caja"/>
+<text x="46" y="213" class="t t-s t-mono">monto</text>
+<text x="36" y="244" class="t t-s t-m">lo que todo gasto sabe hacer</text>
+<rect x="36" y="252" width="140" height="24" rx="5" class="caja"/>
+<text x="46" y="269" class="t t-s t-mono">es_del_mes(mes)</text>
+<rect x="176" y="252" width="124" height="24" rx="5" class="caja"/>
+<text x="184" y="269" class="t t-s t-mono">con_propina(%)</text>
+<path d="M310 94H378" class="ln s-tra" marker-end="url(#p06f1-c)"/>
+<rect x="382" y="44" width="270" height="112" rx="8" class="c-apl"/>
+<text x="396" y="66" class="t t-b t-mono k-apl">cafe</text>
+
+<text x="480" y="66" class="t t-s t-mono t-m">= Gasto(…)</text>
+<text x="396" y="88" class="t t-s t-mono t-m">fecha</text>
+<text x="520" y="88" class="t t-s t-mono">2026-12-07</text>
+<text x="396" y="104" class="t t-s t-mono t-m">descripcion</text>
+<text x="520" y="104" class="t t-s t-mono">Café</text>
+<text x="396" y="120" class="t t-s t-mono t-m">categoria</text>
+<text x="520" y="120" class="t t-s t-mono">comida</text>
+<text x="396" y="136" class="t t-s t-mono t-m">monto</text>
+<text x="520" y="136" class="t t-s t-mono">3.20</text>
+<path d="M310 230H378" class="ln s-tra" marker-end="url(#p06f1-c)"/>
+<rect x="382" y="180" width="270" height="112" rx="8" class="c-apl"/>
+<text x="396" y="202" class="t t-b t-mono k-apl">taxi</text>
+
+<text x="480" y="202" class="t t-s t-mono t-m">= Gasto(…)</text>
+<text x="396" y="224" class="t t-s t-mono t-m">fecha</text>
+<text x="520" y="224" class="t t-s t-mono">2026-12-02</text>
+<text x="396" y="240" class="t t-s t-mono t-m">descripcion</text>
+<text x="520" y="240" class="t t-s t-mono">Taxi</text>
+<text x="396" y="256" class="t t-s t-mono t-m">categoria</text>
+<text x="520" y="256" class="t t-s t-mono">transporte</text>
+<text x="396" y="272" class="t t-s t-mono t-m">monto</text>
+<text x="520" y="272" class="t t-s t-mono">6.40</text>
+<text x="310" y="322" class="t t-s t-m">«es un» : cafe y taxi son objetos de la clase Gasto</text>
+<rect x="690" y="44" width="190" height="248" rx="10" class="caja"/>
+<text x="706" y="70" class="t t-s t-b">En cada objeto</text>
+<text x="706" y="94" class="t t-s">los datos son suyos:</text>
+<text x="706" y="114" class="t t-s">cambiar cafe.monto</text>
+<text x="706" y="134" class="t t-s">no toca a taxi.monto.</text>
+
+<text x="706" y="174" class="t t-s">los métodos son del</text>
+<text x="706" y="194" class="t t-s">molde: los dos usan</text>
+<text x="706" y="214" class="t t-s">el mismo es_del_mes,</text>
+<text x="706" y="234" class="t t-s">cada uno con sus datos.</text>
+<text x="20" y="354" class="t t-s t-m">Un diccionario también guarda esos cuatro datos, pero no sabe qué campos debe tener ni qué sabe hacer un gasto.</text>
+</svg></div><figcaption><b>La clase es el molde; cada objeto, una pieza con sus propios datos.</b> A la izquierda, la clase <code>Gasto</code>: los cuatro campos que todo gasto tiene (<code>fecha</code>, <code>descripcion</code>, <code>categoria</code>, <code>monto</code>) y los dos métodos que sabe hacer (<code>es_del_mes</code>, <code>con_propina</code>). Al centro, dos objetos hechos con ese molde: <code>cafe</code> (2026-12-07, Café, comida, 3.20) y <code>taxi</code> (2026-12-02, Taxi, transporte, 6.40). A la derecha, una nota: los datos son de cada objeto, y los métodos son del molde.</figcaption></figure><div class="prose"><p>El diccionario tiene un problema que se nota recién cuando te equivocas. El programa <code>01_gasto_como_diccionario.py</code> guarda el café de hoy y escribe mal una clave al actualizar el monto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gasto = {"fecha": "2026-12-07", "descripcion": "Café", "categoria": "comida", "monto": 3.20}</span>
+<span class="ln">gasto["mnto"] = 4.00      # un error de nombre: no avisa, crea un campo nuevo</span>
+<span class="ln">print(gasto)</span>
+<span class="ln">print(gasto["monto"])</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{'fecha': '2026-12-07', 'descripcion': 'Café', 'categoria': 'comida', 'monto': 3.2, 'mnto': 4.0}</span>
+<span class="ln">3.2</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Python aceptó la clave <code>mnto</code> y creó un campo más. El monto real no cambió, y no hubo ningún aviso. Si en lugar de escribir se lee, el error sí aparece, pero no donde estaba el descuido: <code>02_error_en_diccionario.py</code> termina con un <code>KeyError</code>, y en un programa real esa lectura podría estar a cientos de líneas de donde se armó el diccionario.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Traceback (most recent call last):</span>
+<span class="ln">  File "…\cap06_clases_y_objetos\02_error_en_diccionario.py", line 4, in &lt;module&gt;</span>
+<span class="ln">    print("Total con propina:", gasto["mnto"] * 1.1)</span>
+<span class="ln">                                ~~~~~^^^^^^^^</span>
+<span class="ln">KeyError: 'mnto'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(La ruta va acortada con <code>…</code>; las marcas <code>~</code> y <code>^</code> pueden verse distintas según la versión de Python.) Una clase corrige eso: sus campos tienen nombre y lugar fijos, el error de nombre se detecta al instante, y el tipo puede llevar consigo lo que un gasto sabe hacer. Lo ves completo en la sección del <code>dataclass</code>.</p></div></section>
+<section><h2><code>class</code>, <code>__init__</code> y <code>self</code></h2><div class="prose"><p>Una clase se define con la palabra <code>class</code>, un nombre que por costumbre empieza con mayúscula (<code>Gasto</code>) y un bloque con sangría. Su primera pieza es un método especial, <code>__init__</code> (de <i>initialize</i>, inicializar), que Python llama cada vez que se crea un objeto nuevo y que se encarga de poner sus datos. Este es el <code>Gasto</code> más simple posible, del programa <code>03_clase_gasto.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from datetime import date</span>
+<span class="ln">from decimal import Decimal</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class Gasto:</span>
+<span class="ln">    def __init__(self, fecha, descripcion, categoria, monto):</span>
+<span class="ln">        self.fecha = fecha</span>
+<span class="ln">        self.descripcion = descripcion</span>
+<span class="ln">        self.categoria = categoria</span>
+<span class="ln">        self.monto = monto</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">cafe = Gasto(date(2026, 12, 7), "Café", "comida", Decimal("3.20"))</span>
+<span class="ln">taxi = Gasto(date(2026, 12, 2), "Taxi", "transporte", Decimal("6.40"))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>Gasto(…)</code> crea un objeto de la clase y lo devuelve; los nombres <code>cafe</code> y <code>taxi</code> quedan pegados a esos objetos, como etiquetas (el <a href="https://aaramirez.github.io/programacion-python/02-valores-tipos-y-cadenas.html" target="_blank" rel="noopener">capítulo 2</a> lo explica). Dentro de <code>__init__</code> aparece una palabra nueva, <b><code>self</code></b> (en español, «sí mismo»): es el objeto que se está creando. Lo que se escribe en <code>self.monto</code> queda guardado en ese objeto, y solo en él.</p></div><figure class="fig fig-flujo" id="06-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 410" style="min-width:740px" role="img" aria-label="Los cinco pasos de crear un objeto con cafe igual a Gasto de la fecha, Café, comida y 3.20. Uno: Python crea un objeto vacío de la clase Gasto. Dos: llama a __init__ con self igual a ese objeto y los cuatro valores. Tres: __init__ escribe self.fecha igual a fecha, self.monto igual a monto y así con los demás. Cuatro: devuelve el objeto, ya con sus cuatro atributos. Cinco: el nombre cafe queda pegado al objeto, como una etiqueta. Abajo, la definición de __init__ y una nota: self es el primer parámetro de todo método; cafe.es_del_mes de 2026-12 es lo mismo que Gasto.es_del_mes de cafe y 2026-12.">
+<defs><marker id="p06f2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p06f2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p06f2-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p06f2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">QUÉ PASA CUANDO ESCRIBES cafe = Gasto(date(2026, 12, 7), "Café", "comida", Decimal("3.20"))</text>
+<rect x="20" y="50" width="160" height="110" rx="10" class="c-apl"/>
+<text x="32" y="76" class="t t-b">①</text>
+<text x="32" y="100" class="t t-s t-b">Python crea</text>
+<text x="32" y="120" class="t t-s">un objeto vacío</text>
+<text x="32" y="140" class="t t-s t-m">de la clase Gasto</text>
+<path d="M180 105H192" class="ln" marker-end="url(#p06f2-a)"/>
+<rect x="196" y="50" width="160" height="110" rx="10" class="c-apl"/>
+<text x="208" y="76" class="t t-b">②</text>
+<text x="208" y="100" class="t t-s t-b">llama a __init__</text>
+<text x="208" y="120" class="t t-s">con self = ese objeto</text>
+<text x="208" y="140" class="t t-s t-m">y los cuatro valores</text>
+<path d="M356 105H368" class="ln" marker-end="url(#p06f2-a)"/>
+<rect x="372" y="50" width="160" height="110" rx="10" class="c-tra"/>
+<text x="384" y="76" class="t t-b">③</text>
+<text x="384" y="100" class="t t-s t-b">__init__ escribe</text>
+<text x="384" y="120" class="t t-s">self.fecha = fecha</text>
+<text x="384" y="140" class="t t-s t-m">self.monto = monto…</text>
+<path d="M532 105H544" class="ln" marker-end="url(#p06f2-a)"/>
+<rect x="548" y="50" width="160" height="110" rx="10" class="c-apl"/>
+<text x="560" y="76" class="t t-b">④</text>
+<text x="560" y="100" class="t t-s t-b">devuelve el objeto</text>
+<text x="560" y="120" class="t t-s">ya con sus cuatro</text>
+<text x="560" y="140" class="t t-s t-m">atributos puestos</text>
+<path d="M708 105H720" class="ln" marker-end="url(#p06f2-a)"/>
+<rect x="724" y="50" width="160" height="110" rx="10" class="c-apl"/>
+<text x="736" y="76" class="t t-b">⑤</text>
+<text x="736" y="100" class="t t-s t-b">el nombre cafe</text>
+<text x="736" y="120" class="t t-s">queda pegado al</text>
+<text x="736" y="140" class="t t-s t-m">objeto, como etiqueta</text>
+<rect x="20" y="190" width="860" height="90" rx="8" class="caja"/>
+<text x="36" y="214" class="t t-s t-mono">def __init__(self, fecha, descripcion, categoria, monto):</text>
+<text x="36" y="234" class="t t-s t-mono">    self.fecha = fecha            # self es el objeto nuevo; lo que se escribe en self se queda en él</text>
+<text x="36" y="254" class="t t-s t-mono">    self.monto = monto</text>
+
+<rect x="20" y="304" width="860" height="86" rx="8" class="c-enl"/>
+<text x="36" y="328" class="t t-s">self no es una palabra reservada: es el primer parámetro de todo método, y por costumbre se llama así.</text>
+<text x="36" y="350" class="t t-s t-mono t-b">cafe.es_del_mes("2026-12")   es lo mismo que   Gasto.es_del_mes(cafe, "2026-12")</text>
+<text x="36" y="372" class="t t-s t-m">Python pone el objeto de la izquierda del punto como primer argumento, por eso en la definición hay un parámetro más.</text>
+</svg></div><figcaption><b>Qué pasa cuando escribes <code>cafe = Gasto(…)</code>.</b> Cinco cajas en fila. Uno: Python crea un objeto vacío de la clase <code>Gasto</code>. Dos: llama a <code>__init__</code> con <code>self</code> igual a ese objeto y los cuatro valores. Tres: <code>__init__</code> escribe <code>self.fecha = fecha</code>, <code>self.monto = monto</code> y así con los demás. Cuatro: devuelve el objeto, ya con sus cuatro atributos. Cinco: el nombre <code>cafe</code> queda pegado al objeto, como una etiqueta. Abajo, la nota de <code>self</code> como primer parámetro de todo método y la equivalencia <code>cafe.es_del_mes("2026-12")</code> igual a <code>Gasto.es_del_mes(cafe, "2026-12")</code>.</figcaption></figure><div class="prose"><p><code>self</code> no es una palabra reservada de Python: es un nombre, y la costumbre de todo el mundo es llamarlo así. Es el <b>primer parámetro</b> de todo método. Tú no lo pasas al llamar: Python lo pone solo, con el objeto que está a la izquierda del punto. Por eso <code>cafe.es_del_mes("2026-12")</code> es lo mismo que <code>Gasto.es_del_mes(cafe, "2026-12")</code>, y por eso en la definición hay un parámetro más que en la llamada.</p><p>En otros lenguajes se ve distinto. JavaScript escribe <code>constructor(fecha, …)</code> y usa <code>this</code>, que es implícito: no aparece en la lista de parámetros. Python lo hace explícito, y es una de las decisiones de diseño del lenguaje: «lo explícito es mejor que lo implícito», una de las frases del Zen de Python del <a href="https://aaramirez.github.io/programacion-python/01-por-que-python.html" target="_blank" rel="noopener">capítulo 1</a>.</p></div></section>
+<section><h2>Atributos y métodos</h2><div class="prose"><p>Lo que un objeto guarda se llama <b>atributo</b> (<i>attribute</i>): <code>cafe.monto</code>, <code>cafe.descripcion</code>. Lo que un objeto sabe hacer se llama <b>método</b> (<i>method</i>): una función definida dentro de la clase, cuyo primer parámetro es <code>self</code>. Con la clase de antes, dos métodos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class Gasto:</span>
+<span class="ln">    def __init__(self, fecha, descripcion, categoria, monto):</span>
+<span class="ln">        ...   # igual que antes</span>
+<span class="ln"></span>
+<span class="ln">    def es_del_mes(self, mes):</span>
+<span class="ln">        return f"{self.fecha:%Y-%m}" == mes</span>
+<span class="ln"></span>
+<span class="ln">    def con_propina(self, porcentaje):</span>
+<span class="ln">        return self.monto + self.monto * Decimal(porcentaje) / 100</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>es_del_mes</code> compara el mes de la fecha del gasto (con el formato <code>%Y-%m</code> de las fechas, que da <code>2026-12</code>) con el texto que le pasas. <code>con_propina</code> calcula cuánto sería el gasto con un porcentaje más; con <code>Decimal</code>, el resultado es exacto. El programa los usa y también muestra que cada objeto tiene su propio estado:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">print(cafe.es_del_mes("2026-12"), cafe.es_del_mes("2026-11"))</span>
+<span class="ln">print(taxi.con_propina(10))</span>
+<span class="ln">cafe.monto = Decimal("3.50")</span>
+<span class="ln">print(cafe.monto, taxi.monto)</span>
+<span class="ln">print(type(cafe).__name__, isinstance(cafe, Gasto), cafe is taxi)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">True False</span>
+<span class="ln">7.04</span>
+<span class="ln">3.50 6.40</span>
+<span class="ln">Gasto True False</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cambiar <code>cafe.monto</code> no toca <code>taxi.monto</code>: son dos objetos, cada uno con sus datos. <code>type(cafe)</code> dice a qué clase pertenece, <code>isinstance(cafe, Gasto)</code> pregunta si es un <code>Gasto</code>, y <code>cafe is taxi</code> pregunta si son el mismo objeto, no si valen lo mismo. Una pregunta distinta, que se contesta más abajo.</p><p>Los atributos se pueden <b>añadir o cambiar desde fuera</b>, como hizo el programa con <code>cafe.monto = …</code>. Es cómodo y también riesgoso: si escribes <code>cafe.mnto = …</code>, Python crea un atributo nuevo sin avisar, igual que con el diccionario. Más adelante, <code>dataclass(frozen=True)</code> lo cierra.</p></div><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Fábrica de objetos: crea varios gastos a partir de la misma clase y mira el estado de cada uno</h3></div><p class="hint">Escribe un gasto (descripción, categoría, monto y fecha) y pulsa «Crear gasto». El laboratorio arma un programa con la clase <code>Gasto</code> y un objeto por cada gasto, lo ejecuta con Python de verdad y dibuja una tarjeta por objeto con sus atributos y el resultado de <code>es_del_mes("2026-12")</code>. Con «Cambiar monto» modificas un solo objeto y ves que los demás no se enteran. El programa completo aparece abajo, para que veas qué línea produjo cada tarjeta.</p><style>
+[id="06-lab-1"] .p06a-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+[id="06-lab-1"] .p06a-form label{display:grid;gap:2px;font:600 .8rem var(--f-display);color:var(--muted)}
+[id="06-lab-1"] .p06a-form input,[id="06-lab-1"] .p06a-form select{font:500 .9rem var(--f-mono);padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%;box-sizing:border-box}
+[id="06-lab-1"] .p06a-form .p06a-d{width:9em}
+[id="06-lab-1"] .p06a-form .p06a-f{width:8.5em}
+[id="06-lab-1"] .p06a-form .p06a-m{width:6em}
+[id="06-lab-1"] .p06a-objs{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;min-height:3em}
+[id="06-lab-1"] .p06a-obj{border:1.5px solid var(--c-apl);background:var(--c-apl-s);border-radius:10px;padding:8px 12px;min-width:11em;max-width:100%;box-sizing:border-box}
+[id="06-lab-1"] .p06a-obj.p06a-nuevo{box-shadow:0 0 0 2px var(--accent)}
+[id="06-lab-1"] .p06a-obj h4{margin:0 0 4px;font:700 .86rem var(--f-mono);color:var(--c-apl)}
+[id="06-lab-1"] .p06a-obj table{margin:0;font:400 .8rem var(--f-mono)}
+[id="06-lab-1"] .p06a-obj th,[id="06-lab-1"] .p06a-obj td{padding:1px 8px 1px 0;border:0;font:inherit;color:var(--ink);overflow-wrap:anywhere}
+[id="06-lab-1"] .p06a-obj th{color:var(--muted)}
+[id="06-lab-1"] .p06a-obj td.p06a-cambio{background:var(--mark);border-radius:3px}
+[id="06-lab-1"] .p06a-cod{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:500 .8rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:20em;overflow:auto}
+[id="06-lab-1"] .p06a-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
+</style>
+<p class="hint">Cada acción arma el programa completo y lo ejecuta en Python.</p>
+<div class="p06a-form">
+  <label>Descripción<input type="text" class="p06a-d" value="Pan" maxlength="24" aria-label="Descripción"></label>
+  <label>Categoría<select class="p06a-c" aria-label="Categoría"><option>comida</option><option>transporte</option><option>casa</option><option>salud</option><option>ocio</option></select></label>
+  <label>Monto (USD)<input type="number" class="p06a-m" value="2.50" step="0.10" min="0.10" aria-label="Monto en dólares"></label>
+  <label>Fecha<input type="text" class="p06a-f" value="2026-12-08" maxlength="10" aria-label="Fecha AAAA-MM-DD"></label>
+</div>
+<div class="btns">
+  <button type="button" class="primary p06a-crear">Crear gasto</button>
+  <label class="ctl">Cambiar el monto de <select class="p06a-quien" aria-label="Objeto a cambiar"></select> a <input type="number" class="p06a-nuevo" value="9.99" step="0.10" min="0.10" style="width:6em" aria-label="Monto nuevo"></label>
+  <button type="button" class="p06a-cambiar">Cambiar monto</button>
+  <button type="button" class="p06a-reset">Empezar de nuevo</button>
+</div>
+<p class="p06a-t">Los objetos</p>
+<div class="p06a-objs" aria-live="polite"></div>
+<p class="p06a-t">El programa que se ejecutó</p>
+<pre class="p06a-cod" aria-label="El programa"></pre>
+<div class="readout texto" aria-live="polite"><span class="p06a-lectura"></span></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Crea objetos y comprueba que cada uno guarda lo suyo</h3></div><p>Vas a usar el laboratorio «Fábrica de objetos», en esta misma página.</p><ol class="steps"><li><span>Pulsa «Crear gasto» con los datos que trae (Pan, comida, 2,50, 2026-12-08). Aparecen las tarjetas de <code>g1</code>, <code>g2</code> y <code>g3</code>.</span></li><li><span>Crea otro con la fecha <code>2026-11-20</code>. Mira la última línea de su tarjeta.</span></li><li><span>En «Cambiar el monto de», elige <code>g1</code>, escribe <code>9,99</code> y pulsa «Cambiar monto». Mira las demás tarjetas.</span></li><li><span>Lee el programa de abajo y busca la línea que hizo el cambio.</span></li></ol><p><b>Qué observar:</b> en el paso 2, la tarjeta nueva dice <code>es_del_mes("2026-12") False</code>: el método usa los datos de ese objeto, no los de otro. En el paso 3, solo la tarjeta de <code>g1</code> cambia su monto (el campo se resalta) y <code>g2</code> y <code>g3</code> siguen igual: la clase es una sola, pero cada objeto guarda su estado. En el paso 4, la línea es <code>g1.monto = Decimal("9.99")</code>, agregada al final del programa.</p></div></section>
+<section><h2><code>__str__</code> y <code>__repr__</code>: cómo se muestra un objeto</h2><div class="prose"><p>Si imprimes un objeto de una clase recién escrita, Python no sabe cómo mostrarlo y muestra algo como <code>&lt;__main__.Gasto object at 0x000001DD2AEE9AC0&gt;</code>. No dice nada de lo que el gasto tiene. Para mejorarlo hay dos métodos especiales, y conviene entender para qué sirve cada uno:</p><ul><li><b><code>__str__</code></b> (de <i>string</i>) da el texto <b>para quien lee</b>: el que se ve con <code>print(objeto)</code> y dentro de una f-string. Debe ser claro y corto.</li><li><b><code>__repr__</code></b> (de <i>representation</i>) da el texto <b>para quien programa</b>: el que se ve al escribir el objeto en la consola, dentro de una lista y al depurar. Idealmente muestra cómo se escribiría el código para crear el mismo objeto.</li></ul><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class Gasto:</span>
+<span class="ln">    ...   # __init__ como antes</span>
+<span class="ln"></span>
+<span class="ln">    def __str__(self):</span>
+<span class="ln">        return f"{self.fecha.isoformat()}  {self.descripcion} ({self.categoria}): {self.monto} USD"</span>
+<span class="ln"></span>
+<span class="ln">    def __repr__(self):</span>
+<span class="ln">        return f"Gasto({self.fecha!r}, {self.descripcion!r}, {self.categoria!r}, {self.monto!r})"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El <code>!r</code> dentro de una f-string pide el <code>repr</code> del valor en lugar de su texto normal: así las cadenas salen con comillas y los <code>Decimal</code> como <code>Decimal('3.20')</code>. El programa <code>04_str_y_repr.py</code> los muestra lado a lado:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">2026-12-07  Café (comida): 3.20 USD</span>
+<span class="ln">Gasto(datetime.date(2026, 12, 7), 'Café', 'comida', Decimal('3.20'))</span>
+<span class="ln">[Gasto(datetime.date(2026, 12, 7), 'Café', 'comida', Decimal('3.20'))]</span>
+<span class="ln">2026-12-07  Café (comida): 3.20 USD</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera línea es <code>print(cafe)</code>, la segunda <code>print(repr(cafe))</code>, la tercera <code>print([cafe])</code>: una lista muestra el <code>repr</code> de sus elementos, no su <code>str</code>. La cuarta es una f-string. Si defines solo uno de los dos, define <code>__repr__</code>: cuando falta <code>__str__</code>, Python usa <code>__repr__</code> en su lugar, pero no al revés.</p></div></section>
+<section><h2>Métodos especiales: que tus objetos se comparen, se sumen y se recorran</h2><div class="prose"><p><code>__init__</code>, <code>__str__</code> y <code>__repr__</code> son <b>métodos especiales</b> (<i>special methods</i> o <i>dunder methods</i>, de <i>double underscore</i>, doble guion bajo, porque empiezan y terminan con <code>__</code>). Python los llama por ti cuando usas ciertas operaciones. No los llamas tú: escribes <code>a &lt; b</code> y Python busca <code>a.__lt__(b)</code>. Esta es la tabla de los que usarás con el registro:</p></div><figure class="fig fig-esquema" id="06-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 434" style="min-width:740px" role="img" aria-label="Tabla de lo que escribes y el método especial que Python llama. print de g o una f-string llama a __str__, el texto para quien lee. Ver g en la consola, en una lista o con repr llama a __repr__, el texto para quien programa. a igual igual b llama a __eq__, si son el mismo gasto. a menor que b, sorted y max llaman a __lt__, cuál va antes. len de registro llama a __len__, cuántos hay. Un for sobre registro llama a __iter__, que da el iterador del capítulo 5. registro_1 más registro_2 llama a __add__, juntar dos registros. Todos empiezan y terminan con dos guiones bajos; Python los llama, tú no.">
+<defs><marker id="p06f3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p06f3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p06f3-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p06f3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">LO QUE ESCRIBES  →  EL MÉTODO ESPECIAL QUE PYTHON LLAMA</text>
+<rect x="20" y="46" width="330" height="36" rx="6" class="caja"/>
+<text x="34" y="69" class="t t-s t-mono">print(g)   f"{g}"</text>
+<path d="M350 64H400" class="ln" marker-end="url(#p06f3-a)"/>
+<rect x="404" y="46" width="150" height="36" rx="6" class="c-apl"/>
+<text x="479" y="69" class="t t-s t-b t-mono" text-anchor="middle">__str__</text>
+<text x="572" y="69" class="t t-s t-m">texto para quien lee</text>
+<rect x="20" y="94" width="330" height="36" rx="6" class="caja"/>
+<text x="34" y="117" class="t t-s t-mono">g en la consola, [g], repr(g)</text>
+<path d="M350 112H400" class="ln" marker-end="url(#p06f3-a)"/>
+<rect x="404" y="94" width="150" height="36" rx="6" class="c-apl"/>
+<text x="479" y="117" class="t t-s t-b t-mono" text-anchor="middle">__repr__</text>
+<text x="572" y="117" class="t t-s t-m">texto para quien programa</text>
+<rect x="20" y="142" width="330" height="36" rx="6" class="caja"/>
+<text x="34" y="165" class="t t-s t-mono">a == b</text>
+<path d="M350 160H400" class="ln" marker-end="url(#p06f3-a)"/>
+<rect x="404" y="142" width="150" height="36" rx="6" class="c-tra"/>
+<text x="479" y="165" class="t t-s t-b t-mono" text-anchor="middle">__eq__</text>
+<text x="572" y="165" class="t t-s t-m">¿son el mismo gasto?</text>
+<rect x="20" y="190" width="330" height="36" rx="6" class="caja"/>
+<text x="34" y="213" class="t t-s t-mono">a &lt; b   sorted(…)   max(…)</text>
+<path d="M350 208H400" class="ln" marker-end="url(#p06f3-a)"/>
+<rect x="404" y="190" width="150" height="36" rx="6" class="c-tra"/>
+<text x="479" y="213" class="t t-s t-b t-mono" text-anchor="middle">__lt__</text>
+<text x="572" y="213" class="t t-s t-m">¿cuál va antes?</text>
+<rect x="20" y="238" width="330" height="36" rx="6" class="caja"/>
+<text x="34" y="261" class="t t-s t-mono">len(registro)</text>
+<path d="M350 256H400" class="ln" marker-end="url(#p06f3-a)"/>
+<rect x="404" y="238" width="150" height="36" rx="6" class="c-enl"/>
+<text x="479" y="261" class="t t-s t-b t-mono" text-anchor="middle">__len__</text>
+<text x="572" y="261" class="t t-s t-m">cuántos hay</text>
+<rect x="20" y="286" width="330" height="36" rx="6" class="caja"/>
+<text x="34" y="309" class="t t-s t-mono">for g in registro</text>
+<path d="M350 304H400" class="ln" marker-end="url(#p06f3-a)"/>
+<rect x="404" y="286" width="150" height="36" rx="6" class="c-enl"/>
+<text x="479" y="309" class="t t-s t-b t-mono" text-anchor="middle">__iter__</text>
+<text x="572" y="309" class="t t-s t-m">da el iterador (capítulo 5)</text>
+<rect x="20" y="334" width="330" height="36" rx="6" class="caja"/>
+<text x="34" y="357" class="t t-s t-mono">registro_1 + registro_2</text>
+<path d="M350 352H400" class="ln" marker-end="url(#p06f3-a)"/>
+<rect x="404" y="334" width="150" height="36" rx="6" class="c-enl"/>
+<text x="479" y="357" class="t t-s t-b t-mono" text-anchor="middle">__add__</text>
+<text x="572" y="357" class="t t-s t-m">juntar dos registros</text>
+<text x="20" y="400" class="t t-s t-m">Todos empiezan y terminan con dos guiones bajos (__): en inglés dunder, de double underscore.</text>
+<text x="20" y="418" class="t t-s t-m">No los llamas tú: los llama Python cuando usas el operador o la función de la izquierda.</text>
+</svg></div><figcaption><b>Lo que escribes y el método especial que Python llama.</b> Siete filas. <code>print(g)</code> y las f-strings llaman a <code>__str__</code>. <code>g</code> en la consola, dentro de una lista o con <code>repr(g)</code> llaman a <code>__repr__</code>. <code>a == b</code> llama a <code>__eq__</code>. <code>a &lt; b</code>, <code>sorted(…)</code> y <code>max(…)</code> llaman a <code>__lt__</code>. <code>len(registro)</code> llama a <code>__len__</code>. Un <code>for</code> sobre <code>registro</code> llama a <code>__iter__</code>. <code>registro_1 + registro_2</code> llama a <code>__add__</code>. Una nota recuerda que Python los llama; tú no.</figcaption></figure><div class="prose"><p>El programa <code>05_metodos_especiales.py</code> define dos de ellos en <code>Gasto</code> y tres en una clase nueva, <code>Registro</code>, que guarda una lista de gastos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class Gasto:</span>
+<span class="ln">    ...</span>
+<span class="ln">    def __eq__(self, otro):</span>
+<span class="ln">        if not isinstance(otro, Gasto):</span>
+<span class="ln">            return NotImplemented</span>
+<span class="ln">        return (self.fecha, self.descripcion, self.categoria, self.monto) == (</span>
+<span class="ln">            otro.fecha, otro.descripcion, otro.categoria, otro.monto)</span>
+<span class="ln"></span>
+<span class="ln">    def __lt__(self, otro):</span>
+<span class="ln">        return self.monto &lt; otro.monto</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class Registro:</span>
+<span class="ln">    def __init__(self, gastos=()):</span>
+<span class="ln">        self._gastos = list(gastos)</span>
+<span class="ln"></span>
+<span class="ln">    def __len__(self):</span>
+<span class="ln">        return len(self._gastos)</span>
+<span class="ln"></span>
+<span class="ln">    def __iter__(self):</span>
+<span class="ln">        return iter(self._gastos)</span>
+<span class="ln"></span>
+<span class="ln">    def __add__(self, otro):</span>
+<span class="ln">        return Registro(self._gastos + otro._gastos)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 24 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>__eq__</code> decide cuándo dos gastos son «el mismo»: aquí, cuando tienen los cuatro datos iguales. Sin él, <code>==</code> compara si son literalmente el mismo objeto. <code>__lt__</code> («menor que») le da a Python un criterio de orden, y con solo ese método funcionan <code>&lt;</code>, <code>sorted</code> y <code>max</code>. <code>Registro</code> guarda su lista en un atributo con guion bajo al principio, <code>_gastos</code>, la costumbre de Python para decir «esto es interno, no lo toques desde fuera». Con <code>__len__</code> responde a <code>len()</code>; con <code>__iter__</code>, a un <code>for</code>, y ahí se une con el capítulo anterior: <code>__iter__</code> es el método que devuelve el iterador. Con <code>__add__</code> se pueden sumar dos registros con <code>+</code>. El programa lo prueba:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">print(cafe == otro_cafe, cafe is otro_cafe)</span>
+<span class="ln">print(cafe &lt; taxi, taxi &lt; cafe)</span>
+<span class="ln">print(sorted([taxi, cafe]))</span>
+<span class="ln">print(max([cafe, taxi]))</span>
+<span class="ln">todo = noviembre + diciembre</span>
+<span class="ln">print(len(todo))</span>
+<span class="ln">for g in todo:</span>
+<span class="ln">    print(g)</span>
+<span class="ln">print(sum(g.monto for g in todo))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">True False</span>
+<span class="ln">True False</span>
+<span class="ln">[Gasto(2026-12-07, 'Café', 3.20), Gasto(2026-12-02, 'Taxi', 6.40)]</span>
+<span class="ln">Gasto(2026-12-02, 'Taxi', 6.40)</span>
+<span class="ln">3</span>
+<span class="ln">Gasto(2026-11-03, 'Mercado', 42.30)</span>
+<span class="ln">Gasto(2026-12-02, 'Taxi', 6.40)</span>
+<span class="ln">Gasto(2026-12-07, 'Café', 3.20)</span>
+<span class="ln">51.90</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Mira la primera línea: <code>cafe == otro_cafe</code> es <code>True</code> (tienen los mismos datos) y <code>cafe is otro_cafe</code> es <code>False</code> (son dos objetos distintos en memoria). Esa es la diferencia entre <b>igualdad</b> e <b>identidad</b>. Hay un detalle que conviene saber: cuando defines <code>__eq__</code> a mano, Python deja de generar <code>__hash__</code>, el método que permite usar un objeto en un conjunto o como clave de un diccionario, y tu clase deja de poder usarse así. Para casos como este hay un atajo que escribe todo eso bien, y es el tema de la sección siguiente.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Quita un método especial y mira el error</h3></div><p>Con el proyecto <code>gastos</code> abierto en una terminal, corre el programa tal como está y después rómpelo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py cap06_clases_y_objetos/05_metodos_especiales.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 cap06_clases_y_objetos/05_metodos_especiales.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>05_metodos_especiales.py</code> en tu editor y borra los dos renglones del método <code>__lt__</code> de <code>Gasto</code> (el <code>def</code> y su <code>return</code>). Guarda.</span></li><li><span>Corre el programa otra vez con el mismo comando.</span></li><li><span>Vuelve a poner <code>__lt__</code> y, en su lugar, borra el método <code>__len__</code> de <code>Registro</code>. Corre otra vez.</span></li></ol><p><b>Qué observar:</b> en el paso 1 se imprime <code>True False</code> y después, en la línea de <code>print(cafe &lt; taxi, taxi &lt; cafe)</code>, termina con <code>TypeError: '&lt;' not supported between instances of 'Gasto' and 'Gasto'</code>: sin <code>__lt__</code>, Python no sabe ordenar tus objetos. En el paso 3, el error cambia a <code>TypeError: object of type 'Registro' has no len()</code>. En los dos casos, el mensaje nombra la operación que falta; ese nombre te dice qué método especial hay que escribir.</p></div></section>
+<section><h2><code>@dataclass</code>: clases de datos sin escribir de más</h2><div class="prose"><p>Mira lo que tuviste que escribir para <code>Gasto</code>: un <code>__init__</code> que repite cada campo tres veces (en los parámetros, en el cuerpo y en cada <code>self.campo = campo</code>), un <code>__repr__</code> y un <code>__eq__</code>. Es el mismo código cada vez que alguien define una clase para guardar datos. Python 3.7 agregó un atajo en la biblioteca estándar: el <b>decorador</b> (<i>decorator</i>) <b><code>@dataclass</code></b> (<i>data class</i>, «clase de datos»), que escribe por ti esos métodos a partir de la lista de campos. Se agregó con la <a href="https://peps.python.org/pep-0557/" target="_blank" rel="noopener"><b>PEP</b> 557</a> (<i>Python Enhancement Proposal</i>, propuesta de mejora de Python: el documento donde se discute cada cambio del lenguaje), y es el <code>Gasto</code> que usa el proyecto final:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from dataclasses import dataclass</span>
+<span class="ln">from datetime import date</span>
+<span class="ln">from decimal import Decimal</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@dataclass(frozen=True)</span>
+<span class="ln">class Gasto:</span>
+<span class="ln">    fecha: date</span>
+<span class="ln">    descripcion: str</span>
+<span class="ln">    categoria: str</span>
+<span class="ln">    monto: Decimal</span>
+<span class="ln"></span>
+<span class="ln">    @property</span>
+<span class="ln">    def mes(self) -&gt; str:</span>
+<span class="ln">        return f"{self.fecha:%Y-%m}"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada campo se declara con su nombre y su <b>anotación de tipo</b> (<i>type hint</i>), como <code>fecha: date</code>. La anotación documenta qué se espera; Python no la hace cumplir al correr, pero las herramientas y los editores sí la usan. El decorador <code>@dataclass(frozen=True)</code> genera el <code>__init__</code>, el <code>__repr__</code> y el <code>__eq__</code>, y con <code>frozen=True</code> («congelado») hace al objeto <b>inmutable</b> (<i>immutable</i>): no se pueden cambiar sus campos después de crearlo, y como consecuencia también genera <code>__hash__</code>. La <b>propiedad</b> (<i>property</i>) <code>mes</code>, marcada con <code>@property</code>, se lee como un atributo (<code>cafe.mes</code>) pero se calcula cada vez a partir de los campos.</p></div><figure class="fig fig-esquema" id="06-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 366" style="min-width:740px" role="img" aria-label="Lo que escribes con dataclass frente a lo que Python genera. A la izquierda, el código: el decorador dataclass con frozen igual a True, la clase Gasto con los campos fecha de tipo date, descripcion y categoria de tipo str, monto de tipo Decimal, y una propiedad mes. A la derecha, lo que Python genera por ti: __init__, que recibe los cuatro valores y los guarda; __repr__, que muestra Gasto con sus campos; __eq__, para que dos gastos con los mismos datos sean iguales; __hash__, para usarlos en conjuntos y como clave, gracias a frozen; y __setattr__, que con frozen igual a True hace fallar el intento de cambiar un campo. Lo propio del gasto, como la propiedad mes, lo sigues escribiendo tú.">
+<defs><marker id="p06f4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p06f4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p06f4-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p06f4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">@dataclass ESCRIBE POR TI EL CÓDIGO QUE SE REPITE</text>
+<rect x="20" y="44" width="380" height="220" rx="8" class="caja"/>
+
+<text x="34" y="72" class="t t-s t-mono k-tra t-b">@dataclass(frozen=True)</text>
+<text x="34" y="94" class="t t-s t-mono">class Gasto:</text>
+<text x="34" y="116" class="t t-s t-mono">    fecha: date</text>
+<text x="34" y="138" class="t t-s t-mono">    descripcion: str</text>
+<text x="34" y="160" class="t t-s t-mono">    categoria: str</text>
+<text x="34" y="182" class="t t-s t-mono">    monto: Decimal</text>
+
+<text x="34" y="226" class="t t-s t-mono">    @property</text>
+<text x="34" y="248" class="t t-s t-mono">    def mes(self): …</text>
+<text x="20" y="288" class="t t-s t-b">Lo que escribes: los campos, con su tipo.</text>
+<text x="470" y="56" class="t t-xs t-m">LO QUE PYTHON GENERA</text>
+
+<rect x="452" y="66" width="130" height="34" rx="6" class="c-tra"/>
+<text x="517" y="88" class="t t-s t-b t-mono k-tra" text-anchor="middle">__init__</text>
+<text x="594" y="88" class="t t-s">recibe los cuatro valores y los guarda</text>
+
+<rect x="452" y="110" width="130" height="34" rx="6" class="c-tra"/>
+<text x="517" y="132" class="t t-s t-b t-mono k-tra" text-anchor="middle">__repr__</text>
+<text x="594" y="132" class="t t-s">Gasto(fecha=…, descripcion='Café', …)</text>
+<path d="M400 154H448" class="ln s-tra" marker-end="url(#p06f4-c)"/>
+<rect x="452" y="154" width="130" height="34" rx="6" class="c-tra"/>
+<text x="517" y="176" class="t t-s t-b t-mono k-tra" text-anchor="middle">__eq__</text>
+<text x="594" y="176" class="t t-s">dos gastos con los mismos datos son iguales</text>
+
+<rect x="452" y="198" width="130" height="34" rx="6" class="c-tra"/>
+<text x="517" y="220" class="t t-s t-b t-mono k-tra" text-anchor="middle">__hash__</text>
+<text x="594" y="220" class="t t-s">sirve en conjuntos y como clave (por frozen)</text>
+
+<rect x="452" y="242" width="130" height="34" rx="6" class="c-tra"/>
+<text x="517" y="264" class="t t-s t-b t-mono k-tra" text-anchor="middle">__setattr__</text>
+<text x="594" y="264" class="t t-s">con frozen=True, cambiar un campo falla</text>
+<rect x="452" y="296" width="428" height="50" rx="8" class="c-apl"/>
+<text x="466" y="318" class="t t-s">Lo que sigues escribiendo tú: lo propio del gasto,</text>
+<text x="466" y="336" class="t t-s">como la propiedad mes y los métodos.</text>
+</svg></div><figcaption><b>Lo que escribes con <code>@dataclass</code> y lo que Python genera.</b> A la izquierda, el código: el decorador <code>@dataclass(frozen=True)</code>, la clase <code>Gasto</code> con sus cuatro campos tipados y la propiedad <code>mes</code>. A la derecha, la lista de lo que Python genera por ti: <code>__init__</code> (recibe los cuatro valores y los guarda), <code>__repr__</code> (muestra los campos con su nombre), <code>__eq__</code> (dos gastos con los mismos datos son iguales), <code>__hash__</code> (por <code>frozen</code>, sirve en conjuntos y como clave) y <code>__setattr__</code> (con <code>frozen=True</code>, cambiar un campo falla). Abajo, lo que sigues escribiendo tú: lo propio del gasto.</figcaption></figure><div class="prose"><p>El programa <code>06_dataclass.py</code> los prueba, y los resultados son estos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Gasto(fecha=datetime.date(2026, 12, 7), descripcion='Café', categoria='comida', monto=Decimal('3.20'))</span>
+<span class="ln">2026-12</span>
+<span class="ln">True</span>
+<span class="ln">4.50 3.20</span>
+<span class="ln">1</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El primero es el <code>repr</code> automático, con los campos nombrados. Después, <code>cafe.mes</code> da <code>2026-12</code>, y la comparación con un gasto de los mismos datos da <code>True</code> sin haber escrito <code>__eq__</code>. La cuarta línea usa <code>replace(cafe, monto=Decimal("4.50"))</code>, una función de <code>dataclasses</code> que <b>crea un gasto nuevo</b> con un campo cambiado y deja el original igual (<code>3.20</code>): cuando los objetos son inmutables, «cambiar» significa crear otro. La última línea mete dos gastos iguales en un conjunto y queda uno solo, porque <code>frozen=True</code> permite el <code>hash</code>.</p><p>Lo que se gana con un objeto congelado es seguridad. <code>07_frozen.py</code> intenta cambiar el monto y termina con un error que dice qué pasó:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Traceback (most recent call last):</span>
+<span class="ln">  File "…\cap06_clases_y_objetos\07_frozen.py", line 16, in &lt;module&gt;</span>
+<span class="ln">    cafe.monto = Decimal("99")</span>
+<span class="ln">    ^^^^^^^^^^</span>
+<span class="ln">  File "&lt;string&gt;", line 4, in __setattr__</span>
+<span class="ln">dataclasses.FrozenInstanceError: cannot assign to field 'monto'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(La línea <code>&lt;string&gt;</code> es el método que <code>dataclass</code> generó por ti.) Y el error de nombre que se coló en el diccionario, aquí se detiene al crear el objeto. <code>08_error_de_campo.py</code> escribe <code>mnto=…</code> y falla en la misma línea:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">TypeError: Gasto.__init__() got an unexpected keyword argument 'mnto'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El mensaje dice el nombre equivocado. Sin dataclass, no se enteraría nadie.</p><p>El <code>Gasto</code> del proyecto agrega dos cosas más, que aparecen cuando son necesarias. Una es un método <code>__post_init__</code>, que se ejecuta justo después de crear el objeto y comprueba que el monto sea positivo y la categoría exista: lanzaría una excepción propia si no, un tema del <a href="https://aaramirez.github.io/programacion-python/10-excepciones.html" target="_blank" rel="noopener">capítulo 10</a>. La otra es un <b>método de clase</b> (<i>class method</i>), <code>desde_texto</code>, que arma un gasto a partir de los cuatro textos que llegan de un archivo. El proyecto final reúne todo en el <a href="https://aaramirez.github.io/programacion-python/11-proyecto-final.html" target="_blank" rel="noopener">capítulo 11</a>.</p></div><figure class="fig fig-esquema" id="06-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 336" style="min-width:740px" role="img" aria-label="Una línea de tiempo del programa con cuatro momentos: crear el gasto, pasar por otras funciones, usar el campo mal escrito y el fin. Con un diccionario, crear el gasto con la clave mnto no da error; el programa sigue con datos mal armados y el KeyError aparece al usar el campo, lejos de la causa, y a veces nunca. Con un dataclass, crear el gasto con mnto da un TypeError ahí mismo, con el nombre del campo equivocado, y el programa se detiene en la línea del descuido. Cuanto antes falla un programa, más cerca queda el mensaje de la línea que hay que corregir.">
+<defs><marker id="p06f6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p06f6-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p06f6-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p06f6-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">EL MISMO ERROR DE NOMBRE, ATRAPADO EN MOMENTOS DISTINTOS</text>
+<line x1="40" y1="80" x2="860" y2="80" class="ln" style="stroke-width:2"/>
+<circle cx="60" cy="80" r="6" class="c-apl"/>
+
+<circle cx="300" cy="80" r="6" class="c-apl"/>
+
+
+<circle cx="560" cy="80" r="6" class="c-apl"/>
+
+
+<circle cx="800" cy="80" r="6" class="c-apl"/>
+
+<text x="800" y="54" class="t t-s t-m" text-anchor="middle">fin</text>
+<text x="60" y="54" class="t t-s t-m" text-anchor="middle">crear el gasto</text>
+<text x="300" y="54" class="t t-s t-m" text-anchor="middle">otras funciones</text>
+<text x="300" y="106" class="t t-s t-m" text-anchor="middle">(el programa sigue)</text>
+<text x="560" y="54" class="t t-s t-m" text-anchor="middle">usar el campo</text>
+<text x="560" y="106" class="t t-s t-m" text-anchor="middle">mal escrito</text>
+<rect x="20" y="144" width="420" height="136" rx="10" class="caja" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="36" y="170" class="t t-b k-warm">Con un diccionario</text>
+<text x="36" y="194" class="t t-s">crear con la clave «mnto»: sin error</text>
+<text x="36" y="214" class="t t-s">el programa sigue con datos mal armados</text>
+<text x="36" y="234" class="t t-s t-mono t-b k-warm">KeyError: 'mnto' (o nada, si solo se escribe)</text>
+<text x="36" y="256" class="t t-s t-m">aparece lejos de la causa, y a veces nunca</text>
+<rect x="460" y="144" width="420" height="136" rx="10" class="caja" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="476" y="170" class="t t-b" style="fill:var(--good)">Con un dataclass</text>
+<text x="476" y="194" class="t t-s">crear con «mnto»: error ahí mismo</text>
+<text x="476" y="214" class="t t-s t-mono t-b" style="font-size:10.5px">TypeError: … unexpected keyword argument 'mnto'</text>
+<text x="476" y="234" class="t t-s">el programa se detiene en la línea del descuido</text>
+<text x="476" y="256" class="t t-s t-m">el mensaje nombra el campo equivocado</text>
+
+<circle cx="60" cy="80" r="9" style="fill:var(--good-soft);stroke:var(--good);stroke-width:3"/>
+<circle cx="560" cy="80" r="9" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:3"/>
+<text x="60" y="124" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">dataclass avisa aquí</text>
+<text x="560" y="130" class="t t-s t-b k-warm" text-anchor="middle">el diccionario, aquí (o nunca)</text>
+<text x="20" y="316" class="t t-s t-b">Cuanto antes falla un programa, más cerca queda el mensaje de la línea que hay que corregir.</text>
+</svg></div><figcaption><b>El mismo error de nombre, atrapado en momentos distintos.</b> Una línea de tiempo del programa con cuatro puntos: crear el gasto, otras funciones, usar el campo mal escrito y el fin. Con un diccionario, el descuido al crear no da error, el programa sigue con datos mal armados y el <code>KeyError</code> aparece al usar el campo, lejos de la causa, y a veces nunca. Con un dataclass, el <code>TypeError</code> aparece al crear el gasto, en la línea del descuido, con el nombre del campo equivocado.</figcaption></figure><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Diccionario frente a <code>dataclass</code>: el mismo error de nombre de campo, y quién lo atrapa primero</h3></div><p class="hint">Dos programas hacen lo mismo con los gastos del 1 y el 2 de diciembre: uno guarda cada gasto en un diccionario y el otro en un <code>dataclass</code>. Elige dónde está el descuido (al crear un gasto, al corregir un monto después, o en ninguna parte) y pulsa «Ejecutar los dos». Python de verdad corre cada programa; las líneas del error se marcan, y la lectura dice en cuál quedó el aviso, después de cuántas líneas ejecutadas, o si el programa terminó sin error y con el total equivocado.</p><style>
+[id="06-lab-2"] .p06b-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px}
+[id="06-lab-2"] .p06b-col{display:grid;gap:6px;min-width:0;align-content:start}
+[id="06-lab-2"] .p06b-col h4{margin:0;font:700 .8rem var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+[id="06-lab-2"] .p06b-cod{margin:0;padding:6px 0 6px 2.4em;border:1px solid var(--line);border-radius:8px;background:var(--card);font:400 .78rem/1.5 var(--f-mono);overflow-x:auto;max-height:22em;overflow-y:auto}
+[id="06-lab-2"] .p06b-cod li{padding:0 8px;color:var(--muted)}
+[id="06-lab-2"] .p06b-cod code{white-space:pre;color:var(--ink);background:none;padding:0;font-size:inherit}
+[id="06-lab-2"] .p06b-cod li.p06b-mal{background:var(--warm-soft);box-shadow:inset 4px 0 0 var(--warm)}
+[id="06-lab-2"] .p06b-cod li.p06b-ojo{background:var(--mark)}
+[id="06-lab-2"] .p06b-sal{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:400 .8rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:3em}
+[id="06-lab-2"] .p06b-sal .p06b-err{color:var(--warm);display:block}
+[id="06-lab-2"] .p06b-sel{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+[id="06-lab-2"] .p06b-sel select{font:500 .9rem var(--f-display);padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+</style>
+<p class="hint">Amarillo: la línea con el descuido. Rojo: la línea donde Python se detuvo.</p>
+<div class="p06b-sel">
+  <label class="ctl">El descuido está en <select class="p06b-caso" aria-label="Dónde está el descuido">
+    <option value="crear">el gasto que se crea (mnto en lugar de monto)</option>
+    <option value="cambiar">el monto que se corrige después (mnto en lugar de monto)</option>
+    <option value="ninguno">ninguno: el programa está bien escrito</option>
+  </select></label>
+</div>
+<div class="btns">
+  <button type="button" class="primary p06b-correr">Ejecutar los dos</button>
+  <span class="hint p06b-estado" aria-live="polite"></span>
+</div>
+<div class="p06b-dos">
+  <div class="p06b-col"><h4 class="k-warm" style="color:var(--warm)">Con diccionarios</h4><ol class="p06b-cod p06b-cod1" aria-label="Programa con diccionarios"></ol><pre class="p06b-sal p06b-sal1" aria-live="polite">(todavía no se ejecutó)</pre></div>
+  <div class="p06b-col"><h4 style="color:var(--accent)">Con dataclass</h4><ol class="p06b-cod p06b-cod2" aria-label="Programa con dataclass"></ol><pre class="p06b-sal p06b-sal2" aria-live="polite">(todavía no se ejecutó)</pre></div>
+</div>
+<div class="readout texto" aria-live="polite"><span class="p06b-lectura">Pulsa «Ejecutar los dos». Los dos programas deberían sumar 45,10 + 6,40 = 51,50 USD; con la corrección del segundo caso, 56,40 + 6,40 = 62,80.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Compara los dos errores con el mismo descuido</h3></div><p>Con el proyecto <code>gastos</code> abierto en una terminal, corre los dos programas que fallan a propósito.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py cap06_clases_y_objetos/02_error_en_diccionario.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py cap06_clases_y_objetos/08_error_de_campo.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py cap06_clases_y_objetos/07_frozen.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 cap06_clases_y_objetos/02_error_en_diccionario.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cap06_clases_y_objetos/08_error_de_campo.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cap06_clases_y_objetos/07_frozen.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En cada salida, lee la última línea y anota el tipo de error y el nombre que menciona.</span></li><li><span>Anota, para cada uno, el número de línea de la última línea <code>File</code> que es de tu archivo y busca esa línea en el programa.</span></li><li><span>En <code>08_error_de_campo.py</code>, cambia <code>mnto=</code> por <code>monto=</code>, guarda y corre otra vez.</span></li></ol><p><b>Qué observar:</b> <code>02_</code> termina con <code>KeyError: 'mnto'</code>, que solo dice que la clave no existe; <code>08_</code>, con <code>TypeError: Gasto.__init__() got an unexpected keyword argument 'mnto'</code>, que dice qué constructor se llamó mal y con qué nombre; y <code>07_</code>, con <code>FrozenInstanceError: cannot assign to field 'monto'</code>, que dice qué campo no se puede cambiar. En el paso 3, el programa corre sin error y no imprime nada: crear un gasto bien escrito es silencioso.</p></div></section>
+<section><h2>Lo justo de herencia</h2><div class="prose"><p>Una clase puede <b>heredar</b> (<i>inherit</i>) de otra: parte de todo lo que la primera tiene y le agrega o le cambia algo. Se escribe poniendo la clase base entre paréntesis. En el registro, un gasto fijo, como el internet de cada mes, es un gasto con un dato más, la periodicidad. El programa <code>09_herencia.py</code> lo escribe sobre el mismo <code>dataclass</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">@dataclass(frozen=True)</span>
+<span class="ln">class Gasto:</span>
+<span class="ln">    fecha: date</span>
+<span class="ln">    descripcion: str</span>
+<span class="ln">    categoria: str</span>
+<span class="ln">    monto: Decimal</span>
+<span class="ln"></span>
+<span class="ln">    def resumen(self) -&gt; str:</span>
+<span class="ln">        return f"{self.descripcion}: {self.monto} USD"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@dataclass(frozen=True)</span>
+<span class="ln">class GastoFijo(Gasto):</span>
+<span class="ln">    cada: str = "mes"</span>
+<span class="ln"></span>
+<span class="ln">    def resumen(self) -&gt; str:</span>
+<span class="ln">        return super().resumen() + f" (cada {self.cada})"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>GastoFijo(Gasto)</code> tiene los cuatro campos de <code>Gasto</code> y uno más, <code>cada</code>, con un valor por defecto (los campos con valor por defecto van al final). Su método <code>resumen</code> <b>sustituye</b> al de <code>Gasto</code>, pero lo reutiliza con <code>super()</code>, que es «la clase de la que heredo»: llama al <code>resumen</code> original y le agrega algo.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Café: 3.20 USD</span>
+<span class="ln">Internet: 29.99 USD (cada mes)</span>
+<span class="ln">True False</span>
+<span class="ln">Gasto</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las dos últimas líneas muestran la regla de la herencia: <code>isinstance(internet, Gasto)</code> es <code>True</code>, porque un <code>GastoFijo</code> <b>es un</b> <code>Gasto</code>, y <code>isinstance(cafe, GastoFijo)</code> es <code>False</code>, porque al revés no. Cualquier código que sepa trabajar con gastos sabe trabajar con gastos fijos, y es esa la razón de ser de la herencia.</p></div><figure class="fig fig-esquema" id="06-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 396" style="min-width:740px" role="img" aria-label="Herencia. A la izquierda, la clase Gasto, con los campos fecha, descripcion, categoria y monto y el método resumen, y debajo la clase GastoFijo, que hereda de Gasto: tiene todo lo de Gasto, además el campo cada con valor mes, y un resumen ampliado con super. Una flecha de GastoFijo a Gasto dice es un. Un GastoFijo es un Gasto, pero un Gasto no es un GastoFijo. A la derecha, el mismo árbol en las excepciones del registro, que se ven en el capítulo 10: ErrorDeGasto con tres hijas, MontoInvalido, CategoriaDesconocida y FechaInvalida. Quien atrapa ErrorDeGasto atrapa las tres; quien atrapa solo MontoInvalido, solo esa.">
+<defs><marker id="p06f5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="p06f5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="p06f5-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="p06f5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">HERENCIA: UNA CLASE QUE PARTE DE OTRA («ES UN»)</text>
+<rect x="110" y="50" width="250" height="94" rx="10" class="c-tra"/>
+<text x="235" y="76" class="t t-b t-mono k-tra" text-anchor="middle">Gasto</text>
+<text x="235" y="98" class="t t-s" text-anchor="middle">fecha, descripcion,</text>
+<text x="235" y="114" class="t t-s" text-anchor="middle">categoria, monto</text>
+<text x="235" y="134" class="t t-s t-mono t-m" text-anchor="middle">resumen()</text>
+<path d="M235 220V148" class="ln s-tra" marker-end="url(#p06f5-c)"/>
+<text x="248" y="190" class="t t-s t-m">es un</text>
+<rect x="110" y="224" width="250" height="100" rx="10" class="c-apl"/>
+<text x="235" y="250" class="t t-b t-mono k-apl" text-anchor="middle">GastoFijo(Gasto)</text>
+<text x="235" y="272" class="t t-s" text-anchor="middle">todo lo de Gasto, y además:</text>
+<text x="235" y="290" class="t t-s t-mono" text-anchor="middle">cada = "mes"</text>
+<text x="235" y="310" class="t t-s t-mono t-m" text-anchor="middle">resumen() ampliado con super()</text>
+<text x="20" y="360" class="t t-s t-m">isinstance(internet, Gasto) es True: un GastoFijo es un Gasto.</text>
+<text x="20" y="378" class="t t-s t-m">isinstance(cafe, GastoFijo) es False: al revés no.</text>
+<text x="500" y="26" class="t t-xs t-m">EL MISMO ÁRBOL EN LAS EXCEPCIONES DEL REGISTRO (CAPÍTULO 10)</text>
+<rect x="560" y="50" width="250" height="40" rx="8" class="c-red"/>
+<text x="685" y="75" class="t t-b t-mono k-red" text-anchor="middle">ErrorDeGasto</text>
+<rect x="470" y="170" width="112" height="40" rx="8" class="caja"/>
+<text x="526.0" y="195" class="t t-s t-mono" text-anchor="middle">MontoInvalido</text>
+
+<path d="M526.0 168V130H685V94" class="ln" fill="none" marker-end="url(#p06f5-a)"/>
+<rect x="590" y="170" width="140" height="40" rx="8" class="caja"/>
+<text x="660.0" y="195" class="t t-s t-mono" text-anchor="middle">CategoriaDesconocida</text>
+
+<path d="M660.0 168V130H685V94" class="ln" fill="none" marker-end="url(#p06f5-a)"/>
+<rect x="740" y="170" width="130" height="40" rx="8" class="caja"/>
+<text x="805.0" y="195" class="t t-s t-mono" text-anchor="middle">FechaInvalida</text>
+
+<path d="M805.0 168V130H685V94" class="ln" fill="none" marker-end="url(#p06f5-a)"/>
+<text x="470" y="250" class="t t-s">Quien atrapa ErrorDeGasto atrapa las tres hijas.</text>
+<text x="470" y="270" class="t t-s">Quien atrapa solo MontoInvalido, solo esa.</text>
+<text x="470" y="300" class="t t-s t-m">Aquí la herencia no ahorra código:</text>
+<text x="470" y="318" class="t t-s t-m">ordena los errores en familias.</text>
+</svg></div><figcaption><b>Herencia: una clase que parte de otra.</b> A la izquierda, <code>Gasto</code> (con <code>fecha</code>, <code>descripcion</code>, <code>categoria</code>, <code>monto</code> y <code>resumen()</code>) y debajo <code>GastoFijo(Gasto)</code>, que tiene todo eso más el campo <code>cada</code> y un <code>resumen()</code> ampliado con <code>super()</code>; una flecha «es un» va de <code>GastoFijo</code> a <code>Gasto</code>. A la derecha, el mismo árbol en las excepciones del registro: <code>ErrorDeGasto</code> con tres hijas, <code>MontoInvalido</code>, <code>CategoriaDesconocida</code> y <code>FechaInvalida</code>, que se ven en el capítulo 10.</figcaption></figure><div class="prose"><p>Aquí se llega al límite de lo que este curso cuenta de herencia, a propósito. En Python se usa menos de lo que se espera de otros lenguajes. Su uso más frecuente, y el que verás en el capítulo 10, es ordenar los errores en familias: <code>ErrorDeGasto</code> es la clase madre y sus hijas son los errores concretos, de modo que quien atrapa la madre atrapa todas. Para casi todo lo demás, una <code>dataclass</code> simple y funciones que la reciben bastan. Si más adelante necesitas herencia múltiple, clases abstractas o patrones de diseño, el lugar es <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/05-patrones-gof.html" target="_blank" rel="noopener">Ingeniería de software</a>.</p></div><div class="ml"><b>En la práctica</b><p><b>Un tipo propio que cuida el dinero.</b> En los sistemas de facturación y contabilidad, un monto no es un número cualquiera: tiene una moneda, una cantidad exacta de decimales y reglas, como «nunca negativo» o «no se suma con otra moneda». Los equipos lo escriben como un tipo propio, a menudo una clase de datos inmutable, para que esas reglas se comprueben en un solo lugar en vez de repetirse en cada pantalla. Es la misma razón por la que el <code>Gasto</code> del proyecto usa <code>Decimal</code> y una <code>dataclass</code> congelada: lo que se arma mal falla al crearse, en el sitio donde nació el problema, y no cuarenta funciones después.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Modelar los datos del problema con tipos que tengan nombre.</b> Una <b>clase</b> es el molde y un <b>objeto</b> es una pieza hecha con él: <code>class Gasto</code> dice qué campos tiene un gasto y qué sabe hacer, y cada <code>Gasto(…)</code> es un objeto con sus propios datos. <code>__init__</code> pone los datos al crear, <code>self</code> es el objeto mismo y se escribe como primer parámetro de cada método. Los <b>atributos</b> guardan datos (<code>cafe.monto</code>) y los <b>métodos</b> hacen cosas (<code>cafe.es_del_mes(…)</code>). <code>__str__</code> es el texto para quien lee y <code>__repr__</code> el texto para quien programa. Los <b>métodos especiales</b> conectan tus objetos con el lenguaje: <code>__eq__</code> y <code>__lt__</code> para comparar, <code>__len__</code> y <code>__iter__</code> para contar y recorrer, <code>__add__</code> para sumar. El decorador <code>@dataclass</code> escribe <code>__init__</code>, <code>__repr__</code> y <code>__eq__</code> desde la lista de campos, y con <code>frozen=True</code> impide cambiar un objeto ya creado y permite usarlo en conjuntos. Y como los campos están declarados, un nombre mal escrito falla al crear el objeto, no tarde y lejos como en un diccionario. La herencia se usa poco en Python: la clase hija parte de la madre y es un caso de ella, como pasará con los errores del capítulo 10. En el capítulo siguiente repartes todo esto en archivos: módulos y paquetes.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre una clase y un objeto?</summary><p>La clase es el molde: dice qué campos y métodos tiene algo. El objeto es una pieza hecha con ese molde, con sus propios valores. De una clase salen tantos objetos como quieras.</p></details><details><summary>En <code>def es_del_mes(self, mes)</code>, ¿para qué sirve <code>self</code> y por qué no se pasa al llamar <code>cafe.es_del_mes("2026-12")</code>?</summary><p><code>self</code> es el objeto sobre el que se llama el método. Python lo pasa solo: pone como primer argumento el objeto que está a la izquierda del punto, <code>cafe</code>.</p></details><details><summary>Tienes <code>print(cafe)</code> y <code>print([cafe])</code>. ¿Qué método especial usa cada uno?</summary><p>El primero usa <code>__str__</code> (texto para quien lee). El segundo muestra el contenido de la lista con <code>__repr__</code> (texto para quien programa) de cada elemento.</p></details><details><summary>Dos gastos con los cuatro datos iguales dan <code>a == b</code> en <code>True</code> y <code>a is b</code> en <code>False</code>. ¿Por qué?</summary><p><code>==</code> pregunta si son iguales según <code>__eq__</code>, aquí comparando sus datos. <code>is</code> pregunta si son exactamente el mismo objeto en memoria, y son dos objetos distintos.</p></details><details><summary>¿Qué métodos escribe <code>@dataclass</code> por ti?</summary><p><code>__init__</code>, <code>__repr__</code> y <code>__eq__</code> (y, con <code>frozen=True</code>, también <code>__hash__</code> y un <code>__setattr__</code> que impide cambiar los campos).</p></details><details><summary>Escribes <code>Gasto(fecha=…, mnto=…)</code> con un dataclass. ¿Qué pasa, y por qué es mejor que con un diccionario?</summary><p>Falla al instante con <code>TypeError: … unexpected keyword argument 'mnto'</code>, en la línea donde se creó el objeto y con el nombre del campo equivocado. Un diccionario habría aceptado la clave mal escrita, y el error saldría más tarde o nunca.</p></details><details><summary>Si <code>GastoFijo</code> hereda de <code>Gasto</code>, ¿qué da <code>isinstance(internet, Gasto)</code> y qué <code>isinstance(cafe, GastoFijo)</code>?</summary><p><code>True</code> y <code>False</code>: un gasto fijo es un gasto, pero un gasto cualquiera no es un gasto fijo.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un decorador (<i>decorator</i>) y qué hace <code>@dataclass</code> con la clase que está debajo?<small>Pista: busca «PEP 318 decorators» y «qué es un decorador en Python».</small></li><li>Con <code>@property</code> también se puede definir un <i>setter</i>, que se ejecuta al asignar <code>objeto.mes = …</code>. ¿Cómo se escribe y por qué en Python no se usan getters y setters para todo, como en otros lenguajes?<small>Pista: busca «property setter Python» y «Python getters and setters unpythonic».</small></li><li>Python no hace cumplir las anotaciones de tipo al correr. ¿Cómo las revisa <code>mypy</code> antes de correr, y qué errores encuentra que una prueba no vería?<small>Pista: busca «mypy getting started».</small></li><li>¿Qué hace <code>slots=True</code> en un dataclass y cuándo conviene?<small>Pista: busca «dataclass slots Python 3.10».</small></li><li>¿Por qué un objeto con <code>__eq__</code> y sin <code>__hash__</code> no se puede meter en un conjunto?<small>Pista: busca «hashable Python __hash__ __eq__» y recuerda cómo funcionan las tablas hash en el curso de Algoritmos.</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/tutorial/classes.html" target="_blank" rel="noopener">Clases en el tutorial de Python <small>el capítulo oficial sobre clases, atributos, métodos y herencia, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/dataclasses.html" target="_blank" rel="noopener">El módulo dataclasses <small><code>@dataclass</code>, <code>field</code>, <code>replace</code> y todas las opciones, en español</small></a><a class="vid" href="https://docs.python.org/es/3/reference/datamodel.html#special-method-names" target="_blank" rel="noopener">Nombres de métodos especiales <small>la lista completa de los métodos con doble guion bajo, en español</small></a><a class="vid" href="https://peps.python.org/pep-0557/" target="_blank" rel="noopener">PEP 557: clases de datos <small>la propuesta que agregó <code>dataclass</code> en Python 3.7, en inglés</small></a><a class="vid" href="https://pythontutor.com/" target="_blank" rel="noopener">Python Tutor <small>dibuja las clases y los objetos como cajas con flechas mientras el programa corre, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-1"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const CLASE=[
+'from datetime import date',
+'from decimal import Decimal',
+'import json',
+'',
+'',
+'class Gasto:',
+'    def __init__(self, fecha, descripcion, categoria, monto):',
+'        self.fecha = fecha',
+'        self.descripcion = descripcion',
+'        self.categoria = categoria',
+'        self.monto = monto',
+'',
+'    def es_del_mes(self, mes):',
+'        return f"{self.fecha:%Y-%m}" == mes',
+'',
+''];
+  const INICIAL=[
+    {d:'Mercado',c:'comida',m:'45.10',f:'2026-12-01'},
+    {d:'Taxi',c:'transporte',m:'6.40',f:'2026-12-02'}
+  ];
+  let gastos,cambios,ultimoCambiado;
+  const MAX=6;
+  const nombre=i=>'g'+(i+1);
+  const lit=s=>JSON.stringify(s);
+  function programa(){
+    const L=CLASE.slice();
+    gastos.forEach((g,i)=>{const [a,mm,d]=g.f.split('-');L.push(nombre(i)+' = Gasto(date('+(+a)+', '+(+mm)+', '+(+d)+'), '+lit(g.d)+', '+lit(g.c)+', Decimal('+lit(g.m)+'))');});
+    cambios.forEach(c=>L.push(nombre(c.i)+'.monto = Decimal('+lit(c.m)+')'));
+    const vista=L.slice();
+    L.push('');
+    L.push('salida = []');
+    gastos.forEach((g,i)=>L.push('salida.append({"nombre": '+lit(nombre(i))+', "atributos": {k: str(v) for k, v in vars('+nombre(i)+').items()}, "diciembre": '+nombre(i)+'.es_del_mes("2026-12")})'));
+    L.push('print(json.dumps(salida))');
+    return {codigo:L.join('\n'),vista:vista.join('\n')};
+  }
+  function lleno(){
+    const q=$('.p06a-quien');q.innerHTML=gastos.map((g,i)=>'<option value="'+i+'">'+nombre(i)+'</option>').join('');
+    if(ultimoCambiado!==null&&ultimoCambiado<gastos.length)q.value=String(ultimoCambiado);
+  }
+  async function ejecutar(nuevo,cambiado){
+    const {codigo,vista}=programa();
+    $('.p06a-cod').textContent=vista;
+    $('.p06a-lectura').textContent='Ejecutando…';
+    try{
+      const r=await FP.correr(codigo,{},t=>{$('.p06a-lectura').textContent=t;});
+      if(r.error){$('.p06a-lectura').innerHTML='<span class="warn">Python dio un error:</span> '+FP.esc(r.error.mensaje)+'. Revisa la fecha (AAAA-MM-DD) y el monto.';return;}
+      const datos=JSON.parse(r.salida.trim().split('\n').pop());
+      $('.p06a-objs').innerHTML=datos.map((o,i)=>'<div class="p06a-obj'+(i===nuevo?' p06a-nuevo':'')+'"><h4>'+FP.esc(o.nombre)+'</h4><table>'+Object.keys(o.atributos).map(k=>'<tr><th>'+k+'</th><td'+(i===cambiado&&k==='monto'?' class="p06a-cambio"':'')+'>'+FP.esc(o.atributos[k])+'</td></tr>').join('')+'<tr><th>es_del_mes("2026-12")</th><td>'+(o.diciembre?'True':'False')+'</td></tr></table></div>').join('');
+      $('.p06a-lectura').innerHTML=cambiado!==null&&cambiado!==undefined
+        ?'<span class="ok">Cambiaste el monto de '+nombre(cambiado)+'.</span> Solo ese objeto cambió; los demás siguen con su propio monto, aunque salieron de la misma clase.'
+        :'<span class="ok">'+datos.length+' objetos de la misma clase.</span> Todos tienen los mismos cuatro atributos y los mismos métodos, pero cada uno guarda sus propios valores. Los atributos salen de <code>vars(objeto)</code>.';
+    }catch(e){$('.p06a-lectura').innerHTML='<span class="warn">No se pudo ejecutar.</span> '+FP.esc(e.message);}
+  }
+  function reiniciar(){
+    gastos=INICIAL.map(x=>({...x}));cambios=[];ultimoCambiado=null;lleno();
+    $('.p06a-cod').textContent=programa().vista;
+    $('.p06a-objs').innerHTML='<p class="hint">Todavía no se ejecutó nada. Pulsa «Crear gasto» o «Cambiar monto»: el programa de abajo se ejecuta en Python y aparecen las tarjetas.</p>';
+    $('.p06a-lectura').textContent='El programa ya tiene dos gastos, g1 y g2, creados con la clase Gasto. Crea uno más.';
+  }
+  $('.p06a-crear').addEventListener('click',()=>{
+    if(gastos.length>=MAX){$('.p06a-lectura').innerHTML='<span class="warn">En este laboratorio caben '+MAX+' gastos.</span> Pulsa «Empezar de nuevo».';return;}
+    const m=parseFloat($('.p06a-m').value),f=$('.p06a-f').value.trim(),d=$('.p06a-d').value.trim();
+    if(!isFinite(m)||m<=0){$('.p06a-lectura').innerHTML='<span class="warn">Escribe un monto mayor que cero.</span>';return;}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||isNaN(Date.parse(f))){$('.p06a-lectura').innerHTML='<span class="warn">La fecha debe ser AAAA-MM-DD, por ejemplo 2026-12-08.</span>';return;}
+    gastos.push({d:d||'Sin nombre',c:$('.p06a-c').value,m:m.toFixed(2),f});
+    lleno();ejecutar(gastos.length-1,null);
+  });
+  $('.p06a-cambiar').addEventListener('click',()=>{
+    const m=parseFloat($('.p06a-nuevo').value);
+    if(!isFinite(m)||m<=0){$('.p06a-lectura').innerHTML='<span class="warn">Escribe un monto mayor que cero.</span>';return;}
+    const i=+$('.p06a-quien').value;cambios.push({i,m:m.toFixed(2)});ultimoCambiado=i;ejecutar(null,i);
+  });
+  $('.p06a-reset').addEventListener('click',reiniciar);
+  reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-2"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  function dic(caso){
+    const k=caso==='ninguno'?'monto':'mnto';
+    const L=[
+'def total(gastos):',
+'    suma = 0',
+'    for g in gastos:',
+'        suma += g["monto"]',
+'    return suma',
+'',
+'',
+'gastos = []',
+'gastos.append({"fecha": "2026-12-01", "descripcion": "Mercado", "categoria": "comida", "monto": 45.10})'];
+    if(caso==='crear')L.push('gastos.append({"fecha": "2026-12-02", "descripcion": "Taxi", "categoria": "transporte", "mnto": 6.40})');
+    else L.push('gastos.append({"fecha": "2026-12-02", "descripcion": "Taxi", "categoria": "transporte", "monto": 6.40})');
+    L.push('print("Gastos cargados:", len(gastos))');
+    if(caso==='cambiar')L.push('gastos[0]["mnto"] = 56.40   # corrige el mercado');
+    L.push('print("Total:", round(total(gastos), 2))');
+    return {lineas:L,ojo:caso==="crear"?[10]:caso==="cambiar"?[12]:[]};
+  }
+  function dc(caso){
+    const L=[
+'from dataclasses import dataclass, replace',
+'from datetime import date',
+'',
+'',
+'@dataclass(frozen=True)',
+'class Gasto:',
+'    fecha: date',
+'    descripcion: str',
+'    categoria: str',
+'    monto: float',
+'',
+'',
+'def total(gastos):',
+'    suma = 0',
+'    for g in gastos:',
+'        suma += g.monto',
+'    return suma',
+'',
+'',
+'gastos = []',
+'gastos.append(Gasto(date(2026, 12, 1), "Mercado", "comida", 45.10))'];
+    if(caso==='crear')L.push('gastos.append(Gasto(date(2026, 12, 2), "Taxi", "transporte", mnto=6.40))');
+    else L.push('gastos.append(Gasto(date(2026, 12, 2), "Taxi", "transporte", 6.40))');
+    L.push('print("Gastos cargados:", len(gastos))');
+    if(caso==='cambiar')L.push('gastos[0] = replace(gastos[0], mnto=56.40)   # corrige el mercado');
+    L.push('print("Total:", round(total(gastos), 2))');
+    return {lineas:L,ojo:caso==='crear'?[22]:caso==='cambiar'?[24]:[]};
+  }
+  function dibujar(sel,d,mal){
+    const cont=$(sel);cont.innerHTML=d.lineas.map((l,i)=>'<li'+(mal===i+1?' class="p06b-mal"':d.ojo.includes(i+1)?' class="p06b-ojo"':'')+'><code>'+(FP.esc(l)||' ')+'</code></li>').join('');
+    const m=cont.querySelector('.p06b-mal');if(m)cont.scrollTop=Math.max(0,m.offsetTop-cont.clientHeight/2);
+  }
+  function mostrar(caso){dibujar('.p06b-cod1',dic(caso),null);dibujar('.p06b-cod2',dc(caso),null);}
+  $('.p06b-caso').addEventListener('change',()=>{mostrar($('.p06b-caso').value);$('.p06b-sal1').textContent='(todavía no se ejecutó)';$('.p06b-sal2').textContent='(todavía no se ejecutó)';});
+  mostrar('crear');
+  $('.p06b-correr').addEventListener('click',async()=>{
+    const caso=$('.p06b-caso').value,a=dic(caso),b=dc(caso),btn=$('.p06b-correr'),est=$('.p06b-estado');
+    btn.disabled=true;est.textContent='Ejecutando…';
+    try{
+      const r1=await FP.correr(a.lineas.join('\n'),{},t=>{est.textContent=t;});
+      const r2=await FP.correr(b.lineas.join('\n'),{});
+      dibujar('.p06b-cod1',a,r1.error?r1.error.linea:null);dibujar('.p06b-cod2',b,r2.error?r2.error.linea:null);
+      const f=r=>FP.esc(r.salida)+(r.error?'<span class="p06b-err">'+FP.esc(r.error.tipo+': '+r.error.mensaje)+(r.error.linea?'  (línea '+r.error.linea+')':'')+'</span>':'');
+      $('.p06b-sal1').innerHTML=f(r1);$('.p06b-sal2').innerHTML=f(r2);
+      let txt;
+      if(caso==='crear')txt='<span class="ok">Con el dataclass, el error aparece al crear el gasto</span> (línea '+(r2.error?r2.error.linea:'?')+', tras '+r2.pasos+' líneas ejecutadas) y el mensaje nombra el campo que no existe. El diccionario aceptó el gasto mal armado y falló recién al sumar (línea '+(r1.error?r1.error.linea:'?')+', tras '+r1.pasos+' líneas), lejos del descuido, y su <code>KeyError</code> nombra la clave correcta, <code>monto</code>, así que no ayuda a encontrar la mal escrita.';
+      else if(caso==='cambiar')txt='<span class="warn">El diccionario no se quejó, pero el total está mal.</span> Escribir <code>gastos[0]["mnto"]</code> creó un campo nuevo en lugar de corregir el monto: el programa terminó sin error y dio '+FP.esc((/Total: (\S+)/.exec(r1.salida)||[0,'?'])[1])+' en lugar de 62,8. El dataclass falló en la línea '+(r2.error?r2.error.linea:'?')+' con un <code>TypeError</code>: el descuido no pasó desapercibido.';
+      else txt='<span class="ok">Sin descuidos, los dos dan 51,5.</span> La diferencia no está en lo que calculan, sino en qué tanto ayudan cuando alguien se equivoca. Cambia el caso y vuelve a ejecutar.';
+      $('.p06b-lectura').innerHTML=txt;
+      est.textContent='Listo.';
+    }catch(e){est.textContent=e.message;}
+    finally{btn.disabled=false;}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1613 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Valores, tipos y cadenas · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="valores-tipos-y-cadenas">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 11</span><h1>Valores, tipos y cadenas en Python</h1><p class="lede">El registro de gastos guarda dos clases de datos: montos, que son números, y descripciones, que son texto. Este capítulo enseña cómo los trata Python. Un entero puede tener los dígitos que quieras, pero 0.1 + 0.2 no da 0.3, y por eso el dinero se guarda con Decimal. Todo valor es un objeto, y una variable no es una caja sino una etiqueta que apunta a él. Una línea de texto como 2026-12-07,Café,comida,3.20 se parte, se corta con rebanadas y se convierte en un monto, y el reporte se escribe con f-strings. Y verás por qué una cadena nunca se modifica: cada operación crea una nueva.</p><p class="descargas"><a href="02-valores-tipos-y-cadenas.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>En el capítulo 1 los gastos eran una lista de montos que ya venían como números. En un registro de verdad no es así: los datos llegan como <b>texto</b>, una línea por gasto, y hay que convertirlos a números antes de sumarlos y volver a darles formato al mostrarlos. Este capítulo resuelve ese viaje: de la línea <code>"2026-12-07,Café,comida,3.20"</code> al monto <code>3,20 USD</code> en un reporte. Para eso hace falta entender bien los materiales de Python: sus números, sus cadenas y la idea de que todo es un objeto.</p><p>Las ideas generales de las variables y los tipos están en <a href="https://aaramirez.github.io/fundamentos-programacion/03-valores-y-variables.html" target="_blank" rel="noopener">Fundamentos de programación</a>. Aquí se ve lo propio de Python.</p></div></section>
+<section><h2>Números: <code>int</code> sin límite de tamaño y <code>float</code>, división entera, resto y potencia</h2><div class="prose"><p>Python tiene dos tipos de número que usarás todo el tiempo. El <b>entero</b> (<code>int</code>, de <i>integer</i>) es un número sin parte decimal. A diferencia de otros lenguajes, <b>no tiene un tamaño máximo</b>: crece mientras haya memoria.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">print(2 ** 100)</span>
+<span class="ln">print(1_000_000 + 1)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">1267650600228229401496703205376</span>
+<span class="ln">1000001</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El primer número tiene 31 dígitos, y Python lo calcula sin trucos. En lenguajes con enteros de tamaño fijo (de 32 o 64 bits) esa cuenta se desborda y da una respuesta equivocada o un error. Los guiones bajos de <code>1_000_000</code> no cuentan: son solo para que el ojo separe los miles.</p><p>El <b>decimal</b> de Python se llama <code>float</code> (de <i>floating point</i>, «punto flotante»): el número con parte decimal, que se escribe con punto, <code>45.10</code>. Un <code>float</code> ocupa 64 bits y guarda unos 15 a 17 dígitos significativos. La sección siguiente explica sus límites.</p><p>Las operaciones son las de siempre, con tres que conviene conocer:</p><div class="tbl"><table><thead><tr><th>Operador</th><th>Qué hace</th><th>Ejemplo</th><th>Da</th></tr></thead><tbody><tr><td><code>+</code> <code>-</code> <code>*</code></td><td>suma, resta, multiplicación</td><td><code>6.40 + 3.20</code></td><td><code>9.600000000000001</code></td></tr><tr><td><code>/</code></td><td>división, <b>siempre <code>float</code></b></td><td><code>10 / 4</code></td><td><code>2.5</code></td></tr><tr><td><code>//</code></td><td><b>división entera</b>: cuántas veces cabe</td><td><code>10 // 4</code></td><td><code>2</code></td></tr><tr><td><code>%</code></td><td><b>resto</b> de la división</td><td><code>10 % 4</code></td><td><code>2</code></td></tr><tr><td><code>**</code></td><td>potencia</td><td><code>2 ** 10</code></td><td><code>1024</code></td></tr></tbody></table></div></div><div class="analogia"><b>Imagínalo así</b><p>Tres amigas se reparten una cuenta de 45,10 USD. Cada una pone una cantidad entera de centavos, y sobra lo que no se puede repartir. «Cuántos centavos le toca a cada una» es la división entera; «cuántos sobran» es el resto. La función <code>divmod</code> da las dos respuestas de una vez.</p></div><div class="prose"><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">centavos = 4510</span>
+<span class="ln">print(divmod(centavos, 3))</span>
+<span class="ln">print(-7 // 2, -7 % 2)</span>
+<span class="ln">print(round(2.5), round(3.5))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">(1503, 1)</span>
+<span class="ln">-4 1</span>
+<span class="ln">2 4</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Entre tres personas, 45,10 USD son 4.510 centavos: a cada una le tocan 1.503 centavos (15,03 USD) y sobra 1. Con números negativos, <code>//</code> redondea hacia abajo, no hacia cero: <code>-7 // 2</code> es <code>-4</code>, y el resto <code>-7 % 2</code> es <code>1</code>, de modo que siempre se cumple <code>a == (a // b) * b + a % b</code>. Y <code>round</code> redondea los empates al número par más cercano: 2,5 da 2, y 3,5 da 4. Esa regla evita que los redondeos inclinen los totales siempre hacia arriba. Estos cálculos están en <code>cap02_valores_tipos_y_cadenas/01_numeros.py</code>.</p><p>Un detalle útil: guardar el dinero en <b>centavos enteros</b> es una técnica clásica para esquivar los problemas de la sección siguiente. En este curso usaremos otra, <code>Decimal</code>, que escribe el monto tal cual se lee.</p><h3>En otros lenguajes</h3><p>JavaScript tiene un solo tipo de número, un <code>float</code> de 64 bits, y por eso los enteros grandes pierden precisión; para tener enteros sin límite usa otro tipo, <code>BigInt</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">console.log(2 ** 100);    // 1.2676506002282294e+30</span>
+<span class="ln">console.log(2n ** 100n);  // 1267650600228229401496703205376n</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En Python, el <code>int</code> normal ya es de tamaño ilimitado, y el operador <code>//</code> hace la división entera que en JavaScript hay que escribir con <code>Math.floor(a / b)</code>.</p></div></section>
+<section><h2>Por qué <code>0.1 + 0.2</code> no da exactamente <code>0.3</code>, y <code>decimal</code> para el dinero</h2><div class="prose"><p>Prueba esto, en cualquier editor de Python:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">print(0.1 + 0.2)</span>
+<span class="ln">print(0.1 + 0.2 == 0.3)</span>
+<span class="ln">print(42.30 + 38.65)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">0.30000000000000004</span>
+<span class="ln">False</span>
+<span class="ln">80.94999999999999</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>No es un error de Python: es la forma en que los computadores guardan los decimales, y le pasa a casi todos los lenguajes (JavaScript da el mismo <code>0.30000000000000004</code>). La última línea es del registro: los dos mercados de noviembre, 42,30 y 38,65 USD, suman 80,95 USD, y el <code>float</code> dice <code>80.94999999999999</code>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Intenta escribir un tercio en decimales: 0,333333… no termina nunca, y en un papel tienes que cortarlo en algún lugar. Una computadora guarda los números en <b>binario</b> (<i>binary</i>, base 2), y en binario el número 0,1 pasa lo mismo que el tercio en decimal: se escribiría 0,000110011001100… sin fin. Como el <code>float</code> tiene un espacio finito (53 dígitos binarios), guarda el número más cercano que cabe, que es casi 0,1 pero no exacto.</p></div><figure class="fig fig-esquema" id="02-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:760px" role="img" aria-label="Por qué 0.1 más 0.2 no da 0.3. A la izquierda, una recta numérica ampliada cerca de 0,3 con cuatro marcas, que son los únicos valores que un float puede guardar: 0.29999999999999993, 0.29999999999999999 (la marca donde se guarda 0.3), 0.30000000000000004 (donde cae la suma de 0.1 y 0.2) y 0.30000000000000010. El 0,3 exacto cae entre la segunda y la tercera marca, más cerca de la segunda, y el float guarda esa. La suma de 0.1 y 0.2 cae en la tercera marca, y por eso el programa muestra 0.30000000000000004 y la comparación con 0.3 da False. A la derecha, con Decimal, el 0,1 y el 0,2 se guardan tal como se escriben, la suma da exactamente 0.3 y la comparación da True.">
+<defs><marker id="f02d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f02d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">FLOAT: SOLO EXISTEN ALGUNOS NÚMEROS</text>
+<rect x="20" y="40" width="580" height="320" rx="10" class="caja"/>
+<text x="36" y="66" class="t t-b">float (binario): zoom cerca de 0,3</text>
+<path d="M40 170H570" class="ln" style="stroke-width:2.5"/>
+<g>
+<path d="M90 160v20M230 160v20M370 160v20M510 160v20" class="ln" style="stroke-width:2.5"/>
+<text x="90" y="204" class="t t-s t-mono" text-anchor="middle">0.29999999999999993</text>
+<text x="230" y="204" class="t t-s t-mono k-enl t-b" text-anchor="middle">0.29999999999999999</text>
+<text x="370" y="204" class="t t-s t-mono k-warm t-b" text-anchor="middle">0.30000000000000004</text>
+<text x="510" y="204" class="t t-s t-mono" text-anchor="middle">0.30000000000000010</text>
+</g>
+<circle cx="258" cy="170" r="6" class="c-red"/>
+<path d="M258 150V112" class="ln s-red" style="stroke-width:1.6" marker-end="url(#f02d1-a)"/>
+<text x="258" y="100" class="t t-s k-red t-b" text-anchor="middle">0,3 exacto: no es una marca</text>
+<path d="M230 224V262" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#f02d1-a)"/>
+<text x="230" y="280" class="t t-s t-b" text-anchor="middle">0.3 se guarda aquí</text>
+<path d="M370 224V262" class="ln" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f02d1-w)"/>
+<text x="370" y="280" class="t t-s t-b k-warm" text-anchor="middle">0.1 + 0.2 cae aquí</text>
+<text x="300" y="318" class="t t-s" text-anchor="middle">son dos marcas distintas: 0.1 + 0.2 == 0.3  →  False</text>
+<text x="36" y="344" class="t t-xs t-m">LAS MARCAS ESTÁN A UNA DISTANCIA DE 0,00000000000000005551 (UN PASO DEL FLOAT)</text>
+<rect x="620" y="40" width="260" height="320" rx="10" class="c-enl" style="fill-opacity:.4"/>
+<text x="636" y="66" class="t t-b k-enl">Decimal (base diez)</text>
+<g class="t t-s t-mono">
+<text x="636" y="116">Decimal("0.1")</text>
+<text x="636" y="140" class="t-m">guarda 0,1 tal cual</text>
+<text x="636" y="176">Decimal("0.2")</text>
+<text x="636" y="200" class="t-m">guarda 0,2 tal cual</text>
+</g>
+<path d="M636 220h226" class="ln"/>
+<text x="636" y="248" class="t t-s t-mono t-b">suma  →  0.3</text>
+<text x="636" y="274" class="t t-s t-mono">== Decimal("0.3")  →  True</text>
+<text x="636" y="316" class="t t-s">Por eso el dinero</text>
+<text x="636" y="334" class="t t-s">se guarda con Decimal.</text>
+</svg></div><figcaption><b>Lo que <code>0.1</code> guarda de verdad.</b> Arriba, una recta numérica con la zona cercana a 0,1 ampliada. Los números que un <code>float</code> puede guardar son marcas separadas; 0,1 cae entre dos marcas, y el <code>float</code> guarda la más cercana, <code>0.1000000000000000055511151231257827…</code>, un poco más grande. Abajo, la suma: <code>0.1</code> guarda un poco de más, <code>0.2</code> también, y su suma, <code>0.30000000000000004</code>, queda en una marca distinta de la que guarda <code>0.3</code>, así que <code>==</code> dice <code>False</code>. A la derecha, <code>Decimal("0.1")</code> guarda el 0,1 escrito en decimal, y la suma da <code>0.3</code> exacto.</figcaption></figure><div class="prose"><p>Puedes ver el valor que guarda un <code>float</code> si lo conviertes a <code>Decimal</code>, el tipo de Python para los decimales exactos. Está en el módulo <code>decimal</code>, que viene con Python y se trae con <code>import</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from decimal import Decimal</span>
+<span class="ln"></span>
+<span class="ln">print(Decimal(0.1))</span>
+<span class="ln">print(Decimal("0.1") + Decimal("0.2"))</span>
+<span class="ln">print(Decimal("42.30") + Decimal("38.65"))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">0.1000000000000000055511151231257827021181583404541015625</span>
+<span class="ln">0.3</span>
+<span class="ln">80.95</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Un <code>Decimal</code> guarda el número <b>como lo escribes</b>, en base diez, y por eso 42,30 + 38,65 da exactamente 80,95. Tres cosas para usarlo bien:</p><ul><li>Se crea <b>desde un texto</b>: <code>Decimal("42.30")</code>. Si lo creas desde un <code>float</code>, como en la primera línea, copias el error: <code>Decimal(0.1)</code> es el 0,1 inexacto de arriba.</li><li>No se mezcla con <code>float</code>: <code>Decimal("1.1") + 1.1</code> da <code>TypeError: unsupported operand type(s) for +: 'decimal.Decimal' and 'float'</code>. Python te obliga a decidir. Sí se mezcla con <code>int</code>.</li><li>Conserva los ceros: <code>Decimal("45.10")</code> se muestra como <code>45.10</code>, con los dos decimales que escribiste.</li></ul><p>Por eso, desde el capítulo 6, el registro de gastos guarda cada monto como <code>Decimal</code>. La diferencia se nota en el total de los doce gastos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos = ["42.30", "25.00", "31.75", "8.90", "12.00", "38.65",</span>
+<span class="ln">          "29.99", "45.10", "6.40", "14.20", "18.50", "3.20"]</span>
+<span class="ln">total_float, total_decimal = 0.0, Decimal("0")</span>
+<span class="ln">for monto in gastos:</span>
+<span class="ln">    total_float += float(monto)</span>
+<span class="ln">    total_decimal += Decimal(monto)</span>
+<span class="ln">print(total_float, total_decimal)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">275.98999999999995 275.99</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los dos mercados de noviembre son solo una muestra: sumando los doce, el <code>float</code> arrastra una pequeña diferencia, y el <code>Decimal</code> da 275,99 USD, la cifra correcta. (Python 3.12 cambió <code>sum()</code> para que compense parte de ese error, así que <code>sum</code> de esos mismos montos convertidos a <code>float</code> ya da <code>275.99</code>, pero un bucle como el de arriba no. No conviene depender de eso: el resultado cambia con la versión.)</p><p>El <code>float</code> sigue siendo la elección correcta para mediciones y cálculos científicos, donde un error de una parte en mil billones no importa. Para dinero, que se cuenta en centavos exactos, se usa <code>Decimal</code>. Si comparas <code>float</code> entre sí, usa <code>math.isclose(a, b)</code> en lugar de <code>==</code>. Hay un caso más que muestra la diferencia: <code>round(2.675, 2)</code> da <code>2.67</code> con <code>float</code>, porque 2,675 no existe exacto en binario y el número guardado es un poco menor; <code>round(Decimal("2.675"), 2)</code> da <code>Decimal('2.68')</code>, porque el redondeo al par más cercano mira el 2,675 tal cual lo escribiste.</p></div></section>
+<section><h2>Todo es un objeto: variables como etiquetas, <code>type()</code> e <code>id()</code></h2><div class="prose"><p>En Python <b>todo valor es un objeto</b> (<i>object</i>): el número <code>45.10</code>, la cadena <code>"Café"</code>, la lista de gastos y hasta las funciones. Cada objeto tiene un <b>tipo</b> (<i>type</i>) que dice qué es y qué se puede hacer con él, y un <b>valor</b>. La función <code>type()</code> dice el tipo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">monto = 45.10</span>
+<span class="ln">print(type(monto), type(7), type("Café"), type(True), type(None))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;class 'float'&gt; &lt;class 'int'&gt; &lt;class 'str'&gt; &lt;class 'bool'&gt; &lt;class 'NoneType'&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>str</code> es el tipo de las cadenas (de <i>string</i>), <code>bool</code> (<i>boolean</i>, «booleano») el de <code>True</code> y <code>False</code>, y <code>NoneType</code> el de <code>None</code>. Como todo es un objeto, hasta un número tiene <b>métodos</b> (<i>methods</i>), funciones que viven dentro de él y se llaman con un punto: <code>(45.10).is_integer()</code> pregunta si el <code>float</code> es un entero, y da <code>False</code>.</p><p>Lo más importante de esta sección es lo que significa una <b>variable</b>. En lenguajes como C, una variable es una caja que guarda el valor. En Python, una variable es una <b>etiqueta</b> (<i>name</i>, o <i>label</i>) que se pega a un objeto. El objeto vive por su cuenta, y la etiqueta solo dice dónde encontrarlo. Una asignación, <code>b = a</code>, no copia el objeto: pega <b>otra etiqueta</b> al mismo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un frasco de la despensa con dos etiquetas: «azúcar» y «para el café». Es el mismo frasco. Si alguien vacía el frasco, vacía el de las dos etiquetas. Y si despegas «para el café» y la pegas a otro frasco, el de azúcar no se mueve.</p></div><div class="prose"><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">a = 7</span>
+<span class="ln">b = a</span>
+<span class="ln">print(a is b)</span>
+<span class="ln">b = b + 1</span>
+<span class="ln">print(a, b, a is b)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">True</span>
+<span class="ln">7 8 False</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>a is b</code> pregunta si las dos etiquetas están en <b>el mismo objeto</b>; es distinto de <code>a == b</code>, que pregunta si <b>valen lo mismo</b>. Después de <code>b = a</code>, <code>is</code> da <code>True</code>. La línea <code>b = b + 1</code> calcula un objeto nuevo, el 8, y pega <code>b</code> a él; el 7 y la etiqueta <code>a</code> no se enteran. La función <code>id()</code> da un número que identifica a cada objeto mientras existe (en CPython es su dirección en memoria), y por eso <code>a is b</code> equivale a <code>id(a) == id(b)</code>. El número cambia de una ejecución a otra, así que el texto no lo muestra: lo que sirve es la comparación.</p></div><figure class="fig fig-esquema" id="02-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:760px" role="img" aria-label="Variables como etiquetas. Tres paneles. Primero, después de a igual 7 y b igual a: las etiquetas a y b apuntan, con flechas, al mismo objeto, un int de valor 7. Segundo, después de b igual b más 1: a sigue apuntando al objeto 7 y b apunta a un objeto nuevo, un int de valor 8. Tercero, con una lista: x igual a lista con 45.1 y 6.4, y igual x; las etiquetas x e y apuntan al mismo objeto list, y después de y.append de 3.20 el objeto list tiene 45.1, 6.4 y 3.2, visible desde las dos etiquetas.">
+<defs><marker id="f02d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UNA VARIABLE ES UNA ETIQUETA, NO UNA CAJA</text>
+<g>
+<rect x="20" y="44" width="270" height="260" rx="10" class="caja"/>
+<text x="36" y="68" class="t t-s t-mono t-b">a = 7   b = a</text>
+<rect x="40" y="100" width="56" height="30" rx="15" class="c-red"/><text x="68" y="120" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="40" y="190" width="56" height="30" rx="15" class="c-red"/><text x="68" y="210" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="190" y="136" width="84" height="54" rx="8" class="c-apl"/>
+<text x="232" y="158" class="t t-xs t-m" text-anchor="middle">int</text><text x="232" y="180" class="t t-b t-mono" text-anchor="middle">7</text>
+<path d="M98 115C150 115 150 150 188 156" class="ln" marker-end="url(#f02d2-a)"/>
+<path d="M98 205C150 205 150 176 188 170" class="ln" marker-end="url(#f02d2-a)"/>
+<text x="155" y="256" class="t t-s" text-anchor="middle">dos etiquetas, un objeto</text>
+<text x="155" y="276" class="t t-s t-mono">a is b  →  True</text>
+</g>
+<g>
+<rect x="310" y="44" width="270" height="260" rx="10" class="caja"/>
+<text x="326" y="68" class="t t-s t-mono t-b">b = b + 1</text>
+<rect x="330" y="100" width="56" height="30" rx="15" class="c-red"/><text x="358" y="120" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="330" y="190" width="56" height="30" rx="15" class="c-red"/><text x="358" y="210" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="480" y="96" width="84" height="54" rx="8" class="c-apl"/>
+<text x="522" y="118" class="t t-xs t-m" text-anchor="middle">int</text><text x="522" y="140" class="t t-b t-mono" text-anchor="middle">7</text>
+<rect x="480" y="176" width="84" height="54" rx="8" class="c-enl"/>
+<text x="522" y="198" class="t t-xs t-m" text-anchor="middle">int (nuevo)</text><text x="522" y="220" class="t t-b t-mono" text-anchor="middle">8</text>
+<path d="M388 115H478" class="ln" marker-end="url(#f02d2-a)"/>
+<path d="M388 205H478" class="ln" marker-end="url(#f02d2-a)"/>
+<text x="445" y="256" class="t t-s" text-anchor="middle">b se movió a un objeto nuevo</text>
+<text x="445" y="276" class="t t-s t-mono">a is b  →  False</text>
+</g>
+<g>
+<rect x="600" y="44" width="280" height="260" rx="10" class="caja"/>
+<text x="616" y="68" class="t t-s t-mono t-b">y = x   y.append(3.20)</text>
+<rect x="620" y="100" width="56" height="30" rx="15" class="c-red"/><text x="648" y="120" class="t t-mono t-b" text-anchor="middle">x</text>
+<rect x="620" y="190" width="56" height="30" rx="15" class="c-red"/><text x="648" y="210" class="t t-mono t-b" text-anchor="middle">y</text>
+<rect x="730" y="126" width="140" height="64" rx="8" class="c-tra"/>
+<text x="800" y="146" class="t t-xs t-m" text-anchor="middle">list (cambió)</text><text x="800" y="170" class="t t-s t-b t-mono" text-anchor="middle">[45.1, 6.4, 3.2]</text>
+<path d="M678 115C710 115 710 148 728 152" class="ln" marker-end="url(#f02d2-a)"/>
+<path d="M678 205C710 205 710 170 728 166" class="ln" marker-end="url(#f02d2-a)"/>
+<text x="740" y="256" class="t t-s" text-anchor="middle">el mismo objeto cambió:</text>
+<text x="740" y="276" class="t t-s" text-anchor="middle">se ve desde x y desde y</text>
+</g>
+<text x="20" y="338" class="t t-s t-m">Los números y las cadenas no cambian por dentro; las listas sí (capítulo 3).</text>
+</svg></div><figcaption><b>Variables como etiquetas.</b> Dos paneles. Antes de <code>b = b + 1</code>: las etiquetas <code>a</code> y <code>b</code> apuntan, con flechas, al mismo objeto, un <code>int</code> de valor 7. Después de <code>b = b + 1</code>: <code>a</code> sigue apuntando al objeto 7 y <code>b</code> apunta a un objeto nuevo, un <code>int</code> de valor 8. Debajo, un tercer panel con una lista: <code>x</code> e <code>y</code> apuntan al mismo objeto <code>list</code>, y al agregarle un elemento con <code>y.append(3.20)</code> se ve cambiado desde las dos etiquetas.</figcaption></figure><div class="prose"><p>Por qué importa: con números y cadenas, que no se pueden cambiar por dentro, dos etiquetas en el mismo objeto no dan problemas. Con las listas, que sí cambian, sí: si <code>y = x</code> y cambias <code>y</code>, también cambia <code>x</code>. El <a href="https://aaramirez.github.io/programacion-python/03-listas-y-tuplas.html" target="_blank" rel="noopener">capítulo 3</a> lo trata con el nombre «copiar frente a compartir». Cómo se ligan los nombres a los valores en los lenguajes en general está en <a href="https://aaramirez.github.io/lenguajes-de-programacion/04-ligaduras-y-alcance.html" target="_blank" rel="noopener">Lenguajes de programación</a>.</p><p>Python además es de <b>tipado dinámico</b> (<i>dynamic typing</i>): el tipo pertenece al objeto, no a la etiqueta. La misma etiqueta puede apuntar, en momentos distintos, a un <code>int</code> y a una cadena, y Python no se queja hasta que haces algo que ese objeto no sabe hacer, como <code>"2" + 2</code>. Para preguntar el tipo en un programa se usa <code>isinstance(monto, float)</code>, que da <code>True</code> o <code>False</code>. Los sistemas de tipos en general están en <a href="https://aaramirez.github.io/lenguajes-de-programacion/09-sistemas-de-tipos.html" target="_blank" rel="noopener">Lenguajes de programación</a>. El programa de esta sección es <code>cap02_valores_tipos_y_cadenas/03_etiquetas.py</code>.</p></div><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Visualizador de etiquetas: ejecuta línea por línea y mira a qué objeto apunta cada nombre</h3></div><p class="hint">Elige uno de los cuatro programas y avanza con «Siguiente línea». A la izquierda, el código con la línea que se acaba de ejecutar; en el centro, las etiquetas (los nombres) y a la derecha los objetos, unidos por flechas. Mira qué pasa con <code>b = b + 1</code> frente a <code>y.append(3.20)</code>: en uno nace un objeto nuevo y en el otro cambia el mismo objeto. Abajo, un editor con el mismo programa y una línea final que pregunta <code>is</code> en Python de verdad.</p><style>
+[id="02-lab-1"] .p02a-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:start}
+[id="02-lab-1"] .p02a-codigo{margin:0;padding:6px 0;list-style:none;border:1px solid var(--line);border-radius:8px;background:var(--card);counter-reset:l}
+[id="02-lab-1"] .p02a-codigo li{padding:3px 10px 3px 8px;font:500 .85rem/1.5 var(--f-mono);color:var(--muted);border-left:4px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere}
+[id="02-lab-1"] .p02a-codigo li.p02a-hecha{color:var(--ink)}
+[id="02-lab-1"] .p02a-codigo li.p02a-ahora{background:var(--accent-soft);border-left-color:var(--accent);color:var(--ink)}
+[id="02-lab-1"] .p02a-lienzo{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px;min-width:0}
+[id="02-lab-1"] .p02a-lienzo svg{display:block;width:100%;height:auto}
+[id="02-lab-1"] .p02a-nom{fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.5}
+[id="02-lab-1"] .p02a-ob{fill:var(--c-apl-s);stroke:var(--c-apl);stroke-width:1.5}
+[id="02-lab-1"] .p02a-ob.p02a-float{fill:var(--c-fis-s);stroke:var(--c-fis)}
+[id="02-lab-1"] .p02a-ob.p02a-str{fill:var(--c-tra-s);stroke:var(--c-tra)}
+[id="02-lab-1"] .p02a-ob.p02a-list{fill:var(--c-red-s);stroke:var(--c-red)}
+[id="02-lab-1"] .p02a-ob.p02a-nuevo{stroke:var(--c-enl);stroke-width:3}
+[id="02-lab-1"] .p02a-ob.p02a-cambio{stroke:var(--warm);stroke-width:3}
+[id="02-lab-1"] .p02a-flecha{fill:none;stroke:var(--muted);stroke-width:1.6}
+[id="02-lab-1"] .p02a-txt{font:700 13px var(--f-mono);fill:var(--ink)}
+[id="02-lab-1"] .p02a-tip{font:700 10px var(--f-display);fill:var(--muted);letter-spacing:.05em}
+[id="02-lab-1"] .p02a-cap{font:600 11px var(--f-display);fill:var(--muted)}
+[id="02-lab-1"] .p02a-sel select{font:500 .9rem var(--f-display);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="02-lab-1"] .p02a-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
+@media (max-width:620px){[id="02-lab-1"] .p02a-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="ctls p02a-sel">
+  <label class="ctl">Programa <select class="p02a-prog" aria-label="Elige el programa"></select></label>
+</div>
+<div class="p02a-grid">
+  <ol class="p02a-codigo" aria-label="El programa, línea por línea"></ol>
+  <div class="p02a-lienzo"><svg class="p02a-svg" role="img" aria-label="Etiquetas a la izquierda, objetos a la derecha, unidos por flechas"></svg></div>
+</div>
+<div class="btns">
+  <button type="button" class="primary p02a-sig">Siguiente línea ▶</button>
+  <button type="button" class="p02a-ant">◀ Anterior</button>
+  <button type="button" class="p02a-ini">Desde el principio</button>
+</div>
+<div class="readout texto" aria-live="polite"><span class="p02a-lectura"></span></div>
+<p class="p02a-t">El mismo programa, en Python de verdad</p>
+<div class="p02a-ed"></div>
+<div class="readout texto" aria-live="polite"><span class="p02a-lectura2">Pulsa «Ejecutar»: la última línea pregunta, en Python, si las dos etiquetas apuntan al mismo objeto.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Compara <code>float</code> y <code>Decimal</code> con los dos mercados</h3></div><p>Vuelve a la sección «Por qué <code>0.1 + 0.2</code> no da exactamente <code>0.3</code>, y <code>decimal</code> para el dinero» y compruébala. Usa el editor del laboratorio «Visualizador de etiquetas», justo arriba. Borra el programa que trae (o pulsa «Restaurar» al terminar).</p><ol class="steps"><li><span>Escribe estas tres líneas y ejecuta: <code>print(42.30 + 38.65)</code>, <code>print(0.1 * 3)</code> y <code>print(0.1 + 0.2 + 0.3 == 0.6)</code>.</span></li><li><span>Borra todo y escribe: <code>from decimal import Decimal</code>, <code>print(Decimal("42.30") + Decimal("38.65"))</code> y <code>print(Decimal(42.30) + Decimal(38.65))</code>. Ejecuta.</span></li><li><span>Agrega la línea <code>print(Decimal("42.30") + 38.65)</code> y ejecuta otra vez.</span></li></ol><p><b>Qué observar:</b> en el paso 1 salen <code>80.94999999999999</code>, <code>0.30000000000000004</code> y <code>False</code>: tres resultados que una calculadora no daría. En el paso 2, la primera línea da <code>80.95</code> y la segunda da un número con muchísimos decimales: crear el <code>Decimal</code> desde un <code>float</code> copia el error. En el paso 3, Python se detiene con <code>TypeError</code>: no deja mezclar <code>Decimal</code> y <code>float</code> sin que lo decidas.</p></div></section>
+<section><h2>Convertir entre tipos: <code>int()</code>, <code>float()</code>, <code>str()</code> y <code>bool()</code></h2><div class="prose"><p>Python <b>no convierte solo</b> entre tipos distintos cuando eso sería ambiguo. Si le pides <code>"2" + 2</code>, se detiene con <code>TypeError: can only concatenate str (not "int") to str</code>: no sabe si querías el texto <code>"22"</code> o el número 4. Para convertir tienes que decirlo, con una función que lleva el nombre del tipo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">print(int("42"), int(3.9), int(-3.9))</span>
+<span class="ln">print(float("12.50"), float(3))</span>
+<span class="ln">print(str(45.10), str(True), str(None))</span>
+<span class="ln">print(bool(0), bool(""), bool("0"), bool("False"), bool([0]))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">42 3 -3</span>
+<span class="ln">12.5 3.0</span>
+<span class="ln">45.1 True None</span>
+<span class="ln">False False True True True</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cuatro cosas para recordar:</p><ul><li><code>int()</code> <b>trunca</b>: corta la parte decimal sin redondear (<code>int(3.9)</code> es 3 y <code>int(-3.9)</code> es -3). Para redondear está <code>round()</code>.</li><li><code>int()</code> y <code>float()</code> aceptan texto con espacios alrededor, pero solo si el texto <b>es</b> un número escrito a la manera de Python. Con otra cosa, se detienen con <code>ValueError</code>:</li></ul><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">print(float("12.50".replace(",", ".")))</span>
+<span class="ln">print(float("12,50"))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">12.5</span>
+<span class="ln">ValueError: could not convert string to float: '12,50'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ul><li>Un monto escrito a la española, <code>"12,50"</code>, no es un número para Python, porque el separador decimal es el punto. Hay que cambiar la coma por un punto, con un método de cadenas que verás enseguida. <code>float("doce")</code> da el mismo error, y <code>int("3.9")</code>, también.</li><li><code>bool()</code> sigue las reglas del capítulo 1: lo vacío y el cero dan <code>False</code>. Un detalle que sorprende: <code>bool("False")</code> es <code>True</code>, porque la cadena no está vacía. Convertir texto a booleano con <code>bool()</code> casi nunca es lo que se quiere.</li></ul></div><figure class="fig fig-esquema" id="02-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="Las cuatro conversiones entre tipos. Cuatro cajas: str arriba al centro, int a la izquierda, float a la derecha y bool abajo. Flechas con la función que convierte: str(42) lleva de int a str; int de 42 entre comillas lleva de str a int y da 42; float de 12.50 entre comillas lleva de str a float y da 12.5; str(45.10) lleva de float a str; float(3) lleva de int a float y da 3.0; int(3.9) lleva de float a int y da 3 porque trunca; y bool(x) lleva de cualquiera a bool: da False para el cero y lo vacío y True para lo demás. Un recuadro rojo muestra lo que falla con ValueError: float de 12,50 entre comillas, float de doce y int de 3.9 entre comillas.">
+<defs><marker id="f02d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">CONVERTIR ENTRE TIPOS: HAY QUE PEDIRLO</text>
+<rect x="350" y="44" width="160" height="56" rx="10" class="c-tra"/><text x="430" y="68" class="t t-b t-mono" text-anchor="middle">str</text><text x="430" y="88" class="t t-s t-m" text-anchor="middle">"45.10"</text>
+<rect x="60" y="200" width="160" height="56" rx="10" class="c-red"/><text x="140" y="224" class="t t-b t-mono" text-anchor="middle">int</text><text x="140" y="244" class="t t-s t-m" text-anchor="middle">42</text>
+<rect x="640" y="200" width="160" height="56" rx="10" class="c-enl"/><text x="720" y="224" class="t t-b t-mono" text-anchor="middle">float</text><text x="720" y="244" class="t t-s t-m" text-anchor="middle">45.1</text>
+<rect x="350" y="300" width="160" height="56" rx="10" class="c-fis"/><text x="430" y="324" class="t t-b t-mono" text-anchor="middle">bool</text><text x="430" y="344" class="t t-s t-m" text-anchor="middle">True / False</text>
+<path d="M200 198L350 92" class="ln" marker-end="url(#f02d3-a)"/>
+<text x="228" y="150" class="t t-s t-mono" text-anchor="end">str(42)</text>
+<path d="M366 104L216 204" class="ln" marker-end="url(#f02d3-a)"/>
+<text x="300" y="180" class="t t-s t-mono">int("42")</text>
+<path d="M660 198L510 92" class="ln" marker-end="url(#f02d3-a)"/>
+<text x="620" y="128" class="t t-s t-mono">str(45.10)</text>
+<path d="M494 104L644 204" class="ln" marker-end="url(#f02d3-a)"/>
+<text x="553" y="150" class="t t-s t-mono" text-anchor="end">float("12.50")</text>
+<path d="M222 218H638" class="ln" marker-end="url(#f02d3-a)"/>
+<text x="430" y="212" class="t t-s t-mono" text-anchor="middle">float(3)  →  3.0</text>
+<path d="M638 240H222" class="ln" marker-end="url(#f02d3-a)"/>
+<text x="430" y="262" class="t t-s t-mono" text-anchor="middle">int(3.9)  →  3  (trunca)</text>
+<path d="M218 256L350 318" class="ln" marker-end="url(#f02d3-a)"/>
+<path d="M642 256L510 318" class="ln" marker-end="url(#f02d3-a)"/>
+<text x="230" y="316" class="t t-s t-mono">bool(x)</text>
+<text x="640" y="316" class="t t-s t-mono">bool(x)</text>
+<text x="430" y="378" class="t t-s t-m" text-anchor="middle">bool(x): falso para el cero y lo vacío; verdadero para lo demás, incluso "False"</text>
+<rect x="20" y="44" width="230" height="86" rx="8" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="35" y="66" class="t t-s t-b k-warm">Falla con ValueError</text>
+<text x="35" y="86" class="t t-s t-mono">float("12,50")</text>
+<text x="35" y="104" class="t t-s t-mono">float("doce")</text>
+<text x="35" y="122" class="t t-s t-mono">int("3.9")</text>
+</svg></div><figcaption><b>Las cuatro conversiones.</b> Cuatro cajas, una por tipo: <code>int</code>, <code>float</code>, <code>str</code> y <code>bool</code>. Entre ellas, flechas rotuladas con la función que convierte: <code>float(3)</code> da <code>3.0</code>, <code>int(3.9)</code> da <code>3</code> (trunca), <code>str(45.10)</code> da <code>"45.1"</code>, <code>float("12.50")</code> da <code>12.5</code>, <code>int("42")</code> da <code>42</code>, y <code>bool(x)</code> da <code>False</code> para el cero y lo vacío y <code>True</code> para lo demás. En rojo, las conversiones que fallan con <code>ValueError</code>: <code>float("12,50")</code>, <code>float("doce")</code> y <code>int("3.9")</code>.</figcaption></figure><div class="prose"><p>Esto importa porque todo lo que entra a un programa desde afuera llega como <b>texto</b>: lo que el usuario escribe, las líneas de un archivo, los campos de una página web. La función <code>input()</code> devuelve siempre una cadena, aunque la persona haya escrito un número. Convertir esos textos a números, y avisar bien cuando no se puede, es la mitad del trabajo del registro de gastos: los capítulos 9 y 10 lo hacen completo. Las conversiones de esta sección están en <code>cap02_valores_tipos_y_cadenas/04_conversiones.py</code>.</p></div></section>
+<section><h2>Cadenas: comillas simples, dobles y triples, índices y rebanadas</h2><div class="prose"><p>Una <b>cadena</b> (<i>string</i>, <code>str</code>) es una secuencia de caracteres, y en Python 3 los caracteres son de <b>Unicode</b>, el estándar que incluye las tildes, la eñe y los alfabetos de todo el mundo: <code>len("Café")</code> es 4, no 5. Se escribe entre comillas, simples o dobles, indistintamente:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">simple = 'Pase de bus del mes'</span>
+<span class="ln">doble = "Mercado de la esquina"</span>
+<span class="ln">triple = """Dos renglones:</span>
+<span class="ln">el segundo."""</span>
+<span class="ln">print("Dijo \"hola\" y 'adiós'", "col1\tcol2", r"C:\nuevo")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Dijo "hola" y 'adiós' col1	col2 C:\nuevo</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las <b>comillas triples</b> permiten un texto de varios renglones. La <b>barra invertida</b> inicia una secuencia especial: <code>\"</code> es una comilla, <code>\n</code> un salto de línea y <code>\t</code> un tabulador. Con una <code>r</code> delante, <code>r"C:\nuevo"</code> (<i>raw</i>, «crudo»), la barra se toma tal cual: útil para rutas de Windows. Lo normal es elegir las comillas que no choquen con el contenido: si el texto lleva una comilla doble, se encierra entre simples.</p><p>Como todas las secuencias de Python, una cadena se lee por posición: el primer carácter está en la <b>posición 0</b>, y las posiciones negativas cuentan desde el final (<code>-1</code> es el último). Con <b>dos puntos</b> entre corchetes se corta una <b>rebanada</b> (<i>slice</i>): <code>texto[inicio:fin]</code> toma desde <code>inicio</code> hasta <b>antes</b> de <code>fin</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">linea = "2026-12-07,Café,comida,3.20"</span>
+<span class="ln">print(linea[0], linea[-1])</span>
+<span class="ln">print(linea[:4], linea[5:7], linea[8:10])</span>
+<span class="ln">print(linea[11:15], linea[-4:])</span>
+<span class="ln">print(linea[::-1])</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">2 0</span>
+<span class="ln">2026 12 07</span>
+<span class="ln">Café 3.20</span>
+<span class="ln">02.3,adimoc,éfaC,70-21-6202</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Mira el segundo renglón. <code>linea[:4]</code> son los cuatro primeros caracteres, el año; <code>linea[5:7]</code>, las posiciones 5 y 6, el mes; <code>linea[8:10]</code>, el día. El número del final <b>no se incluye</b>, así que <code>fin - inicio</code> es el largo de la rebanada. Si omites el inicio, es 0; si omites el fin, es el largo. Con un tercer número, <code>[inicio:fin:paso]</code>, avanza de a <code>paso</code>, y un paso negativo recorre al revés (<code>[::-1]</code> invierte el texto). Una rebanada que se sale del texto no da error: <code>"texto"[10:20]</code> es la cadena vacía. Pedir <b>un</b> carácter fuera del texto sí: <code>"texto"[10]</code> da <code>IndexError: string index out of range</code>. Las comillas y las rebanadas están en <code>cap02_valores_tipos_y_cadenas/05_cadenas.py</code>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Los números de una rebanada son cortes con tijera entre los caracteres, no los caracteres mismos. Imagina una tira de papel con letras: el corte 0 está antes de la primera, y el corte 4 queda entre la cuarta y la quinta. <code>[:4]</code> es lo que queda a la izquierda del corte 4, y <code>[5:7]</code>, lo que queda entre el corte 5 y el 7.</p></div><figure class="fig fig-esquema" id="02-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:760px" role="img" aria-label="La regla de índices de una cadena. La fecha 2026-12-07 como diez cajas, una por carácter: 2, 0, 2, 6, guion, 1, 2, guion, 0, 7. Encima de cada caja, su posición positiva, de 0 a 9; debajo, su posición negativa, de menos 10 a menos 1. Tres corchetes de colores marcan rebanadas: de dos puntos 4 toma 2026, las posiciones 0 a 3; de 5 a 7 toma 12, las posiciones 5 y 6; de 8 en adelante toma 07, las posiciones 8 y 9. Una cuarta rebanada, de menos 2 en adelante, toma también 07, contando desde el final. La regla: el inicio se incluye, el fin no se incluye, y fin menos inicio es el largo de la rebanada.">
+<text x="20" y="26" class="t t-xs t-m">ÍNDICES POSITIVOS Y NEGATIVOS DE UNA CADENA</text>
+<text x="20" y="62" class="t t-s t-m">posición</text>
+<text x="20" y="116" class="t t-b t-mono k-tra">fecha</text>
+<text x="20" y="184" class="t t-s t-m">desde el final</text>
+<g class="t t-mono">
+<rect x="100" y="76" width="70" height="52" rx="6" class="c-tra"/><text x="135" y="110" class="t t-b" text-anchor="middle" style="font-size:20px">2</text>
+<rect x="172" y="76" width="70" height="52" rx="6" class="c-tra"/><text x="207" y="110" class="t t-b" text-anchor="middle" style="font-size:20px">0</text>
+<rect x="244" y="76" width="70" height="52" rx="6" class="c-tra"/><text x="279" y="110" class="t t-b" text-anchor="middle" style="font-size:20px">2</text>
+<rect x="316" y="76" width="70" height="52" rx="6" class="c-tra"/><text x="351" y="110" class="t t-b" text-anchor="middle" style="font-size:20px">6</text>
+<rect x="388" y="76" width="70" height="52" rx="6" class="caja"/><text x="423" y="110" class="t t-b" text-anchor="middle" style="font-size:20px">-</text>
+<rect x="460" y="76" width="70" height="52" rx="6" class="c-enl"/><text x="495" y="110" class="t t-b" text-anchor="middle" style="font-size:20px">1</text>
+<rect x="532" y="76" width="70" height="52" rx="6" class="c-enl"/><text x="567" y="110" class="t t-b" text-anchor="middle" style="font-size:20px">2</text>
+<rect x="604" y="76" width="70" height="52" rx="6" class="caja"/><text x="639" y="110" class="t t-b" text-anchor="middle" style="font-size:20px">-</text>
+<rect x="676" y="76" width="70" height="52" rx="6" class="c-fis"/><text x="711" y="110" class="t t-b" text-anchor="middle" style="font-size:20px">0</text>
+<rect x="748" y="76" width="70" height="52" rx="6" class="c-fis"/><text x="783" y="110" class="t t-b" text-anchor="middle" style="font-size:20px">7</text>
+</g>
+<g class="t t-b t-mono" text-anchor="middle" style="fill:var(--accent)">
+<text x="135" y="62">0</text><text x="207" y="62">1</text><text x="279" y="62">2</text><text x="351" y="62">3</text><text x="423" y="62">4</text><text x="495" y="62">5</text><text x="567" y="62">6</text><text x="639" y="62">7</text><text x="711" y="62">8</text><text x="783" y="62">9</text>
+</g>
+<g class="t t-b t-mono k-warm" text-anchor="middle">
+<text x="135" y="152">-10</text><text x="207" y="152">-9</text><text x="279" y="152">-8</text><text x="351" y="152">-7</text><text x="423" y="152">-6</text><text x="495" y="152">-5</text><text x="567" y="152">-4</text><text x="639" y="152">-3</text><text x="711" y="152">-2</text><text x="783" y="152">-1</text>
+</g>
+<g>
+<path d="M100 170v8H386v-8" class="ln s-tra" style="stroke-width:2.5"/>
+<text x="243" y="198" class="t t-s t-mono t-b k-tra" text-anchor="middle">fecha[:4]  →  "2026"</text>
+<path d="M460 170v8H602v-8" class="ln s-enl" style="stroke-width:2.5"/>
+<text x="531" y="198" class="t t-s t-mono t-b k-enl" text-anchor="middle">fecha[5:7]  →  "12"</text>
+<path d="M676 170v8H818v-8" class="ln s-fis" style="stroke-width:2.5"/>
+<text x="747" y="198" class="t t-s t-mono t-b k-fis" text-anchor="middle">fecha[8:]  →  "07"</text>
+<text x="747" y="218" class="t t-s t-mono t-b k-fis" text-anchor="middle">fecha[-2:]  →  "07"</text>
+</g>
+<rect x="100" y="248" width="718" height="84" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="116" y="274" class="t t-s"><tspan class="t-mono t-b">texto[inicio:fin:paso]</tspan>   el inicio se incluye; el fin no se incluye.</text>
+<text x="116" y="296" class="t t-s">El largo de la rebanada es <tspan class="t-mono t-b">fin - inicio</tspan>: en <tspan class="t-mono">fecha[5:7]</tspan>, 7 - 5 = 2 caracteres.</text>
+<text x="116" y="318" class="t t-s">Sin inicio, empieza en 0; sin fin, llega al final. Con paso -1 recorre al revés.</text>
+</svg></div><figcaption><b>La regla de índices.</b> La fecha <code>"2026-12-07"</code> como una fila de diez cajas, con una letra o un dígito cada una. Encima de cada caja, su posición positiva, de 0 a 9; debajo, su posición negativa, de -10 a -1. Tres corchetes de colores marcan rebanadas: <code>[:4]</code> toma <code>2026</code>, <code>[5:7]</code> toma <code>12</code> y <code>[8:]</code> toma <code>07</code>. Una flecha muestra <code>[-2:]</code>, que toma <code>07</code> desde el final. Al pie: <code>[inicio:fin]</code> incluye el inicio y no incluye el fin; <code>fin - inicio</code> es el largo.</figcaption></figure><div class="lab" id="02-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Regla de índices: mueve los extremos de una rebanada y mira qué parte del texto queda</h3></div><p class="hint">Elige un texto y mueve los deslizadores de inicio, fin y paso. Cada caracter aparece en su caja, con su posición positiva arriba y la negativa abajo; los que entran en la rebanada se pintan, y debajo ves la expresión <code>texto[inicio:fin:paso]</code> y su resultado. Con las casillas puedes dejar el inicio o el fin vacíos, y con valores negativos o paso negativo ves cómo Python cuenta desde el final. Abajo, un editor con la misma expresión: al ejecutarlo, Python calcula la rebanada de verdad y el laboratorio compara.</p><style>
+[id="02-lab-2"] .p02b-ctls select{font:500 .9rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="02-lab-2"] .p02b-vacio{display:flex;align-items:center;gap:6px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="02-lab-2"] .p02b-fila{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+[id="02-lab-2"] .p02b-c{display:grid;gap:1px;text-align:center;width:30px}
+[id="02-lab-2"] .p02b-pos{font:700 .72rem var(--f-mono);color:var(--accent)}
+[id="02-lab-2"] .p02b-neg{font:700 .72rem var(--f-mono);color:var(--warm)}
+[id="02-lab-2"] .p02b-ch{border:1.5px solid var(--line);background:var(--card);border-radius:6px;padding:6px 0;font:700 .95rem var(--f-mono);color:var(--muted);min-height:1.7em}
+[id="02-lab-2"] .p02b-c.p02b-en .p02b-ch{border-color:var(--c-enl);background:var(--c-enl-s);color:var(--ink)}
+[id="02-lab-2"] .p02b-cod{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:500 .88rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="02-lab-2"] .p02b-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
+</style>
+<div class="ctls p02b-ctls">
+  <label class="ctl">Texto <select class="p02b-texto" aria-label="Elige el texto"></select></label>
+</div>
+<div class="ctls">
+  <label class="ctl">Inicio <output class="p02b-oa">0</output><input type="range" class="p02b-a" min="-10" max="10" value="0" step="1" aria-label="Inicio de la rebanada"></label>
+  <label class="ctl">Fin <output class="p02b-ob">10</output><input type="range" class="p02b-b" min="-10" max="10" value="10" step="1" aria-label="Fin de la rebanada"></label>
+</div>
+<div class="btns">
+  <label class="p02b-vacio"><input type="checkbox" class="p02b-va"> Inicio vacío</label>
+  <label class="p02b-vacio"><input type="checkbox" class="p02b-vb"> Fin vacío</label>
+  <label class="p02b-vacio">Paso <select class="p02b-paso" aria-label="Paso de la rebanada"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="-1">-1</option><option value="-2">-2</option></select></label>
+</div>
+<div class="p02b-fila" aria-label="Los caracteres del texto, con su posición positiva arriba y negativa abajo"></div>
+<pre class="p02b-cod" aria-label="La expresión y su resultado"></pre>
+<div class="readout texto" aria-live="polite"><span class="p02b-lectura"></span></div>
+<p class="p02b-t">La misma expresión, en Python de verdad</p>
+<div class="p02b-ed"></div>
+<div class="readout texto" aria-live="polite"><span class="p02b-lectura2">Pulsa «Ejecutar» para que Python calcule la rebanada y compárala con la del laboratorio.</span></div></div></section>
+<section><h2>Métodos útiles: <code>upper</code>, <code>strip</code>, <code>replace</code>, <code>split</code>, <code>join</code></h2><div class="prose"><p>Una cadena es un objeto, y los objetos tienen métodos. Los de las cadenas son decenas, y los que más usarás se aprenden jugando con una línea del registro:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">linea = "2026-12-07,Café,comida,3.20"</span>
+<span class="ln">print(linea.split(","))</span>
+<span class="ln">print("  Mercado \n".strip(), "|", "mercado".upper(), "|", "12,50".replace(",", "."))</span>
+<span class="ln">print("-".join(["2026", "12", "07"]))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">['2026-12-07', 'Café', 'comida', '3.20']</span>
+<span class="ln">Mercado | MERCADO | 12.50</span>
+<span class="ln">2026-12-07</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ul><li><b><code>split(separador)</code></b> parte una cadena en una <b>lista</b> de cadenas por cada separador: es lo que convierte la línea de texto en sus cuatro campos. Sin argumento, parte por cualquier hueco en blanco y descarta los vacíos: <code>"Pan  y   leche".split()</code> da <code>['Pan', 'y', 'leche']</code>.</li><li><b><code>strip()</code></b> quita los espacios y saltos de línea del principio y del final (<code>lstrip</code> solo del principio, <code>rstrip</code> solo del final). Es lo primero que se hace con una línea leída de un archivo.</li><li><b><code>upper()</code></b>, <b><code>lower()</code></b>, <b><code>capitalize()</code></b> y <b><code>title()</code></b> cambian las mayúsculas. Sirven para comparar sin que importe cómo se escribió: <code>categoria.lower() == "comida"</code>.</li><li><b><code>replace(viejo, nuevo)</code></b> cambia todas las apariciones de un texto por otro: <code>"12,50".replace(",", ".")</code> da <code>"12.50"</code>, lo que hace falta antes de <code>float()</code>.</li><li><b><code>join(lista)</code></b> hace lo contrario de <code>split</code>: une las cadenas de una lista, poniendo entre ellas la cadena sobre la que se llama (<code>"-".join([...])</code>). La sintaxis sorprende, porque el separador va primero, pero es la forma de armar un texto largo de a poco.</li><li>Para buscar: <code>startswith("2026")</code>, <code>endswith(...)</code>, <code>find("comida")</code> (da la posición, o <code>-1</code> si no está), <code>count(",")</code> y el operador <code>in</code>: <code>"comida" in linea</code> da <code>True</code>.</li></ul><p>Los métodos que <b>buscan</b> o <b>cuentan</b> devuelven un resultado; los que <b>transforman</b> devuelven una cadena nueva. Ninguno cambia la original: la sección «Las cadenas no se modifican» vuelve sobre eso. Para ver todos los métodos de una cadena, escribe <code>dir("")</code> en el intérprete, y para leer qué hace uno, <code>help(str.split)</code>; la lista completa está en la <a href="https://docs.python.org/es/3/library/stdtypes.html#string-methods" target="_blank" rel="noopener">documentación de la biblioteca estándar</a>. Los ejemplos de esta sección están en <code>cap02_valores_tipos_y_cadenas/06_metodos.py</code>.</p></div></section>
+<section><h2>f-strings: mezclar texto y valores con formato</h2><div class="prose"><p>Armar frases con valores adentro es lo más común que hace un programa con el texto. Python tiene una forma directa: las <b>f-strings</b> (<i>formatted string literals</i>, cadenas con formato), que llevan una <code>f</code> antes de la comilla y ponen entre llaves lo que se quiere insertar:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">descripcion = "Mercado"</span>
+<span class="ln">monto = 45.10</span>
+<span class="ln">print(f"{descripcion}: {monto} USD")</span>
+<span class="ln">print(f"{descripcion}: {monto:.2f} USD")</span>
+<span class="ln">print(f"{2 + 3} y {descripcion.upper()}")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Mercado: 45.1 USD</span>
+<span class="ln">Mercado: 45.10 USD</span>
+<span class="ln">5 y MERCADO</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dentro de las llaves va una <b>expresión</b> (<i>expression</i>) de Python, cualquiera: una variable, una cuenta, una llamada a un método. Y después de dos puntos va una <b>especificación de formato</b> (<i>format specification</i>) que dice cómo mostrarla: <code>{monto:.2f}</code> significa «con dos decimales fijos», por lo que <code>45.1</code> se muestra como <code>45.10</code>. La especificación tiene un pequeño lenguaje propio, y sus piezas van siempre en este orden, de izquierda a derecha:</p><div class="tbl"><table><thead><tr><th>Pieza</th><th>Qué hace</th><th>Ejemplo</th><th>Muestra</th></tr></thead><tbody><tr><td>relleno y alineación</td><td><code>&lt;</code> izquierda, <code>&gt;</code> derecha, <code>^</code> centro; antes puede ir el carácter de relleno</td><td><code>{"Pan":*&gt;6}</code></td><td><code>***Pan</code></td></tr><tr><td>signo</td><td><code>+</code> muestra siempre el signo</td><td><code>{45.1:+.2f}</code></td><td><code>+45.10</code></td></tr><tr><td>ceros</td><td><code>0</code> rellena con ceros a la izquierda</td><td><code>{45.1:08.2f}</code></td><td><code>00045.10</code></td></tr><tr><td>ancho</td><td>cuántos caracteres ocupa como mínimo</td><td><code>{45.1:8.2f}</code></td><td><code>   45.10</code></td></tr><tr><td>separador de miles</td><td><code>,</code> agrupa de a tres</td><td><code>{1234.5:,.2f}</code></td><td><code>1,234.50</code></td></tr><tr><td>precisión y tipo</td><td><code>.2f</code> dos decimales fijos, <code>.1%</code> porcentaje</td><td><code>{0.1748:.1%}</code></td><td><code>17.5%</code></td></tr></tbody></table></div></div><figure class="fig fig-esquema" id="02-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:760px" role="img" aria-label="Las piezas de una f-string. La expresión f comillas llave monto dos puntos mayor que 12 coma punto 2 f llave comillas, desarmada: monto es el valor que se inserta; los dos puntos separan la especificación de formato; el símbolo mayor que alinea a la derecha; 12 es el ancho mínimo; la coma pone separador de miles; punto 2 f son dos decimales fijos. Debajo, tres resultados con el valor 1234.5: la especificación punto 2 f da 1234.50; coma punto 2 f da 1,234.50; y mayor que 12 coma punto 2 f da cuatro espacios y 1,234.50, completando doce caracteres.">
+<defs><marker id="f02d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">ANATOMÍA DE UNA F-STRING</text>
+<g class="t t-mono" style="font-size:26px">
+<text x="80.0" y="80" class="">f"{</text>
+<text x="126.8" y="80" class="t-b k-red">monto</text>
+<text x="204.8" y="80" class="">:</text>
+<text x="220.4" y="80" class="t-b k-tra">&gt;</text>
+<text x="236.0" y="80" class="t-b k-enl">12</text>
+<text x="267.2" y="80" class="t-b k-fis">,</text>
+<text x="282.8" y="80" class="t-b k-apl">.2f</text>
+<text x="329.6" y="80" class="">}"</text>
+</g>
+<g>
+<path d="M126.8 94H204.8" class="ln s-red" style="stroke-width:3"/>
+<path d="M220.4 94H236.0" class="ln s-tra" style="stroke-width:3"/>
+<path d="M236.0 94H267.2" class="ln s-enl" style="stroke-width:3"/>
+<path d="M267.2 94H282.8" class="ln s-fis" style="stroke-width:3"/>
+<path d="M282.8 94H329.6" class="ln s-apl" style="stroke-width:3"/>
+</g>
+<path d="M165.8 100V126" class="ln ln-d"/><text x="165.8" y="140" class="t t-s t-b k-red" text-anchor="end">el valor</text><text x="165.8" y="156" class="t t-s t-m" text-anchor="end">lo que se inserta</text>
+<path d="M228.2 100V176" class="ln ln-d"/><text x="228.2" y="190" class="t t-s t-b k-tra" text-anchor="end">alineación</text><text x="228.2" y="206" class="t t-s t-m" text-anchor="end">&gt; a la derecha</text>
+<path d="M251.6 100V216" class="ln ln-d"/><text x="251.6" y="230" class="t t-s t-b k-enl" text-anchor="end">ancho</text><text x="251.6" y="246" class="t t-s t-m" text-anchor="end">12 como mínimo</text>
+<path d="M275.0 100V176" class="ln ln-d"/><text x="275.0" y="190" class="t t-s t-b k-fis" text-anchor="start">miles</text><text x="275.0" y="206" class="t t-s t-m" text-anchor="start">, agrupa de a tres</text>
+<path d="M306.2 100V126" class="ln ln-d"/><text x="306.2" y="140" class="t t-s t-b k-apl" text-anchor="start">decimales</text><text x="306.2" y="156" class="t t-s t-m" text-anchor="start">.2f: dos fijos</text>
+<text x="520" y="48" class="t t-s">los dos puntos separan el valor</text><text x="520" y="64" class="t t-s">de la especificación de formato</text><path d="M514 52H212.6V62" class="ln ln-d" marker-end="url(#f02d5-a)"/>
+<text x="20" y="262" class="t t-s t-m">con monto = 1234.5, los corchetes muestran los espacios</text>
+<g class="t t-mono t-s">
+<rect x="20" y="272" width="270" height="86" rx="8" class="caja"/>
+<text x="36" y="298">{monto:.2f}</text>
+<text x="36" y="326" class="t-b">[1234.50]</text>
+<text x="36" y="346" class="t-m" style="font-family:var(--f-display)">dos decimales</text>
+<rect x="305" y="272" width="270" height="86" rx="8" class="caja"/>
+<text x="321" y="298">{monto:,.2f}</text>
+<text x="321" y="326" class="t-b">[1,234.50]</text>
+<text x="321" y="346" class="t-m" style="font-family:var(--f-display)">más separador de miles</text>
+<rect x="590" y="272" width="290" height="86" rx="8" class="caja"/>
+<text x="606" y="298">{monto:&gt;12,.2f}</text>
+<text x="606" y="326" class="t-b">[    1,234.50]</text>
+<text x="606" y="346" class="t-m" style="font-family:var(--f-display)">más ancho 12, a la derecha</text>
+</g>
+</svg></div><figcaption><b>Las piezas de una f-string.</b> La expresión <code>f"{monto:&gt;12,.2f}"</code> desarmada: <code>monto</code> es el valor que se inserta; los dos puntos separan la especificación; <code>&gt;</code> alinea a la derecha; <code>12</code> es el ancho mínimo; <code>,</code> pone separador de miles; <code>.2f</code> son dos decimales fijos. Debajo, tres resultados con el valor 1234.5: <code>{monto:.2f}</code> da <code>1234.50</code>; <code>{monto:,.2f}</code> da <code>1,234.50</code>; <code>{monto:&gt;12,.2f}</code> da <code> 1,234.50</code>, con espacios a la izquierda hasta completar doce caracteres.</figcaption></figure><div class="prose"><p>Con esto ya se arma el reporte del registro. El monto se alinea a la derecha para que las columnas queden alineadas. Y falta un detalle: Python escribe <code>1,234.50</code>, con coma de miles y punto decimal; en español, y en el texto de este curso, se escribe <code>1.234,50 USD</code>. La función <code>formatear</code> del registro resuelve eso: da formato a la americana y después <b>intercambia</b> la coma y el punto, pasando por un carácter temporal:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def formatear(monto):</span>
+<span class="ln">    texto = f"{monto:,.2f}"</span>
+<span class="ln">    return texto.replace(",", "_").replace(".", ",").replace("_", ".") + " USD"</span>
+<span class="ln"></span>
+<span class="ln">print(formatear(Decimal("1234.5")))</span>
+<span class="ln">print(formatear(Decimal("45.10")))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">1.234,50 USD</span>
+<span class="ln">45,10 USD</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se usa un <code>_</code> temporal porque si se cambiara primero la coma por un punto, el segundo <code>replace</code> ya no podría distinguir cuáles puntos eran los originales. Otras formas, como el módulo <code>locale</code>, dependen de la configuración del sistema, y por eso el registro usa esta, que da el mismo resultado en cualquier máquina. Las llaves se escriben dobles para mostrarlas: <code>f"{{llaves}}"</code> da <code>{llaves}</code>. Y desde Python 3.8 existe <code>f"{monto = }"</code>, que muestra el nombre y el valor (<code>monto = Decimal('45.10')</code>): útil para depurar. Una precaución de compatibilidad: dentro de las llaves de una f-string, el código de este curso nunca usa el mismo tipo de comillas que la rodea, porque eso solo funciona desde Python 3.12 y el curso corre desde la 3.11. Los formatos de esta sección están en <code>cap02_valores_tipos_y_cadenas/07_formato.py</code>.</p></div><div class="lab" id="02-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Formateador: cambia el patrón de una f-string y ve el monto con decimales, separadores y moneda</h3></div><p class="hint">Elige un monto, y arma la especificación con los controles: alineación y ancho, separador de miles, decimales y tipo. Arriba se muestra la f-string completa, y debajo, el resultado entre corchetes para que veas los espacios. La casilla «Estilo español» intercambia coma y punto y agrega « USD», como hace <code>formatear</code>. Con montos como 0.075 y 1234.5 puedes ver la diferencia entre <code>float</code> y <code>Decimal</code> al redondear. Abajo, un editor con la misma f-string: al ejecutarlo, Python da formato de verdad y el laboratorio compara.</p><style>
+[id="02-lab-3"] .p02c-ctls select{font:500 .9rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="02-lab-3"] .p02c-op{display:flex;align-items:center;gap:6px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="02-lab-3"] .p02c-f{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:600 .95rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="02-lab-3"] .p02c-f .p02c-sp{color:var(--accent)}
+[id="02-lab-3"] .p02c-res{margin:8px 0 0;padding:10px 12px;border:1.5px solid var(--c-enl);background:var(--c-enl-s);border-radius:8px;font:700 1.05rem var(--f-mono);white-space:pre;overflow-x:auto}
+[id="02-lab-3"] .p02c-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
+</style>
+<div class="ctls p02c-ctls">
+  <label class="ctl">Monto <select class="p02c-monto" aria-label="Monto"><option>45.10</option><option>1234.5</option><option>0.075</option><option>1234567.891</option><option>-3.2</option></select></label>
+  <label class="ctl">Tipo <select class="p02c-tipo" aria-label="Tipo del monto"><option value="float">float</option><option value="Decimal">Decimal</option></select></label>
+  <label class="ctl">Formato <select class="p02c-tf" aria-label="Tipo de formato"><option value="f">f: decimales fijos</option><option value="%">%: porcentaje</option></select></label>
+</div>
+<div class="ctls">
+  <label class="ctl">Alineación <select class="p02c-al" aria-label="Alineación"><option value="">por defecto</option><option value="&lt;">&lt; izquierda</option><option value="&gt;">&gt; derecha</option><option value="^">^ centro</option><option value="0">0 ceros a la izquierda</option></select></label>
+  <label class="ctl">Ancho <output class="p02c-ow">0</output><input type="range" class="p02c-w" min="0" max="16" value="0" step="1" aria-label="Ancho mínimo"></label>
+  <label class="ctl">Decimales <output class="p02c-od">2</output><input type="range" class="p02c-d" min="0" max="4" value="2" step="1" aria-label="Decimales"></label>
+</div>
+<div class="btns">
+  <label class="p02c-op"><input type="checkbox" class="p02c-mil"> Separador de miles (,)</label>
+  <label class="p02c-op"><input type="checkbox" class="p02c-sg"> Mostrar el signo +</label>
+  <label class="p02c-op"><input type="checkbox" class="p02c-es"> Estilo español (como <code>formatear</code>)</label>
+</div>
+<p class="p02c-t">La f-string</p>
+<pre class="p02c-f" aria-label="La f-string completa"></pre>
+<p class="p02c-t">Lo que muestra (entre corchetes, para ver los espacios)</p>
+<pre class="p02c-res" aria-live="polite"></pre>
+<div class="readout texto" aria-live="polite"><span class="p02c-lectura"></span></div>
+<p class="p02c-t">La misma f-string, en Python de verdad</p>
+<div class="p02c-ed"></div>
+<div class="readout texto" aria-live="polite"><span class="p02c-lectura2">Pulsa «Ejecutar» para que Python dé formato al monto y compara con el resultado del laboratorio.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Arma el reporte de un gasto con una f-string</h3></div><p>Vas a usar el editor del laboratorio «Formateador», en esta misma página. Borra su programa y escribe uno nuevo.</p><ol class="steps"><li><span>Escribe estas líneas: <code>from decimal import Decimal</code>, <code>descripcion = "Mercado"</code>, <code>monto = Decimal("1234.5")</code>, y <code>print(f"{descripcion:&lt;12}{monto:&gt;12,.2f}")</code>. Ejecuta.</span></li><li><span>Cambia el <code>&lt;12</code> por <code>&gt;12</code> y el <code>.2f</code> por <code>.0f</code>. Ejecuta de nuevo.</span></li><li><span>Pega la función <code>formatear</code> de esta sección antes del <code>print</code>, y cambia la última línea por <code>print(f"{descripcion:&lt;12}{formatear(monto):&gt;14}")</code>.</span></li></ol><p><b>Qué observar:</b> en el paso 1 sale <code>Mercado         1,234.50</code>: el nombre a la izquierda y el monto en las últimas doce columnas. En el paso 2 el nombre pasa a la derecha y el monto pierde los decimales: sale <code>1,234</code> y no <code>1,235</code>, porque el empate (<code>.5</code>) se redondea al par. En el paso 3 el monto sale como <code>1.234,50 USD</code>, ya en formato español, alineado en catorce columnas.</p></div></section>
+<section><h2>Las cadenas no se modifican: se crea una nueva</h2><div class="prose"><p>Una cadena es <b>inmutable</b> (<i>immutable</i>): una vez creada, no se puede cambiar ni una letra. Intentarlo falla:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">descripcion = "mercado"</span>
+<span class="ln">descripcion[0] = "M"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">TypeError: 'str' object does not support item assignment</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Todos los métodos de las cadenas respetan esa regla: <b>devuelven una cadena nueva</b> y dejan la original intacta. Un error muy común de quien llega de otro lenguaje es llamar a un método y olvidarse de guardar el resultado:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">descripcion = "mercado"</span>
+<span class="ln">descripcion.upper()</span>
+<span class="ln">print(descripcion)</span>
+<span class="ln">descripcion = descripcion.upper()</span>
+<span class="ln">print(descripcion)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">mercado</span>
+<span class="ln">MERCADO</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La segunda línea calculó <code>"MERCADO"</code> y la tiró: nadie le pegó una etiqueta. En la cuarta, la etiqueta <code>descripcion</code> se mueve al objeto nuevo. Y si otra etiqueta apuntaba a la cadena vieja, sigue con ella: <code>copia = descripcion</code> antes de <code>descripcion += " DE LA ESQUINA"</code> deja <code>copia</code> con la versión sin cambios. Con la regla de la sección «Todo es un objeto», la historia es consistente: <code>+=</code> no «agrega al final» de la cadena, crea una cadena más larga y mueve la etiqueta.</p></div><figure class="fig fig-esquema" id="02-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:760px" role="img" aria-label="Una cadena no se modifica. A la izquierda, descripcion igual mercado: la etiqueta descripcion apunta a un objeto str con el texto mercado. En el centro, descripcion.upper() sin guardar el resultado: nace un objeto nuevo con MERCADO, sin ninguna etiqueta, y la etiqueta descripcion sigue apuntando a mercado. A la derecha, descripcion igual descripcion.upper(): la etiqueta se pega al objeto nuevo MERCADO y el objeto viejo mercado queda sin etiquetas. Abajo, el intento descripcion de 0 igual M, que Python rechaza con TypeError.">
+<defs><marker id="f02d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UNA CADENA NO SE MODIFICA: SE CREA OTRA</text>
+<g>
+<rect x="20" y="44" width="270" height="200" rx="10" class="caja"/>
+<text x="36" y="68" class="t t-s t-mono t-b">descripcion = "mercado"</text>
+<rect x="36" y="130" width="100" height="30" rx="15" class="c-red"/><text x="86" y="150" class="t t-s t-mono t-b" text-anchor="middle">descripcion</text>
+<rect x="180" y="124" width="90" height="42" rx="8" class="c-apl"/><text x="225" y="150" class="t t-s t-mono t-b" text-anchor="middle">mercado</text>
+<path d="M138 145H178" class="ln" marker-end="url(#f02d6-a)"/>
+<text x="155" y="206" class="t t-s" text-anchor="middle">una etiqueta, un objeto str</text>
+</g>
+<g>
+<rect x="310" y="44" width="270" height="200" rx="10" class="caja"/>
+<text x="326" y="68" class="t t-s t-mono t-b">descripcion.upper()</text>
+<rect x="326" y="110" width="100" height="30" rx="15" class="c-red"/><text x="376" y="130" class="t t-s t-mono t-b" text-anchor="middle">descripcion</text>
+<rect x="470" y="104" width="90" height="42" rx="8" class="c-apl"/><text x="515" y="130" class="t t-s t-mono t-b" text-anchor="middle">mercado</text>
+<path d="M428 125H468" class="ln" marker-end="url(#f02d6-a)"/>
+<rect x="470" y="172" width="90" height="42" rx="8" class="c-enl"/><text x="515" y="198" class="t t-s t-mono t-b" text-anchor="middle">MERCADO</text>
+<text x="446" y="192" class="t t-xs t-m" text-anchor="end">nuevo,</text>
+<text x="446" y="206" class="t t-xs t-m" text-anchor="end">sin etiqueta</text>
+<text x="445" y="236" class="t t-s" text-anchor="middle">la original no cambió</text>
+</g>
+<g>
+<rect x="600" y="44" width="280" height="200" rx="10" class="caja"/>
+<text x="616" y="68" class="t t-s t-mono t-b">descripcion = descripcion.upper()</text>
+<rect x="616" y="130" width="100" height="30" rx="15" class="c-red"/><text x="666" y="150" class="t t-s t-mono t-b" text-anchor="middle">descripcion</text>
+<rect x="770" y="90" width="90" height="42" rx="8" class="caja" style="stroke-dasharray:4 4"/><text x="815" y="116" class="t t-s t-mono t-m" text-anchor="middle">mercado</text>
+<rect x="770" y="172" width="90" height="42" rx="8" class="c-enl"/><text x="815" y="198" class="t t-s t-mono t-b" text-anchor="middle">MERCADO</text>
+<path d="M718 152C740 160 750 178 768 186" class="ln" marker-end="url(#f02d6-a)"/>
+<text x="740" y="236" class="t t-s" text-anchor="middle">la etiqueta se mudó al nuevo</text>
+</g>
+<rect x="20" y="266" width="860" height="54" rx="8" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="36" y="290" class="t t-s t-mono t-b">descripcion[0] = "M"</text>
+<text x="36" y="308" class="t t-s k-warm">TypeError: 'str' object does not support item assignment: ninguna letra se puede cambiar</text>
+</svg></div><figcaption><b>Una cadena no se modifica.</b> A la izquierda, <code>descripcion = "mercado"</code>: la etiqueta <code>descripcion</code> apunta a un objeto <code>str</code> con <code>mercado</code>. En el centro, <code>descripcion.upper()</code> sin guardar el resultado: nace un objeto nuevo, <code>MERCADO</code>, sin ninguna etiqueta, y la etiqueta sigue en <code>mercado</code>. A la derecha, <code>descripcion = descripcion.upper()</code>: la etiqueta se pega al objeto nuevo y el viejo queda sin etiquetas. Abajo, el intento <code>descripcion[0] = "M"</code>, que Python rechaza con <code>TypeError</code>.</figcaption></figure><div class="prose"><p>Esto tiene un efecto práctico: armar un texto largo pegando cadenas una por una crea muchos objetos intermedios. Para armarlo de a poco, junta las partes en una lista y úsalas con <code>join</code> al final:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">partes = []</span>
+<span class="ln">for palabra in ["Pase", "de", "bus"]:</span>
+<span class="ln">    partes.append(palabra)</span>
+<span class="ln">print(" ".join(partes))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Pase de bus</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Por eso es raro que una cadena cambie «por dentro», y esa propiedad la hace segura: dos etiquetas pueden compartir la misma cadena sin que una sorprenda a la otra. Lo mismo pasa con los números. Las listas, en cambio, sí cambian, y por eso el capítulo siguiente tiene una sección sobre compartir y copiar. El programa de esta sección es <code>cap02_valores_tipos_y_cadenas/08_cadenas_no_cambian.py</code>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre el reporte de diciembre en tu computador</h3></div><p>Necesitas Python 3.11 o más nuevo y el proyecto del curso (<a href="gastos.zip">gastos.zip</a>), con una terminal abierta en la carpeta <code>gastos</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py cap02_valores_tipos_y_cadenas/09_reporte.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py cap02_valores_tipos_y_cadenas/02_coma_flotante.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 cap02_valores_tipos_y_cadenas/09_reporte.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cap02_valores_tipos_y_cadenas/02_coma_flotante.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el primer programa: imprime los cinco gastos de diciembre en una tabla.</span></li><li><span>Abre <code>09_reporte.py</code> en un editor de texto y cambia el <code>3.20</code> de la última línea de texto (la del café) por <code>tres</code>. Guarda y vuelve a correrlo.</span></li><li><span>Vuelve a poner <code>3.20</code>. Corre el segundo programa y compara sus líneas con la sección sobre <code>float</code> y <code>Decimal</code>.</span></li></ol><p><b>Qué observar:</b> el primero termina con <code>Total</code> y <code>87,40 USD</code>, en la misma columna que los montos. Con <code>tres</code>, el programa imprime los primeros cuatro gastos y se detiene con <code>decimal.InvalidOperation</code>: <code>Decimal</code> no acepta un texto que no es un número, igual que <code>float</code>. El mensaje no le sirve a quien usa el programa: el capítulo 10 enseña a atraparlo y a avisar con una frase clara. El segundo programa muestra <code>0.30000000000000004</code> y <code>False</code>, luego <code>0.3</code> y <code>True</code> con <code>Decimal</code>.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Separar los datos de su presentación: calcular con números y dar formato al final.</b> Los datos llegan como texto, se convierten a números exactos (<code>Decimal</code> para el dinero, <code>int</code> para las cuentas), se calcula con ellos y solo al final se convierten otra vez a texto con una f-string. En el camino, hay que recordar cuatro cosas de Python. Un <code>int</code> no tiene límite, pero un <code>float</code> guarda un valor cercano, no exacto: <code>0.1 + 0.2</code> da <code>0.30000000000000004</code>. Todo es un objeto y las variables son etiquetas que apuntan a él, así que <code>b = a</code> no copia nada. Las conversiones se piden con <code>int()</code>, <code>float()</code>, <code>str()</code> y <code>bool()</code>, y fallan con <code>ValueError</code> si el texto no es un número. Y las cadenas se cortan con rebanadas (<code>[inicio:fin]</code>, sin incluir el fin), se transforman con métodos como <code>split</code>, <code>strip</code>, <code>replace</code> y <code>join</code>, y nunca se modifican: cada operación devuelve una cadena nueva.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué da <code>7 // 2</code>, qué <code>7 % 2</code> y qué <code>7 / 2</code>?</summary><p><code>7 // 2</code> es 3 (la división entera), <code>7 % 2</code> es 1 (el resto) y <code>7 / 2</code> es 3.5, porque <code>/</code> siempre da <code>float</code>.</p></details><details><summary>¿Por qué <code>0.1 + 0.2</code> no da <code>0.3</code> y qué tipo se usa para el dinero?</summary><p>Porque un <code>float</code> guarda el número binario más cercano a 0,1, que no es exacto, y la suma arrastra el error. Para dinero se usa <code>Decimal</code>, creado desde texto: <code>Decimal("0.1")</code>.</p></details><details><summary>Después de <code>a = [1, 2]</code> y <code>b = a</code>, ¿<code>a is b</code> es verdadero? ¿Y <code>a == b</code>?</summary><p>Los dos son verdaderos: <code>b = a</code> pega otra etiqueta al mismo objeto, así que son el mismo objeto y además valen lo mismo.</p></details><details><summary>¿Qué da <code>int(3.9)</code> y qué <code>int("3.9")</code>?</summary><p><code>int(3.9)</code> da 3, porque trunca. <code>int("3.9")</code> da <code>ValueError</code>: el texto <code>"3.9"</code> no es un entero escrito como Python lo pide.</p></details><details><summary>Con <code>linea = "2026-12-07,Café,comida,3.20"</code>, ¿qué da <code>linea[5:7]</code> y qué <code>linea[-4:]</code>?</summary><p><code>linea[5:7]</code> da <code>"12"</code> (las posiciones 5 y 6, sin incluir la 7) y <code>linea[-4:]</code> da <code>"3.20"</code>, los cuatro últimos caracteres.</p></details><details><summary>¿Qué muestra <code>print(f"{3.2:&gt;8.2f}")</code>?</summary><p>Muestra <code>    3.20</code>: el número con dos decimales, alineado a la derecha en ocho caracteres, con cuatro espacios a la izquierda.</p></details><details><summary>¿Por qué <code>descripcion.strip()</code> solo, en una línea, no cambia <code>descripcion</code>?</summary><p>Porque las cadenas no se modifican: <code>strip()</code> devuelve una cadena nueva. Hay que guardarla: <code>descripcion = descripcion.strip()</code>.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el estándar IEEE 754 y cómo reparte sus 64 bits un <code>float</code> entre signo, exponente y mantisa?<small>Pista: busca «IEEE 754 double precision» y la sección «Floating Point Arithmetic» del tutorial de Python.</small></li><li>¿Qué es Unicode, y en qué se diferencian UTF-8 y UTF-16?<small>Pista: busca «Unicode HOWTO» en la documentación de Python y «UTF-8».</small></li><li>¿Por qué Python reutiliza el mismo objeto para los enteros chicos, como el 7, y qué problema da usar <code>is</code> para comparar números?<small>Pista: busca «CPython small integer cache» y por qué <code>is</code> y <code>==</code> no son lo mismo.</small></li><li>¿Qué otros modos de redondeo ofrece el módulo <code>decimal</code>, además del que usa <code>round</code>?<small>Pista: busca «ROUND_HALF_UP» y «ROUND_DOWN» en la documentación de <code>decimal</code>.</small></li><li>¿En qué se parecen las f-strings de Python y los <i>template literals</i> de JavaScript, y en qué se diferencian?<small>Pista: busca «template literals» de JavaScript y compáralos con las f-strings.</small></li><li>¿Qué otras formas de dar formato a un texto tiene Python además de las f-strings, y cuándo conviene cada una?<small>Pista: busca «str.format» y el formato con <code>%</code> en la documentación de <code>str</code>.</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/tutorial/floatingpoint.html" target="_blank" rel="noopener">Aritmética de punto flotante: problemas y limitaciones <small>el capítulo del tutorial oficial que explica por qué <code>0.1 + 0.2</code> da lo que da, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/decimal.html" target="_blank" rel="noopener">El módulo decimal <small>aritmética decimal exacta en la biblioteca estándar, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/string.html#format-specification-mini-language" target="_blank" rel="noopener">Mini lenguaje de especificación de formato <small>todas las piezas de <code>{monto:&gt;12,.2f}</code>, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/stdtypes.html#string-methods" target="_blank" rel="noopener">Métodos de las cadenas <small>la lista completa de <code>str</code>, en español</small></a><a class="vid" href="https://pythontutor.com/" target="_blank" rel="noopener">Python Tutor <small>el visualizador gratuito y sin registro que dibuja las variables como etiquetas con flechas, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="02-lab-1"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const PROGS=[
+    {nombre:'Números: b = a',lineas:['a = 7','b = a','b = b + 1'],extra:'print(a is b, a, b)',esperado:'False 7 8',
+     pasos:[
+      {n:{},o:{},t:'Todavía no se ejecutó ninguna línea: no hay etiquetas ni objetos.'},
+      {n:{a:'o1'},o:{o1:['int','7']},t:'`7` crea un objeto `int`, y la etiqueta `a` se pega a él.'},
+      {n:{a:'o1',b:'o1'},o:{o1:['int','7']},t:'`b = a` no copia el 7: pega una segunda etiqueta, `b`, al mismo objeto. Aquí, `a is b` es `True`.'},
+      {n:{a:'o1',b:'o2'},o:{o1:['int','7'],o2:['int','8']},t:'`b + 1` calcula un objeto nuevo, el 8, y la etiqueta `b` se muda a él. `a` sigue en el 7, y `a is b` pasa a ser `False`.'}]},
+    {nombre:'Cadenas: e = e.upper()',lineas:['d = "mercado"','e = d','e = e.upper()'],extra:'print(d is e, d, e)',esperado:'False mercado MERCADO',
+     pasos:[
+      {n:{},o:{},t:'Todavía no se ejecutó ninguna línea.'},
+      {n:{d:'o1'},o:{o1:['str',"'mercado'"]},t:'El texto `"mercado"` es un objeto `str`, y `d` se pega a él.'},
+      {n:{d:'o1',e:'o1'},o:{o1:['str',"'mercado'"]},t:'`e = d`: la segunda etiqueta apunta al mismo objeto.'},
+      {n:{d:'o1',e:'o2'},o:{o1:['str',"'mercado'"],o2:['str',"'MERCADO'"]},t:'`e.upper()` no cambia la cadena: crea una nueva, `MERCADO`, y `e` se muda a ella. `d` conserva la original: las cadenas no se modifican.'}]},
+    {nombre:'Decimales: total = total + 6.40',lineas:['monto = 45.10','total = monto','total = total + 6.40'],extra:'print(monto is total, monto, total)',esperado:'False 45.1 51.5',
+     pasos:[
+      {n:{},o:{},t:'Todavía no se ejecutó ninguna línea.'},
+      {n:{monto:'o1'},o:{o1:['float','45.1']},t:'`45.10` es un objeto `float`, y `monto` se pega a él.'},
+      {n:{monto:'o1',total:'o1'},o:{o1:['float','45.1']},t:'`total = monto`: otra etiqueta en el mismo `float`.'},
+      {n:{monto:'o1',total:'o2'},o:{o1:['float','45.1'],o2:['float','51.5']},t:'La suma crea un `float` nuevo, 51.5, y `total` se muda a él. `monto` sigue valiendo 45.1. (El `6.40` también es un objeto, pero no tiene etiqueta.)'}]},
+    {nombre:'Un adelanto: una lista que sí cambia',lineas:['x = [45.10, 6.40]','y = x','y.append(3.20)'],extra:'print(x is y, x, y)',esperado:'True [45.1, 6.4, 3.2] [45.1, 6.4, 3.2]',
+     pasos:[
+      {n:{},o:{},t:'Todavía no se ejecutó ninguna línea.'},
+      {n:{x:'o1'},o:{o1:['list','[45.1, 6.4]']},t:'Una lista es un objeto `list`, y `x` se pega a él.'},
+      {n:{x:'o1',y:'o1'},o:{o1:['list','[45.1, 6.4]']},t:'`y = x`: dos etiquetas, una sola lista.'},
+      {n:{x:'o1',y:'o1'},o:{o1:['list','[45.1, 6.4, 3.2]']},t:'`y.append(3.20)` **cambia el objeto por dentro**: no nace uno nuevo, y por eso también se ve desde `x`. Con números y cadenas esto no puede pasar; con listas, sí. El capítulo 3 lo trata.'}]}
+  ];
+  let ip=0,paso=0;
+  const sel=$('.p02a-prog');
+  PROGS.forEach((p,k)=>{const o=document.createElement('option');o.value=String(k);o.textContent=p.nombre;sel.appendChild(o);});
+  const md=s=>FP.esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  function codigoTotal(p){return p.lineas.join('\n')+'\n'+p.extra+'\n';}
+  function svg(p){
+    const st=p.pasos[paso],prev=paso>0?p.pasos[paso-1]:null;
+    const nombres=[];p.pasos.forEach(s=>Object.keys(s.n).forEach(k=>{if(!nombres.includes(k))nombres.push(k);}));
+    const objs=[];p.pasos.forEach(s=>Object.keys(s.o).forEach(k=>{if(!objs.includes(k))objs.push(k);}));
+    const H=Math.max(nombres.length,objs.length)*60+24;
+    const ny=k=>20+nombres.indexOf(k)*60,oy=k=>14+objs.indexOf(k)*60;
+    let h='<defs><marker id="p02a-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>';
+    h+='<text x="10" y="12" class="p02a-cap">etiquetas</text><text x="214" y="12" class="p02a-cap">objetos</text>';
+    Object.keys(st.o).forEach(k=>{
+      const [tipo,val]=st.o[k];const nuevo=!prev||!(k in prev.o),cambio=prev&&(k in prev.o)&&prev.o[k][1]!==val;
+      h+='<g><rect x="214" y="'+(oy(k)+10)+'" width="160" height="46" rx="8" class="p02a-ob p02a-'+tipo+(nuevo&&paso>0?' p02a-nuevo':'')+(cambio?' p02a-cambio':'')+'"/>'+
+         '<text x="224" y="'+(oy(k)+26)+'" class="p02a-tip">'+tipo.toUpperCase()+(nuevo&&paso>0?' · NUEVO':'')+(cambio?' · CAMBIÓ':'')+'</text>'+
+         '<text x="224" y="'+(oy(k)+46)+'" class="p02a-txt">'+FP.esc(val)+'</text></g>';
+    });
+    Object.keys(st.n).forEach(k=>{
+      const y=ny(k)+10;
+      h+='<g><rect x="10" y="'+y+'" width="84" height="30" rx="15" class="p02a-nom"/><text x="52" y="'+(y+20)+'" text-anchor="middle" class="p02a-txt">'+FP.esc(k)+'</text>'+
+         '<path d="M96 '+(y+15)+'C150 '+(y+15)+' 160 '+(oy(st.n[k])+33)+' 212 '+(oy(st.n[k])+33)+'" class="p02a-flecha" marker-end="url(#p02a-m)"/></g>';
+    });
+    const el=$('.p02a-svg');el.setAttribute('viewBox','0 0 384 '+H);el.innerHTML=h;
+  }
+  function pintar(){
+    const p=PROGS[ip];
+    $('.p02a-codigo').innerHTML=p.lineas.map((l,k)=>'<li class="'+(k<paso?'p02a-hecha':'')+(k===paso-1?' p02a-ahora':'')+'">'+FP.esc(l)+'</li>').join('');
+    svg(p);
+    $('.p02a-lectura').innerHTML=md(p.pasos[paso].t);
+    $('.p02a-sig').disabled=paso>=p.pasos.length-1;$('.p02a-ant').disabled=paso===0;
+  }
+  const ed=FP.editor($('.p02a-ed'),{
+    codigo:'',filas:7,
+    alCorrer(r,cod){
+      const l=$('.p02a-lectura2');
+      if(r.error){l.innerHTML='<span class="warn">'+FP.esc(r.error.tipo)+(r.error.linea?' en la línea '+r.error.linea:'')+'.</span>';return;}
+      if(cod===codigoTotal(PROGS[ip])){
+        const ok=r.salida.trim()===PROGS[ip].esperado;
+        l.innerHTML=ok?'<span class="ok">Python respondió lo mismo que el laboratorio:</span> <code>'+FP.esc(PROGS[ip].esperado)+'</code>. El primer valor es <code>a is b</code>: si las dos etiquetas están en el mismo objeto.':'<span class="warn">Python respondió otra cosa:</span> '+FP.esc(r.salida);
+      }else l.innerHTML='<span class="ok">El programa corrió</span> con tus cambios.';
+    },
+    alRestaurar(){ed.poner(codigoTotal(PROGS[ip]));$('.p02a-lectura2').textContent='Pulsa «Ejecutar»: la última línea pregunta, en Python, si las dos etiquetas apuntan al mismo objeto.';}
+  });
+  function cambiarProg(){
+    ip=+sel.value;paso=0;pintar();ed.poner(codigoTotal(PROGS[ip]));
+    raiz.querySelector('.fp-ed-salida').hidden=true;
+    $('.p02a-lectura2').textContent='Pulsa «Ejecutar»: la última línea pregunta, en Python, si las dos etiquetas apuntan al mismo objeto.';
+  }
+  sel.addEventListener('change',cambiarProg);
+  $('.p02a-sig').addEventListener('click',()=>{if(paso<PROGS[ip].pasos.length-1){paso++;pintar();}});
+  $('.p02a-ant').addEventListener('click',()=>{if(paso>0){paso--;pintar();}});
+  $('.p02a-ini').addEventListener('click',()=>{paso=0;pintar();});
+  cambiarProg();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="02-lab-2"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const TEXTOS=['2026-12-07','2026-12-07,Café,comida,3.20','Pase de bus del mes','Café'];
+  const sel=$('.p02b-texto');
+  TEXTOS.forEach((t,k)=>{const o=document.createElement('option');o.value=String(k);o.textContent=t;sel.appendChild(o);});
+  const A=$('.p02b-a'),B=$('.p02b-b'),VA=$('.p02b-va'),VB=$('.p02b-vb'),C=$('.p02b-paso');
+  let texto='',esperado='',codigo='';
+  function rebanar(s,a,b,c){
+    const ch=Array.from(s),n=ch.length;
+    const lower=c>0?0:-1,upper=c>0?n:n-1;
+    const st=a===null?(c<0?upper:lower):(a<0?Math.max(a+n,lower):Math.min(a,upper));
+    const sp=b===null?(c<0?lower:upper):(b<0?Math.max(b+n,lower):Math.min(b,upper));
+    const idx=[];
+    if(c>0){for(let i=st;i<sp;i+=c)idx.push(i);}else{for(let i=st;i>sp;i+=c)idx.push(i);}
+    return {idx,txt:idx.map(i=>ch[i]).join(''),st,sp};
+  }
+  function lit(s){return JSON.stringify(s);}
+  function expr(){
+    const a=VA.checked?null:+A.value,b=VB.checked?null:+B.value,c=+C.value;
+    let e='texto['+(a===null?'':a)+':'+(b===null?'':b)+(c!==1?':'+c:'')+']';
+    return {a,b,c,e};
+  }
+  function reiniciar(){
+    texto=TEXTOS[+sel.value];const n=Array.from(texto).length;
+    [A,B].forEach(r=>{r.min=String(-n-2);r.max=String(n+2);});
+    A.value='0';B.value=String(n);VA.checked=false;VB.checked=false;C.value='1';
+  }
+  function pintar(){
+    const {a,b,c,e}=expr();const ch=Array.from(texto),n=ch.length;
+    $('.p02b-oa').textContent=VA.checked?'vacío':A.value;$('.p02b-ob').textContent=VB.checked?'vacío':B.value;
+    A.disabled=VA.checked;B.disabled=VB.checked;
+    const r=rebanar(texto,a,b,c);const en=new Set(r.idx);
+    $('.p02b-fila').innerHTML=ch.map((x,i)=>'<div class="p02b-c'+(en.has(i)?' p02b-en':'')+'"><span class="p02b-pos">'+i+'</span><span class="p02b-ch">'+(x===' '?'␣':FP.esc(x))+'</span><span class="p02b-neg">'+(i-n)+'</span></div>').join('');
+    esperado=r.txt;
+    $('.p02b-cod').textContent='texto = '+lit(texto)+'\n'+e+'\n→ '+lit(r.txt).replace(/^"|"$/g,"'");
+    codigo='texto = '+lit(texto)+'\nprint(repr('+e+'))\n';
+    let l;
+    if(r.idx.length===0)l='<b>Rebanada vacía:</b> con inicio '+r.st+', fin '+r.sp+' y paso '+c+', Python no tiene ningún carácter que tomar y devuelve la cadena vacía. No da error: las rebanadas, a diferencia de un solo índice, se recortan a los límites del texto.';
+    else l='La rebanada toma <b>'+r.idx.length+'</b> carácter'+(r.idx.length===1?'':'es')+', las posiciones '+r.idx.join(', ')+'.'+(c===1?' Con paso 1, el largo es <code>fin - inicio</code> = '+r.sp+' - '+r.st+' = '+(r.sp-r.st)+'.':'')+(c<0?' Con paso negativo recorre de derecha a izquierda.':'');
+    $('.p02b-lectura').innerHTML=l;
+  }
+  const ed=FP.editor($('.p02b-ed'),{
+    codigo:'',filas:4,
+    alCorrer(r,cod){
+      const l=$('.p02b-lectura2');
+      if(r.error){l.innerHTML='<span class="warn">'+FP.esc(r.error.tipo)+(r.error.linea?' en la línea '+r.error.linea:'')+'.</span>';return;}
+      if(cod===codigo){
+        const sal=r.salida.trim();
+        const py=sal.replace(/^['"]|['"]$/g,'');
+        l.innerHTML=py===esperado?'<span class="ok">Python devolvió lo mismo que el laboratorio:</span> <code>'+FP.esc(sal)+'</code>.':'<span class="warn">Python devolvió otra cosa:</span> <code>'+FP.esc(sal)+'</code>.';
+      }else l.innerHTML='<span class="ok">El programa corrió</span> con tus cambios.';
+    },
+    alRestaurar(){ed.poner(codigo);$('.p02b-lectura2').textContent='Pulsa «Ejecutar» para que Python calcule la rebanada y compárala con la del laboratorio.';}
+  });
+  function todo(){pintar();ed.poner(codigo);raiz.querySelector('.fp-ed-salida').hidden=true;$('.p02b-lectura2').textContent='Pulsa «Ejecutar» para que Python calcule la rebanada y compárala con la del laboratorio.';}
+  sel.addEventListener('change',()=>{reiniciar();todo();});
+  [A,B,VA,VB,C].forEach(e=>e.addEventListener(e.type==='range'?'input':'change',todo));
+  reiniciar();todo();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="02-lab-3"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const W=$('.p02c-w'),D=$('.p02c-d');
+  let codigo='',esperado='';
+  // Redondeo al par sobre la expansión decimal exacta, como hace Python.
+  function redondear(exacto,p){
+    let [ip,fp='']=exacto.split('.');
+    fp=fp.padEnd(p+1,'0');
+    const keep=fp.slice(0,p),rest=fp.slice(p);
+    const primero=rest[0],resto=rest.slice(1);
+    let sube=false;
+    if(primero>'5'||(primero==='5'&&/[1-9]/.test(resto)))sube=true;
+    else if(primero==='5'){const ult=p>0?keep[p-1]:ip[ip.length-1];sube=(+ult)%2===1;}
+    let num=BigInt(ip+keep);
+    if(sube)num+=1n;
+    let s=num.toString().padStart(p+1,'0');
+    return p>0?s.slice(0,s.length-p)+'.'+s.slice(s.length-p):s;
+  }
+  function desplazar(s,n){ // mueve el punto decimal n lugares a la derecha, sobre texto
+    let [ip,fp='']=s.split('.');
+    fp=fp.padEnd(n,'0');
+    ip=ip+fp.slice(0,n);fp=fp.slice(n);
+    ip=ip.replace(/^0+(?=\d)/,'');
+    return fp?ip+'.'+fp:ip;
+  }
+  function formatear(vs,tipo,tf,al,w,p,mil,mas){
+    const neg=vs.startsWith('-');const abs=neg?vs.slice(1):vs;
+    let exacto;
+    if(tipo==='Decimal')exacto=tf==='%'?desplazar(abs,2):abs;
+    else{const x=Math.abs(parseFloat(vs))*(tf==='%'?100:1);exacto=x.toFixed(60);}
+    let r=redondear(exacto,p);
+    let [ip,fp='']=r.split('.');
+    const agrupar=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    const signo=neg?'-':(mas?'+':'');
+    const cola=(p>0?'.'+fp:'')+(tf==='%'?'%':'');
+    if(al==='0'){
+      let cuerpo=ip;const largo=signo.length+cuerpo.length+cola.length;
+      if(w>largo)cuerpo=cuerpo.padStart(cuerpo.length+(w-largo),'0');
+      return signo+cuerpo+cola;
+    }
+    const cuerpo=signo+(mil?agrupar(ip):ip)+cola;
+    if(w<=cuerpo.length)return cuerpo;
+    const falta=w-cuerpo.length,a=al||'>';
+    if(a==='<')return cuerpo+' '.repeat(falta);
+    if(a==='>')return ' '.repeat(falta)+cuerpo;
+    const izq=Math.floor(falta/2);return ' '.repeat(izq)+cuerpo+' '.repeat(falta-izq);
+  }
+  function espanol(s){return s.replace(/,/g,'_').replace(/\./g,',').replace(/_/g,'.');}
+  function pintar(){
+    const vs=$('.p02c-monto').value,tipo=$('.p02c-tipo').value,tf=$('.p02c-tf').value,al=$('.p02c-al').value;
+    const w=+W.value,p=+D.value,mas=$('.p02c-sg').checked,es=$('.p02c-es').checked;
+    let mil=$('.p02c-mil').checked;
+    const milEl=$('.p02c-mil');
+    milEl.disabled=al==='0';if(al==='0'){milEl.checked=false;mil=false;}
+    $('.p02c-ow').textContent=String(w);$('.p02c-od').textContent=String(p);
+    const spec=(al&&al!=='0'?al:'')+(mas?'+':'')+(al==='0'&&w>0?'0':'')+(w>0?w:'')+(mil?',':'')+'.'+p+tf;
+    const valor=tipo==='Decimal'?'Decimal("'+vs+'")':vs;
+    let r=formatear(vs,tipo,tf,al,w,p,mil,mas);
+    $('.p02c-f').innerHTML='f"{monto:<span class="p02c-sp">'+FP.esc(spec)+'</span>}"   con   monto = '+FP.esc(valor);
+    let mostrado='['+r+']';
+    codigo=(tipo==='Decimal'?'from decimal import Decimal\n':'')+'monto = '+valor+'\ntexto = f"{monto:'+spec+'}"\n';
+    if(es){r=espanol(r);mostrado='['+r+' USD]';codigo+='texto = texto.replace(",", "_").replace(".", ",").replace("_", ".")\nprint("[" + texto + " USD]")\n';}
+    else codigo+='print("[" + texto + "]")\n';
+    esperado=mostrado;
+    $('.p02c-res').textContent=mostrado;
+    let l='La especificación <code>'+FP.esc(spec)+'</code> se lee así: ';
+    const partes=[];
+    if(al&&al!=='0')partes.push('<code>'+FP.esc(al)+'</code> alinea '+({'<':'a la izquierda','>':'a la derecha','^':'al centro'})[al]);
+    if(mas)partes.push('<code>+</code> muestra el signo también en los positivos');
+    if(al==='0'&&w>0)partes.push('<code>0</code> rellena con ceros a la izquierda');
+    if(w>0)partes.push('<code>'+w+'</code> es el ancho mínimo'+(al?'':', y sin alineación los números van a la derecha'));
+    if(mil)partes.push('<code>,</code> agrupa los miles');
+    partes.push('<code>.'+p+'</code> deja '+p+' decimal'+(p===1?'':'es')+(tf==='%'?' después de multiplicar por 100':''));
+    partes.push('<code>'+tf+'</code> '+(tf==='f'?'es el tipo de decimales fijos':'muestra un porcentaje'));
+    l+=partes.join('; ')+'.';
+    if(al==='0')l+=' Con ceros a la izquierda este laboratorio no agrupa miles.';
+    if(vs==='0.075'&&p===2&&tf==='f')l+=tipo==='float'?' Ojo: con <b>float</b>, 0.075 se guarda un poco por debajo, y al redondear a dos decimales da 0.07.':' Con <b>Decimal</b>, 0.075 es exactamente 0.075: el empate se redondea al par y da 0.08.';
+    if(vs==='1234.5'&&p===0&&tf==='f')l+=' Es un empate exacto: Python redondea al par, así que 1234.5 da 1234.';
+    $('.p02c-lectura').innerHTML=l;
+  }
+  const ed=FP.editor($('.p02c-ed'),{
+    codigo:'',filas:6,
+    alCorrer(r,cod){
+      const l=$('.p02c-lectura2');
+      if(r.error){l.innerHTML='<span class="warn">'+FP.esc(r.error.tipo)+(r.error.linea?' en la línea '+r.error.linea:'')+'.</span>';return;}
+      if(cod===codigo){
+        const sal=r.salida.replace(/\n$/,'');
+        l.innerHTML=sal===esperado?'<span class="ok">Python mostró lo mismo que el laboratorio:</span> <code>'+FP.esc(sal)+'</code>.':'<span class="warn">Python mostró otra cosa:</span> <code>'+FP.esc(sal)+'</code>.';
+      }else l.innerHTML='<span class="ok">El programa corrió</span> con tus cambios.';
+    },
+    alRestaurar(){ed.poner(codigo);$('.p02c-lectura2').textContent='Pulsa «Ejecutar» para que Python dé formato al monto y compara con el resultado del laboratorio.';}
+  });
+  function todo(){pintar();ed.poner(codigo);raiz.querySelector('.fp-ed-salida').hidden=true;$('.p02c-lectura2').textContent='Pulsa «Ejecutar» para que Python dé formato al monto y compara con el resultado del laboratorio.';}
+  ['.p02c-monto','.p02c-tipo','.p02c-tf','.p02c-al','.p02c-mil','.p02c-sg','.p02c-es'].forEach(s=>$(s).addEventListener('change',todo));
+  [W,D].forEach(r=>r.addEventListener('input',todo));
+  todo();
+})();
+</script>
+</body>
+</html>

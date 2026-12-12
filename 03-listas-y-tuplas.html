@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Listas y tuplas · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="listas-y-tuplas">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 11</span><h1>Listas y tuplas</h1><p class="lede">En el capítulo 1 tu registro de gastos era una lista de cinco montos y un bucle que los sumaba. Con doce gastos, y con la fecha, la descripción y la categoría de cada uno, esa lista se queda corta. En este capítulo aprendes todo lo que Python te da para guardar muchos valores en orden: leer por posición desde el principio o desde el final, tomar rebanadas, agregar y quitar, recorrer con enumerate y zip, ordenar con una clave, transformar y filtrar en una línea con las comprensiones, y agrupar los cuatro datos de cada gasto en una tupla. Y aprendes la trampa que más sorprende a quien viene de otro lenguaje: dos nombres pueden ser la misma lista.</p><p class="descargas"><a href="03-listas-y-tuplas.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Este capítulo resuelve el siguiente problema del registro. Hasta ahora, un gasto era solo un monto dentro de la lista <code>gastos = [45.10, 6.40, 14.20, 18.50, 3.20]</code>. Pero un gasto de verdad tiene fecha, descripción, categoría y monto, y el registro completo tiene doce. Para guardar bien eso hace falta dominar las dos colecciones ordenadas de Python: la <b>lista</b> y la <b>tupla</b>. Al terminar tendrás los doce gastos como una lista de tuplas, y sabrás ordenarla, filtrarla y resumirla. Las colecciones en general, qué son y para qué sirven, están en <a href="https://aaramirez.github.io/fundamentos-programacion/09-colecciones.html" target="_blank" rel="noopener">Fundamentos de programación</a>; aquí se ve cómo las escribe Python.</p></div></section>
+<section><h2>Listas: crear, leer por índice, agregar y quitar</h2><div class="analogia"><b>Imagínalo así</b><p>Una lista es una fila de casilleros numerados, como los de un vestuario. Cada casillero guarda una cosa. Puedes abrir el casillero 3, cambiar lo que hay adentro, agregar uno nuevo al final de la fila o quitar uno de en medio, y los de la derecha se corren para tapar el hueco. Y puedes contar desde la derecha: el último casillero siempre es «el último», sin importar cuántos haya.</p></div><div class="prose"><p>Una <b>lista</b> (<i>list</i>) es una secuencia ordenada y modificable de valores, que se escribe entre corchetes y separados por comas. Cada valor ocupa una posición, llamada <b>índice</b> (<i>index</i>), y se cuenta desde 0. Lo propio de Python es que también se cuenta desde el final con <b>índices negativos</b>: <code>-1</code> es el último, <code>-2</code> el penúltimo.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos = [45.10, 6.40, 14.20, 18.50, 3.20]</span>
+<span class="ln">print(gastos[0])</span>
+<span class="ln">print(gastos[-1])</span>
+<span class="ln">print(gastos[1:4])</span>
+<span class="ln">print(len(gastos))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">45.1</span>
+<span class="ln">3.2</span>
+<span class="ln">[6.4, 14.2, 18.5]</span>
+<span class="ln">5</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La tercera línea es una <b>rebanada</b> (<i>slice</i>), con la misma regla que las del <a href="https://aaramirez.github.io/programacion-python/02-valores-tipos-y-cadenas.html" target="_blank" rel="noopener">capítulo 2</a>: <code>gastos[1:4]</code> toma las posiciones 1, 2 y 3, sin incluir la 4. Las variantes más comunes son <code>gastos[:2]</code> (los dos primeros), <code>gastos[-2:]</code> (los dos últimos) y <code>gastos[::-1]</code> (la lista al revés). Una rebanada siempre devuelve una <b>lista nueva</b> y no da error si te pasas del final: simplemente toma lo que hay.</p></div><figure class="fig fig-esquema" id="03-diagrama-1"><div class="lienzo"><svg viewBox="0 0 880 300" style="min-width:700px" role="img" aria-label="La lista como fila de cajas. La lista gastos tiene cinco cajas con los montos 45.10, 6.40, 14.20, 18.50 y 3.20. Encima de cada caja, su índice positivo: 0, 1, 2, 3 y 4. Debajo, su índice negativo: menos 5, menos 4, menos 3, menos 2 y menos 1, de modo que gastos de menos 1 es el último, 3.20. Debajo de la fila, los cortes numerados de 0 a 5 entre las cajas. La rebanada gastos de 1 a 4 va del corte 1 al corte 4 y da 6.40, 14.20 y 18.50: incluye el corte de inicio y deja fuera el de fin. len de gastos da 5.">
+<defs><marker id="f03d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UNA LISTA: CAJAS EN FILA, CON ÍNDICES POSITIVOS Y NEGATIVOS</text>
+<text x="20" y="64" class="t t-s t-m">desde el inicio</text>
+<text x="20" y="106" class="t t-b t-mono k-apl">gastos</text>
+<text x="20" y="150" class="t t-s t-m">desde el final</text>
+<g class="t-mono">
+<text x="195" y="64" class="t t-b" text-anchor="middle" style="fill:var(--accent)">0</text>
+<text x="305" y="64" class="t t-b" text-anchor="middle" style="fill:var(--accent)">1</text>
+<text x="415" y="64" class="t t-b" text-anchor="middle" style="fill:var(--accent)">2</text>
+<text x="525" y="64" class="t t-b" text-anchor="middle" style="fill:var(--accent)">3</text>
+<text x="635" y="64" class="t t-b" text-anchor="middle" style="fill:var(--accent)">4</text>
+<rect x="140" y="76" width="110" height="46" class="c-apl"/><text x="195" y="105" class="t t-b" text-anchor="middle">45.10</text>
+<rect x="250" y="76" width="110" height="46" class="c-apl"/><text x="305" y="105" class="t t-b" text-anchor="middle">6.40</text>
+<rect x="360" y="76" width="110" height="46" class="c-apl"/><text x="415" y="105" class="t t-b" text-anchor="middle">14.20</text>
+<rect x="470" y="76" width="110" height="46" class="c-apl"/><text x="525" y="105" class="t t-b" text-anchor="middle">18.50</text>
+<rect x="580" y="76" width="110" height="46" class="c-apl"/><text x="635" y="105" class="t t-b" text-anchor="middle">3.20</text>
+<text x="195" y="150" class="t t-b t-m" text-anchor="middle">-5</text>
+<text x="305" y="150" class="t t-b t-m" text-anchor="middle">-4</text>
+<text x="415" y="150" class="t t-b t-m" text-anchor="middle">-3</text>
+<text x="525" y="150" class="t t-b t-m" text-anchor="middle">-2</text>
+<text x="635" y="150" class="t t-b k-warm" text-anchor="middle">-1</text>
+</g>
+<text x="720" y="106" class="t t-s t-mono">gastos[0] → 45.10</text>
+<text x="720" y="150" class="t t-s t-mono k-warm">gastos[-1] → 3.20</text>
+<g class="t-mono">
+<line x1="140" y1="170" x2="140" y2="182" class="ln"/><line x1="250" y1="170" x2="250" y2="182" class="ln"/><line x1="360" y1="170" x2="360" y2="182" class="ln"/><line x1="470" y1="170" x2="470" y2="182" class="ln"/><line x1="580" y1="170" x2="580" y2="182" class="ln"/><line x1="690" y1="170" x2="690" y2="182" class="ln"/>
+<text x="140" y="198" class="t t-s t-m" text-anchor="middle">0</text><text x="250" y="198" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">1</text><text x="360" y="198" class="t t-s t-m" text-anchor="middle">2</text><text x="470" y="198" class="t t-s t-m" text-anchor="middle">3</text><text x="580" y="198" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">4</text><text x="690" y="198" class="t t-s t-m" text-anchor="middle">5</text>
+</g>
+<text x="20" y="198" class="t t-s t-m">cortes</text>
+<path d="M250 214V226H580V214" class="ln" style="stroke:var(--accent);stroke-width:2"/>
+<text x="415" y="246" class="t t-s t-mono t-b" text-anchor="middle">gastos[1:4] → [6.40, 14.20, 18.50]</text>
+<text x="415" y="264" class="t t-s t-m" text-anchor="middle">entra el corte 1, no el 4: tres elementos</text>
+<rect x="720" y="226" width="140" height="44" rx="7" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="790" y="253" class="t t-s t-mono t-b" text-anchor="middle">len(gastos) → 5</text>
+</svg></div><figcaption><b>Una lista como fila de cajas.</b> La lista <code>gastos</code> con cinco cajas. Encima, los índices desde el inicio: 0 a 4; debajo, los índices desde el final: -5 a -1. Más abajo, los cortes numerados de 0 a 5, entre las cajas: la rebanada <code>gastos[1:4]</code> va del corte 1 al corte 4 y toma <code>6.40</code>, <code>14.20</code> y <code>18.50</code>. Al lado, <code>len(gastos)</code> da 5.</figcaption></figure><div class="prose"><p>Pedir un índice que no existe sí detiene el programa. Con cinco elementos, <code>gastos[5]</code> da <code>IndexError: list index out of range</code>. Las rebanadas son tolerantes; los índices sueltos, no.</p><p>Para cambiar la lista, Python trae <b>métodos</b> (<i>methods</i>), funciones que pertenecen a la lista y se llaman con un punto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos.append(2.50)      # agrega al final</span>
+<span class="ln">gastos.insert(0, 9.99)   # agrega en una posición</span>
+<span class="ln">gastos.remove(9.99)      # quita el primer 9.99 que encuentre</span>
+<span class="ln">ultimo = gastos.pop()    # quita el último y lo devuelve</span>
+<span class="ln">del gastos[1]            # quita por posición</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada uno tiene su costumbre. <code>append</code> agrega al final, que es lo más barato. <code>insert(i, x)</code> mete el valor en la posición <code>i</code> y corre todos los de la derecha. <code>remove(x)</code> busca <b>por valor</b>: si no está, da <code>ValueError: list.remove(x): x not in list</code>. <code>pop()</code> quita el último y te lo devuelve, y <code>pop(i)</code> quita el de la posición <code>i</code>. <code>del gastos[i]</code> borra por posición sin devolver nada. Y para preguntar si algo está en la lista, <code>6.40 in gastos</code> da <code>True</code>. El programa <code>01_lista_de_montos.py</code> junta todo esto, y el laboratorio te deja probarlo con las cajas a la vista.</p></div><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Una lista como fila de cajas: agrega, quita y ordena, y mira cómo se mueven los índices</h3></div><p class="hint">Arriba, la lista <code>gastos</code> como una fila de cajas, con sus índices positivos encima y los negativos debajo. Escribe un valor y una posición, y pulsa una operación: <code>append</code>, <code>insert</code>, <code>pop</code>, <code>remove</code>, <code>del</code>, <code>sort</code> o <code>reverse</code>. Verás cómo se corren los de la derecha, la línea de Python equivalente y los errores que da Python cuando la posición o el valor no existen. «Ver gastos[a:b]» marca la rebanada con los números que escribas, también negativos. Más abajo, un editor con un programa para cambiar y ejecutar en Python de verdad.</p><style>
+[id="03-lab-1"] .p03a-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
+[id="03-lab-1"] .p03a-nombre{font:700 .82rem var(--f-mono);color:var(--c-apl);margin:0}
+[id="03-lab-1"] .p03a-fila{display:grid;gap:4px;align-items:end;margin:2px 0}
+[id="03-lab-1"] .p03a-caja{display:grid;gap:2px;text-align:center;min-width:0}
+[id="03-lab-1"] .p03a-pos{font:700 .78rem var(--f-mono);color:var(--accent)}
+[id="03-lab-1"] .p03a-neg{font:700 .78rem var(--f-mono);color:var(--muted)}
+[id="03-lab-1"] .p03a-val{border:1.5px solid var(--c-apl);background:var(--c-apl-s);border-radius:6px;padding:10px 0;font:600 .8rem var(--f-mono);color:var(--ink);overflow:hidden;white-space:nowrap}
+[id="03-lab-1"] .p03a-caja.p03a-vacia .p03a-val{border-style:dashed;border-color:var(--line);background:transparent;color:var(--muted)}
+[id="03-lab-1"] .p03a-caja.p03a-vacia .p03a-pos,[id="03-lab-1"] .p03a-caja.p03a-vacia .p03a-neg{visibility:hidden}
+[id="03-lab-1"] .p03a-caja.p03a-sel .p03a-val{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);background:var(--accent-soft)}
+[id="03-lab-1"] .p03a-caja.p03a-cambio .p03a-val{background:var(--mark)}
+[id="03-lab-1"] .p03a-cod{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--paper);font:500 .82rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="03-lab-1"] .p03a-campo{display:flex;align-items:center;gap:6px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="03-lab-1"] .p03a-campo input{width:5.6em;font:500 .9rem var(--f-mono);padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="03-lab-1"] .p03a-grupo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+</style>
+<p class="p03a-nombre">gastos</p>
+<div class="p03a-fila p03a-fpos" aria-hidden="true"></div>
+<div class="p03a-fila p03a-fcajas" aria-label="La lista gastos, posición por posición"></div>
+<div class="p03a-fila p03a-fneg" aria-hidden="true"></div>
+<div class="p03a-grupo" style="margin-top:8px">
+  <label class="p03a-campo">valor <input type="number" class="p03a-valor" value="2.50" step="0.01" min="0" aria-label="Valor para agregar, insertar o quitar"></label>
+  <label class="p03a-campo">posición <input type="number" class="p03a-i" value="0" step="1" aria-label="Posición"></label>
+  <label class="p03a-campo">rebanada [ <input type="number" class="p03a-a" value="1" step="1" aria-label="Inicio de la rebanada">:<input type="number" class="p03a-b" value="4" step="1" aria-label="Fin de la rebanada"> ]</label>
+</div>
+<div class="btns">
+  <button type="button" class="primary p03a-append">append(valor)</button>
+  <button type="button" class="p03a-insert">insert(posición, valor)</button>
+  <button type="button" class="p03a-pop">pop()</button>
+  <button type="button" class="p03a-popi">pop(posición)</button>
+  <button type="button" class="p03a-remove">remove(valor)</button>
+  <button type="button" class="p03a-del">del gastos[posición]</button>
+</div>
+<div class="btns">
+  <button type="button" class="p03a-sort">sort()</button>
+  <button type="button" class="p03a-sortr">sort(reverse=True)</button>
+  <button type="button" class="p03a-rev">reverse()</button>
+  <button type="button" class="p03a-slice">Ver gastos[a:b]</button>
+  <button type="button" class="p03a-reset">Volver al inicio</button>
+</div>
+<pre class="p03a-cod" aria-label="La línea de Python equivalente"></pre>
+<div class="readout texto" aria-live="polite"><span class="p03a-lectura"></span></div>
+<p class="p03a-t">Lo mismo en Python de verdad</p>
+<div class="p03a-ed"></div>
+<div class="readout texto" aria-live="polite"><span class="p03a-lectura2">Pulsa «Ejecutar»: el programa cambia la lista paso a paso y muestra cada estado.</span></div></div><div class="prose"><p>Las listas se pueden juntar con <code>+</code> (<code>gastos + [1.0]</code> da una lista nueva) y repetir con <code>*</code> (<code>[0] * 3</code> da <code>[0, 0, 0]</code>), y <code>gastos.extend([1, 2])</code> agrega varios al final de la misma lista. Una lista de Python puede mezclar tipos, pero en el registro cada lista guarda lo mismo: montos con montos, tuplas con tuplas.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Índices negativos y rebanadas en el editor</h3></div><p>Vas a probar índices y rebanadas en el editor del laboratorio «Una lista como fila de cajas», en esta misma página. No instalas nada.</p><ol class="steps"><li><span>En el editor del laboratorio, borra todo y escribe <code>gastos = [45.10, 6.40, 14.20, 18.50, 3.20]</code>. Debajo, escribe <code>print(gastos[-2], gastos[:2], gastos[-2:])</code> y pulsa «Ejecutar».</span></li><li><span>Escribe <code>print(gastos[1:4], gastos[4:1], gastos[2:99])</code> y ejecuta.</span></li><li><span>Escribe <code>print(gastos[5])</code> y ejecuta. Después cámbialo por <code>print(gastos[5:])</code>.</span></li></ol><p><b>Qué observar:</b> en el paso 1 salen <code>18.5</code>, <code>[45.1, 6.4]</code> y <code>[18.5, 3.2]</code>: los dos primeros y los dos últimos. En el paso 2 salen <code>[6.4, 14.2, 18.5]</code>, <code>[]</code> (el inicio está después del fin) y <code>[14.2, 18.5, 3.2]</code> (el 99 se recorta al final, sin error). En el paso 3, <code>gastos[5]</code> da <code>IndexError: list index out of range</code>, pero <code>gastos[5:]</code> da <code>[]</code>: un índice suelto exige que la posición exista; una rebanada, no.</p></div><div class="prose"><h3>En otros lenguajes</h3><p>La misma lista en JavaScript, que no tiene índices negativos con corchetes pero sí un método para el último:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">const gastos = [45.10, 6.40, 14.20, 18.50, 3.20];</span>
+<span class="ln">console.log(gastos.at(-1));       // 3.2</span>
+<span class="ln">console.log(gastos.slice(1, 4));  // [ 6.4, 14.2, 18.5 ]</span>
+<span class="ln">console.log(gastos[5]);           // undefined</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>slice(1, 4)</code> es la rebanada de Python con otro nombre, y con la misma regla: incluye el inicio y no el fin. La diferencia está en el índice fuera de rango: Python se detiene con <code>IndexError</code> y JavaScript devuelve <code>undefined</code> y sigue adelante, para que el problema aparezca más tarde, lejos de su causa.</p></div></section>
+<section><h2>Recorrer con <code>for</code>, <code>enumerate</code> y <code>zip</code></h2><div class="analogia"><b>Imagínalo así</b><p>Quien revisa un recibo de supermercado lo recorre renglón por renglón. A veces solo le importa el importe de cada renglón; a veces quiere el número de renglón («el 3 está mal cobrado»); a veces tiene dos hojas, la lista de productos y la lista de precios, y las lee a la vez, una al lado de la otra, como los dientes de una cremallera.</p></div><div class="prose"><p>En Python se recorren <b>los elementos</b>, no los índices. Quien viene de otro lenguaje tiende a escribir <code>for i in range(len(gastos))</code> y después <code>gastos[i]</code>, que funciona pero es el camino largo. Lo directo es:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">total = 0</span>
+<span class="ln">for monto in gastos:</span>
+<span class="ln">    total += monto</span>
+<span class="ln">print("Total:", round(total, 2))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cuando además necesitas el número de cada elemento, Python tiene <b><code>enumerate</code></b>, que entrega parejas de número y elemento. El argumento <code>start=1</code> hace que cuente desde 1, como cuenta una persona:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">for n, monto in enumerate(gastos, start=1):</span>
+<span class="ln">    print(f"Gasto {n}: {monto:.2f} USD")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Gasto 1: 45.10 USD</span>
+<span class="ln">Gasto 2: 6.40 USD</span>
+<span class="ln">Gasto 3: 14.20 USD</span>
+<span class="ln">Gasto 4: 18.50 USD</span>
+<span class="ln">Gasto 5: 3.20 USD</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y cuando tienes dos listas que van juntas, como las fechas y los montos del registro, <b><code>zip</code></b> las recorre a la vez y entrega, en cada vuelta, un elemento de cada una:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">fechas = ["2026-12-01", "2026-12-02", "2026-12-04", "2026-12-05", "2026-12-07"]</span>
+<span class="ln">for fecha, monto in zip(fechas, gastos):</span>
+<span class="ln">    print(fecha, f"{monto:6.2f}")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">2026-12-01  45.10</span>
+<span class="ln">2026-12-02   6.40</span>
+<span class="ln">2026-12-04  14.20</span>
+<span class="ln">2026-12-05  18.50</span>
+<span class="ln">2026-12-07   3.20</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las dos parejas <code>n, monto</code> y <code>fecha, monto</code> son <b>desempaquetado</b> (<i>unpacking</i>): Python reparte los dos valores de cada pareja a dos nombres. Lo verás con más detalle al hablar de tuplas.</p></div><figure class="fig fig-esquema" id="03-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 330" style="min-width:700px" role="img" aria-label="Tres maneras de recorrer. Arriba, for monto in gastos: una lista de cuatro montos y una flecha que entrega un monto por vuelta. En el medio, for n, monto in enumerate de gastos con start igual a 1: cada vuelta entrega una pareja, el número y el monto: 1 y 45.10, 2 y 6.40, 3 y 14.20, 4 y 18.50. Abajo, for fecha, monto in zip de fechas y gastos: dos listas, una de fechas y otra de montos, se recorren a la vez y cada vuelta toma un elemento de cada una: 2026-12-01 con 45.10, 2026-12-02 con 6.40, 2026-12-04 con 14.20 y 2026-12-05 con 18.50. Todas terminan solas cuando se acaba la lista, o la más corta.">
+<defs><marker id="f03d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">TRES MANERAS DE RECORRER UNA LISTA</text>
+<text x="20" y="62" class="t t-s t-mono t-b">for monto in gastos</text>
+<text x="20" y="78" class="t t-s t-m">un valor por vuelta</text>
+<g class="t-mono">
+<rect x="300" y="46" width="110" height="36" class="c-apl"/><text x="355" y="69" class="t t-s t-b" text-anchor="middle">45.10</text>
+<rect x="420" y="46" width="110" height="36" class="c-apl"/><text x="475" y="69" class="t t-s t-b" text-anchor="middle">6.40</text>
+<rect x="540" y="46" width="110" height="36" class="c-apl"/><text x="595" y="69" class="t t-s t-b" text-anchor="middle">14.20</text>
+<rect x="660" y="46" width="110" height="36" class="c-apl"/><text x="715" y="69" class="t t-s t-b" text-anchor="middle">18.50</text>
+</g>
+<path d="M290 64H274" class="ln" marker-end="url(#f03d2-a)"/>
+<text x="780" y="69" class="t t-s t-m">…y se acaba</text>
+<line x1="20" y1="104" x2="860" y2="104" class="ln ln-d"/>
+<text x="20" y="140" class="t t-s t-mono t-b">for n, monto in</text>
+<text x="20" y="156" class="t t-s t-mono t-b">enumerate(gastos, start=1)</text>
+<g class="t-mono">
+<rect x="300" y="120" width="110" height="46" class="c-tra"/><text x="355" y="140" class="t t-s k-tra t-b" text-anchor="middle">n = 1</text><text x="355" y="156" class="t t-s" text-anchor="middle">45.10</text>
+<rect x="420" y="120" width="110" height="46" class="c-tra"/><text x="475" y="140" class="t t-s k-tra t-b" text-anchor="middle">n = 2</text><text x="475" y="156" class="t t-s" text-anchor="middle">6.40</text>
+<rect x="540" y="120" width="110" height="46" class="c-tra"/><text x="595" y="140" class="t t-s k-tra t-b" text-anchor="middle">n = 3</text><text x="595" y="156" class="t t-s" text-anchor="middle">14.20</text>
+<rect x="660" y="120" width="110" height="46" class="c-tra"/><text x="715" y="140" class="t t-s k-tra t-b" text-anchor="middle">n = 4</text><text x="715" y="156" class="t t-s" text-anchor="middle">18.50</text>
+</g>
+<text x="780" y="148" class="t t-s t-m">una pareja</text>
+<line x1="20" y1="184" x2="860" y2="184" class="ln ln-d"/>
+<text x="20" y="226" class="t t-s t-mono t-b">for fecha, monto in</text>
+<text x="20" y="242" class="t t-s t-mono t-b">zip(fechas, gastos)</text>
+<g class="t-mono">
+<rect x="300" y="200" width="110" height="34" class="c-enl"/><text x="355" y="222" class="t t-s" text-anchor="middle">2026-12-01</text>
+<rect x="420" y="200" width="110" height="34" class="c-enl"/><text x="475" y="222" class="t t-s" text-anchor="middle">2026-12-02</text>
+<rect x="540" y="200" width="110" height="34" class="c-enl"/><text x="595" y="222" class="t t-s" text-anchor="middle">2026-12-04</text>
+<rect x="660" y="200" width="110" height="34" class="c-enl"/><text x="715" y="222" class="t t-s" text-anchor="middle">2026-12-05</text>
+<rect x="300" y="244" width="110" height="34" class="c-apl"/><text x="355" y="266" class="t t-s t-b" text-anchor="middle">45.10</text>
+<rect x="420" y="244" width="110" height="34" class="c-apl"/><text x="475" y="266" class="t t-s t-b" text-anchor="middle">6.40</text>
+<rect x="540" y="244" width="110" height="34" class="c-apl"/><text x="595" y="266" class="t t-s t-b" text-anchor="middle">14.20</text>
+<rect x="660" y="244" width="110" height="34" class="c-apl"/><text x="715" y="266" class="t t-s t-b" text-anchor="middle">18.50</text>
+</g>
+<text x="780" y="222" class="t t-s t-m">fechas</text>
+<text x="780" y="266" class="t t-s t-m">gastos</text>
+<text x="20" y="304" class="t t-s">Cada vuelta toma <tspan class="t-b">uno de cada lista</tspan>, de la misma columna; si una es más corta, el recorrido termina con ella.</text>
+</svg></div><figcaption><b>Tres maneras de recorrer una lista.</b> Arriba, <code>for monto in gastos</code>: un valor por vuelta. En el medio, <code>enumerate(gastos, start=1)</code>: cada vuelta entrega una pareja, el número (1, 2, 3, 4) y el monto. Abajo, <code>zip(fechas, gastos)</code>: dos filas de cajas, una de fechas y otra de montos, y cada vuelta toma una de cada fila, de la misma columna. Si una lista es más corta, el recorrido termina con ella.</figcaption></figure><div class="prose"><p>Hay un detalle de <code>zip</code> que conviene saber: si las listas tienen largos distintos, se detiene en la más corta, sin avisar. Eso esconde errores (una fecha sin monto desaparece en silencio). Desde Python 3.10 puedes pedir que avise con <code>zip(fechas, gastos, strict=True)</code>: si los largos no coinciden, da <code>ValueError: zip() argument 2 is shorter than argument 1</code>. Para el registro, que debe tener una fecha por monto, <code>strict=True</code> es un buen hábito. Para recorrer al revés, <code>reversed(gastos)</code> entrega los elementos del último al primero sin modificar la lista.</p><p>El programa <code>02_recorrer.py</code> tiene los tres recorridos.</p></div></section>
+<section><h2>Ordenar con <code>sorted</code> y <code>sort</code>, con <code>key</code> y <code>lambda</code>; <code>len</code>, <code>sum</code>, <code>min</code>, <code>max</code></h2><div class="analogia"><b>Imagínalo así</b><p>Una bibliotecaria con fichas de libros puede ordenarlas por título, por autor o por año: las mismas fichas, distinto criterio. No cambia las fichas; cambia el campo por el que mira. Y puede ordenar el fichero original o armar una copia ordenada y dejar el original como estaba.</p></div><div class="prose"><p>Python ofrece las dos cosas, con dos nombres parecidos que conviene no confundir. <b><code>sorted(gastos)</code></b> es una función que devuelve una <b>lista nueva</b>, ordenada, y deja la original intacta. <b><code>gastos.sort()</code></b> es un método que ordena <b>la misma lista</b> por dentro y devuelve <code>None</code>, es decir, nada:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">print(sorted(gastos))</span>
+<span class="ln">print(sorted(gastos, reverse=True))</span>
+<span class="ln">print(gastos)</span>
+<span class="ln">resultado = gastos.sort()</span>
+<span class="ln">print(resultado, gastos)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">[3.2, 6.4, 14.2, 18.5, 45.1]</span>
+<span class="ln">[45.1, 18.5, 14.2, 6.4, 3.2]</span>
+<span class="ln">[45.1, 6.4, 14.2, 18.5, 3.2]</span>
+<span class="ln">None [3.2, 6.4, 14.2, 18.5, 45.1]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El error clásico es escribir <code>gastos = gastos.sort()</code>: la lista ordenada queda bien, pero el nombre <code>gastos</code> pasa a apuntar a <code>None</code>, y en la línea siguiente el programa se cae. Si necesitas el resultado, usa <code>sorted</code>; si solo quieres reordenar la lista que ya tienes, <code>sort</code>. <code>sorted</code> además acepta cualquier cosa que se pueda recorrer: una lista, una tupla, un texto o un diccionario.</p><p>Ordenar números es fácil, pero casi nunca ordenas números sueltos: ordenas gastos por monto, o descripciones por largo. Para eso está el parámetro <b><code>key</code></b>, una función que Python aplica a cada elemento para obtener el valor por el cual comparar. Una <b>función anónima</b> (<i>lambda</i>) es una función escrita en una línea, sin nombre, ideal para un <code>key</code> corto; las funciones en general, con <code>def</code>, están en <a href="https://aaramirez.github.io/fundamentos-programacion/07-funciones.html" target="_blank" rel="noopener">Fundamentos de programación</a>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">palabras = ["Mercado", "Taxi", "Agua", "Libro", "Café"]</span>
+<span class="ln">print(sorted(palabras, key=len))</span>
+<span class="ln">print(sorted(palabras, key=lambda p: p.lower()))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">['Taxi', 'Agua', 'Café', 'Libro', 'Mercado']</span>
+<span class="ln">['Agua', 'Café', 'Libro', 'Mercado', 'Taxi']</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>key=len</code> ordena por largo; <code>lambda p: p.lower()</code> ordena ignorando mayúsculas (sin él, una palabra en minúscula iría después de todas las que empiezan con mayúscula). Fíjate en que <code>Taxi</code>, <code>Agua</code> y <code>Café</code> tienen el mismo largo, 4, y salen en el mismo orden en que venían: el ordenamiento de Python es <b>estable</b> (<i>stable</i>), lo que significa que los empates conservan su orden original. Eso permite ordenar en dos pasos: primero por un criterio secundario y luego por el principal.</p></div><figure class="fig fig-esquema" id="03-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 330" style="min-width:700px" role="img" aria-label="sorted frente a sort. A la izquierda, sorted de gastos: la lista original, 45.10, 6.40, 14.20, 3.20, no cambia, y la función devuelve una lista nueva, 3.20, 6.40, 14.20, 45.10. A la derecha, gastos punto sort: la misma lista queda ordenada, 3.20, 6.40, 14.20, 45.10, y la llamada devuelve None. Abajo, la clave de orden: con key igual a lambda g de 3 sobre tuplas de gasto, Python calcula para cada gasto el monto, compara esos números y deja los gastos completos en el orden de sus montos: Taxi 6.40, Agua 14.20, Mercado 45.10.">
+<defs><marker id="f03d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">ORDENAR: UNA LISTA NUEVA O LA MISMA LISTA, Y LA CLAVE QUE DECIDE EL ORDEN</text>
+<text x="20" y="58" class="t t-s t-mono t-b">sorted(gastos)</text>
+<text x="470" y="58" class="t t-s t-mono t-b">gastos.sort()</text>
+<g class="t-mono">
+<text x="20" y="84" class="t t-s t-m">gastos</text>
+<rect x="76" y="68" width="62" height="26" class="c-apl"/><text x="107" y="86" class="t t-s" text-anchor="middle">45.10</text>
+<rect x="140" y="68" width="62" height="26" class="c-apl"/><text x="171" y="86" class="t t-s" text-anchor="middle">6.40</text>
+<rect x="204" y="68" width="62" height="26" class="c-apl"/><text x="235" y="86" class="t t-s" text-anchor="middle">14.20</text>
+<rect x="268" y="68" width="62" height="26" class="c-apl"/><text x="299" y="86" class="t t-s" text-anchor="middle">3.20</text>
+<path d="M200 98V122" class="ln" marker-end="url(#f03d3-a)"/>
+<text x="20" y="144" class="t t-s t-m">nueva</text>
+<rect x="76" y="126" width="62" height="26" class="c-enl"/><text x="107" y="144" class="t t-s" text-anchor="middle">3.20</text>
+<rect x="140" y="126" width="62" height="26" class="c-enl"/><text x="171" y="144" class="t t-s" text-anchor="middle">6.40</text>
+<rect x="204" y="126" width="62" height="26" class="c-enl"/><text x="235" y="144" class="t t-s" text-anchor="middle">14.20</text>
+<rect x="268" y="126" width="62" height="26" class="c-enl"/><text x="299" y="144" class="t t-s" text-anchor="middle">45.10</text>
+</g>
+<text x="20" y="176" class="t t-s">La original <tspan class="t-b">no cambia</tspan>: hay dos listas.</text>
+<g class="t-mono">
+<text x="470" y="84" class="t t-s t-m">gastos</text>
+<rect x="526" y="68" width="62" height="26" class="c-apl"/><text x="557" y="86" class="t t-s" text-anchor="middle">3.20</text>
+<rect x="590" y="68" width="62" height="26" class="c-apl"/><text x="621" y="86" class="t t-s" text-anchor="middle">6.40</text>
+<rect x="654" y="68" width="62" height="26" class="c-apl"/><text x="685" y="86" class="t t-s" text-anchor="middle">14.20</text>
+<rect x="718" y="68" width="62" height="26" class="c-apl"/><text x="749" y="86" class="t t-s" text-anchor="middle">45.10</text>
+</g>
+<text x="470" y="126" class="t t-s">La misma lista, <tspan class="t-b">reordenada por dentro</tspan>.</text>
+<text x="470" y="146" class="t t-s">La llamada devuelve <tspan class="t-mono t-b k-warm">None</tspan>:</text>
+<text x="470" y="164" class="t t-s t-mono k-warm">x = gastos.sort()   # x es None</text>
+<line x1="20" y1="196" x2="860" y2="196" class="ln ln-d"/>
+<text x="20" y="222" class="t t-s t-mono t-b">sorted(GASTOS, key=lambda g: g[3])</text>
+<g class="t-mono">
+<rect x="20" y="236" width="150" height="42" class="c-tra"/><text x="95" y="253" class="t t-s t-b" text-anchor="middle">Mercado</text><text x="95" y="269" class="t t-s" text-anchor="middle">g[3] = 45.10</text>
+<rect x="180" y="236" width="150" height="42" class="c-tra"/><text x="255" y="253" class="t t-s t-b" text-anchor="middle">Taxi</text><text x="255" y="269" class="t t-s" text-anchor="middle">g[3] = 6.40</text>
+<rect x="340" y="236" width="150" height="42" class="c-tra"/><text x="415" y="253" class="t t-s t-b" text-anchor="middle">Agua</text><text x="415" y="269" class="t t-s" text-anchor="middle">g[3] = 14.20</text>
+</g>
+<path d="M500 257H540" class="ln" marker-end="url(#f03d3-a)"/>
+<g class="t-mono">
+<rect x="548" y="236" width="100" height="42" class="c-enl"/><text x="598" y="253" class="t t-s t-b" text-anchor="middle">Taxi</text><text x="598" y="269" class="t t-s" text-anchor="middle">6.40</text>
+<rect x="654" y="236" width="100" height="42" class="c-enl"/><text x="704" y="253" class="t t-s t-b" text-anchor="middle">Agua</text><text x="704" y="269" class="t t-s" text-anchor="middle">14.20</text>
+<rect x="760" y="236" width="100" height="42" class="c-enl"/><text x="810" y="253" class="t t-s t-b" text-anchor="middle">Mercado</text><text x="810" y="269" class="t t-s" text-anchor="middle">45.10</text>
+</g>
+<text x="20" y="306" class="t t-s">La función de <tspan class="t-mono t-b">key</tspan> se aplica a cada elemento; Python ordena por ese resultado y devuelve los elementos completos.</text>
+</svg></div><figcaption><b>Ordenar: una lista nueva o la misma, y la clave que decide.</b> A la izquierda, <code>sorted(gastos)</code>: la lista original no cambia y la función devuelve una lista nueva ordenada. A la derecha, <code>gastos.sort()</code>: la misma lista queda ordenada y la llamada devuelve <code>None</code>. Abajo, <code>sorted(GASTOS, key=lambda g: g[3])</code>: de cada gasto se toma el cuarto valor, el monto, se ordena por esos números y se devuelven los gastos completos: Taxi 6.40, Agua 14.20, Mercado 45.10.</figcaption></figure><div class="prose"><p>Para resumir una lista, Python tiene cuatro funciones listas para usar: <code>len</code> (cuántos hay), <code>sum</code> (la suma), <code>min</code> y <code>max</code>. Con los montos de diciembre dan <code>5</code>, <code>87.4</code>, <code>3.2</code> y <code>45.1</code>, y el promedio es <code>sum(gastos) / len(gastos)</code>, que da <code>17.48</code>. <code>min</code> y <code>max</code> también aceptan <code>key</code>: <code>max(GASTOS, key=lambda g: g[3])</code> devuelve el gasto completo de mayor monto, no solo el monto. Con una lista vacía hay que tener cuidado: <code>sum([])</code> da <code>0</code>, pero <code>max([])</code> da <code>ValueError: max() iterable argument is empty</code> y el promedio da <code>ZeroDivisionError</code>. El capítulo 10 enseña cómo manejar esos casos; por ahora, ten presente que una lista vacía es una posibilidad real.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Ordena los gastos y cambia la clave</h3></div><p>Vas a correr el programa del capítulo en tu computador. Necesitas Python 3.11 o más nuevo y la carpeta <code>gastos</code> (<a href="gastos.zip">gastos.zip</a>), abierta en una terminal en su carpeta raíz. Si todavía no tienes Python instalado, el <a href="https://aaramirez.github.io/programacion-python/08-entornos-virtuales-y-pip.html" target="_blank" rel="noopener">capítulo 8</a> lo explica; hasta entonces puedes usar el editor de la página.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py cap03_listas_y_tuplas/03_ordenar.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py cap03_listas_y_tuplas/05_tuplas.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 cap03_listas_y_tuplas/03_ordenar.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cap03_listas_y_tuplas/05_tuplas.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el primer programa y compara la línea de <code>sorted</code> con la de <code>gastos</code> que le sigue.</span></li><li><span>Abre <code>05_tuplas.py</code> en un editor de texto. Cambia <code>reverse=True</code> por <code>reverse=False</code> en la línea de <code>por_monto</code> y vuelve a correrlo.</span></li><li><span>En el mismo archivo, cambia <code>key=lambda g: g[3]</code> por <code>key=lambda g: g[1]</code> y vuelve a correrlo.</span></li></ol><p><b>Qué observar:</b> en el paso 1, <code>sorted</code> devuelve una lista ordenada y la original queda igual; después de <code>sort()</code>, la original cambia y <code>resultado</code> vale <code>None</code>. En el paso 2, las tres líneas del final pasan de los mayores montos (45.1, 42.3, 38.65) a los menores (3.2, 6.4, 8.9). En el paso 3, ordena por descripción: <code>Agua</code>, <code>Café</code> y <code>Cine</code> primero. La lista de tuplas se ordena entera; solo cambia por cuál de los cuatro valores se compara.</p></div></section>
+<section><h2>Comprensiones de listas: transformar y filtrar en una línea</h2><div class="analogia"><b>Imagínalo así</b><p>Un pedido de oficina dice: «de la pila de facturas, sácame los importes de las que pasan de 10 USD». No dice «abre un cajón vacío, toma la primera factura, mira, si pasa de 10 la copias…». Dice <b>qué quieres</b> y de dónde, no <b>cómo</b> hacerlo paso a paso. La comprensión es ese pedido escrito en Python.</p></div><div class="prose"><p>Una <b>comprensión de listas</b> (<i>list comprehension</i>) arma una lista nueva a partir de otra, en una sola línea que dice qué va en la lista, de dónde sale y, si hace falta, qué condición tiene que cumplir. Es una de las características que más identifican a Python. Mira el mismo filtro de dos formas, los gastos de más de 10 USD:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">grandes = []</span>
+<span class="ln">for monto in gastos:</span>
+<span class="ln">    if monto &gt; 10:</span>
+<span class="ln">        grandes.append(monto)</span>
+<span class="ln"></span>
+<span class="ln">grandes = [monto for monto in gastos if monto &gt; 10]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las dos dan <code>[45.1, 14.2, 18.5]</code>. La forma de la comprensión es siempre <code>[qué for nombre in de_dónde if condición]</code>, y el <code>if</code> es opcional. La parte de «qué» puede ser el elemento mismo o una transformación:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">con_recargo = [round(monto * 1.10, 2) for monto in gastos]</span>
+<span class="ln">print(con_recargo)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">[49.61, 7.04, 15.62, 20.35, 3.52]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con los dos usos juntos, transformar y filtrar, <code>[round(m * 1.10, 2) for m in gastos if m &lt; 10]</code> da <code>[7.04, 3.52]</code>: el recargo del 10 % de los gastos chicos. Y con el <code>if</code> <b>antes</b> del <code>for</code> y con un <code>else</code> se elige entre dos valores para cada elemento, en lugar de filtrar: <code>["grande" if m &gt; 10 else "chico" for m in gastos]</code> da <code>['grande', 'chico', 'grande', 'grande', 'chico']</code>. La regla para no confundirlas: el <code>if</code> al final <b>quita</b> elementos; el <code>if ... else</code> al principio <b>cambia</b> elementos pero deja los mismos.</p></div><figure class="fig fig-esquema" id="03-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 320" style="min-width:700px" role="img" aria-label="Del bucle a la comprensión. A la izquierda, el bucle de cuatro líneas: grandes igual a lista vacía; for monto in gastos; if monto mayor que 10; grandes punto append de monto. A la derecha, la comprensión de una línea: grandes igual a corchete, monto, for monto in gastos, if monto mayor que 10, corchete. Tres franjas de color unen las partes: lo que se agrega, que es monto; el recorrido, for monto in gastos; y el filtro, if monto mayor que 10. Abajo, el resultado de los dos es el mismo: de 45.10, 6.40, 14.20, 18.50 y 3.20 quedan 45.10, 14.20 y 18.50.">
+<defs><marker id="f03d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">EL MISMO FILTRO: CON UN BUCLE Y CON UNA COMPRENSIÓN</text>
+<text x="20" y="58" class="t t-s t-m t-b">BUCLE</text>
+<rect x="20" y="68" width="400" height="150" rx="8" class="caja"/>
+<text x="36" y="94" class="t t-s t-mono">grandes = []</text>
+<rect x="30" y="106" width="380" height="24" rx="4" class="c-tra"/>
+<text x="36" y="122" class="t t-s t-mono">for monto in gastos:</text>
+<rect x="30" y="134" width="380" height="24" rx="4" class="c-enl"/>
+<text x="36" y="150" class="t t-s t-mono">    if monto &gt; 10:</text>
+<rect x="30" y="162" width="380" height="24" rx="4" class="c-apl"/>
+<text x="36" y="178" class="t t-s t-mono">        grandes.append(monto)</text>
+<text x="36" y="206" class="t t-s t-m">cuatro líneas, una lista que se arma de a poco</text>
+<text x="460" y="58" class="t t-s t-m t-b">COMPRENSIÓN</text>
+<rect x="460" y="68" width="400" height="150" rx="8" class="caja"/>
+<text x="476" y="94" class="t t-s t-mono">grandes = [</text>
+<rect x="476" y="106" width="360" height="24" rx="4" class="c-apl"/>
+<text x="484" y="122" class="t t-s t-mono">monto</text>
+<text x="640" y="122" class="t t-s t-m">← qué va en la lista</text>
+<rect x="476" y="134" width="360" height="24" rx="4" class="c-tra"/>
+<text x="484" y="150" class="t t-s t-mono">for monto in gastos</text>
+<text x="700" y="150" class="t t-s t-m">← el recorrido</text>
+<rect x="476" y="162" width="360" height="24" rx="4" class="c-enl"/>
+<text x="484" y="178" class="t t-s t-mono">if monto &gt; 10</text>
+<text x="640" y="178" class="t t-s t-m">← el filtro (opcional)</text>
+<text x="476" y="206" class="t t-s t-mono">]</text>
+<path d="M420 143H452" class="ln" marker-end="url(#f03d4-a)"/>
+<rect x="20" y="244" width="840" height="50" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<g class="t-mono">
+<text x="36" y="266" class="t t-s">gastos  = [45.10, 6.40, 14.20, 18.50, 3.20]</text>
+<text x="36" y="284" class="t t-s t-b">grandes = [45.10, 14.20, 18.50]   # igual con las dos formas</text>
+</g>
+</svg></div><figcaption><b>Del bucle a la comprensión.</b> A la izquierda, el bucle de cuatro líneas: la lista <code>grandes</code> vacía, el <code>for</code>, el <code>if</code> y el <code>append</code>. A la derecha, la comprensión de una línea con tres franjas de color: lo que va en la lista (<code>monto</code>), el recorrido (<code>for monto in gastos</code>) y el filtro (<code>if monto &gt; 10</code>). Las dos dan <code>[45.10, 14.20, 18.50]</code>.</figcaption></figure><div class="prose"><p>Un caso muy común en el registro es convertir las partes de una línea de texto en números: <code>[float(p) for p in "45.10,6.40,14.20".split(",")]</code> da <code>[45.1, 6.4, 14.2]</code>. Esa línea reemplaza un bucle completo. Hay un límite de buen gusto: una comprensión es para una idea. Si necesita dos <code>for</code> anidados, tres condiciones o no cabe en una línea de unos 80 caracteres, un bucle normal se lee mejor. Que sea corta no la hace mejor; que sea clara, sí. Los ejemplos están en <code>cap03_listas_y_tuplas/04_comprensiones.py</code>. Las comprensiones entre paréntesis, que no arman la lista completa, son <b>expresiones generadoras</b> (<i>generator expressions</i>) y son el tema del <a href="https://aaramirez.github.io/programacion-python/05-iteradores-y-generadores.html" target="_blank" rel="noopener">capítulo 5</a>.</p></div><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>De bucle a comprensión: el mismo filtro de gastos escrito de las dos formas</h3></div><p class="hint">Elige una categoría, mueve el deslizador del monto mínimo y escoge qué guardar de cada gasto: el monto, la descripción o el monto con recargo. El laboratorio marca en la tabla los gastos que pasan el filtro, escribe el bucle y la comprensión lado a lado y muestra la lista que resulta. «Correr los dos en Python de verdad» ejecuta ambos programas con Pyodide y confirma que dan lo mismo.</p><style>
+[id="03-lab-2"] .p03b-ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px}
+[id="03-lab-2"] .p03b-ctl label{display:flex;align-items:center;gap:6px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="03-lab-2"] .p03b-ctl select{font:500 .85rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="03-lab-2"] .p03b-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:6px 0}
+[id="03-lab-2"] .p03b-bloque h4{margin:0 0 4px;font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="03-lab-2"] .p03b-cod{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:500 .82rem/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="03-lab-2"] .p03b-res{margin:4px 0 0;padding:6px 10px;border-radius:8px;border:1.5px solid var(--c-enl);background:var(--c-enl-s);font:600 .82rem/1.5 var(--f-mono);overflow-wrap:anywhere}
+[id="03-lab-2"] .p03b-tabla{width:100%;border-collapse:collapse;font:500 .8rem var(--f-mono);margin:6px 0}
+[id="03-lab-2"] .p03b-tabla td,[id="03-lab-2"] .p03b-tabla th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+[id="03-lab-2"] .p03b-tabla th{font:700 .7rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+[id="03-lab-2"] .p03b-tabla tr.p03b-si td{background:var(--c-enl-s)}
+[id="03-lab-2"] .p03b-tabla tr.p03b-no td{color:var(--muted)}
+[id="03-lab-2"] .p03b-tabla td:last-child{font-weight:700}
+[id="03-lab-2"] .p03b-wrap{overflow-x:auto}
+</style>
+<div class="p03b-ctl">
+  <label>categoría <select class="p03b-cat" aria-label="Categoría"><option value="">todas</option><option>comida</option><option>transporte</option><option>casa</option><option>salud</option><option>ocio</option></select></label>
+  <label class="ctl">monto mayor que <output class="p03b-out">10</output><input type="range" class="p03b-min" min="0" max="45" step="1" value="10" aria-label="Monto mínimo"></label>
+  <label>guardar <select class="p03b-que" aria-label="Qué guardar de cada gasto"><option value="monto">el monto</option><option value="desc">la descripción</option><option value="rec">el monto con 10 % de recargo</option></select></label>
+</div>
+<div class="p03b-wrap"><table class="p03b-tabla" aria-label="Los 12 gastos y cuáles pasan el filtro"><thead><tr><th>#</th><th>fecha</th><th>descripción</th><th>categoría</th><th>monto</th><th>¿pasa?</th></tr></thead><tbody></tbody></table></div>
+<div class="p03b-dos">
+  <div class="p03b-bloque"><h4>Con un bucle</h4><pre class="p03b-cod p03b-c1"></pre></div>
+  <div class="p03b-bloque"><h4>Con una comprensión</h4><pre class="p03b-cod p03b-c2"></pre></div>
+</div>
+<p class="p03b-res" aria-live="polite"></p>
+<div class="btns"><button type="button" class="primary p03b-py">Correr los dos en Python de verdad</button></div>
+<div class="readout texto" aria-live="polite"><span class="p03b-lectura"></span></div></div></section>
+<section><h2>Tuplas: valores que van juntos y no cambian; desempaquetar</h2><div class="analogia"><b>Imagínalo así</b><p>Un recibo ya impreso: fecha, comercio, categoría e importe van juntos en una sola hoja. Nadie le cambia el importe con lapicero; si hay un error, se emite otro recibo. Una lista es más bien la libreta donde se anota y se corrige. La tupla es el recibo.</p></div><div class="prose"><p>Una <b>tupla</b> (<i>tuple</i>) es una secuencia de valores como la lista, pero <b>inmutable</b> (<i>immutable</i>): una vez creada no se puede cambiar, ni agregar ni quitar elementos. Se escribe entre paréntesis. En el registro, el gasto completo es una tupla de cuatro valores, con la fecha como texto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">primero = ("2026-11-03", "Mercado", "comida", 42.30)</span>
+<span class="ln">print(primero[1], primero[3])</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Mercado 42.3</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se lee por índice igual que una lista, pero escribir en una posición falla: <code>primero[3] = 40.00</code> da <code>TypeError: 'tuple' object does not support item assignment</code>. ¿Para qué querría alguien una lista que no se puede cambiar? Por tres razones. Una, <b>señalar la intención</b>: quien lee el programa sabe que esos cuatro valores forman un registro y no van a cambiar. Dos, <b>seguridad</b>: nadie, por error, modifica un gasto desde otra parte del programa. Y tres, que una tupla de textos y números se puede usar como <b>clave de un diccionario</b>, algo que una lista no permite; el <a href="https://aaramirez.github.io/programacion-python/04-diccionarios-y-conjuntos.html" target="_blank" rel="noopener">capítulo 4</a> lo muestra con un ejemplo.</p><p>Lo más útil de una tupla es el <b>desempaquetado</b> (<i>unpacking</i>): repartir sus valores a varios nombres en una sola línea.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">fecha, descripcion, categoria, monto = primero</span>
+<span class="ln">print(f"{descripcion} ({categoria}) {monto:.2f} USD el {fecha}")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Mercado (comida) 42.30 USD el 2026-11-03</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Eso es mucho más legible que <code>primero[1]</code> y <code>primero[3]</code>. El desempaquetado funciona también directamente en el <code>for</code>, que es como se recorren los doce gastos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">for fecha, descripcion, categoria, monto in GASTOS:</span>
+<span class="ln">    print(fecha, descripcion, monto)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con una estrella, un nombre recoge «el resto»: <code>primera, *medio, ultima = montos</code> deja el primer monto en <code>primera</code>, el último en <code>ultima</code> y todos los demás en una lista llamada <code>medio</code>. Y el truco favorito para intercambiar dos valores sin una variable auxiliar, <code>a, b = b, a</code>, es un desempaquetado de una tupla armada al vuelo. Un detalle de escritura: una tupla de <b>un solo</b> elemento necesita coma, <code>(5,)</code>, porque <code>(5)</code> son solo paréntesis alrededor de un número y su tipo es <code>int</code>.</p></div><figure class="fig fig-esquema" id="03-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 340" style="min-width:700px" role="img" aria-label="Tupla y desempaquetado. A la izquierda, la tupla primero con cuatro cajas: 2026-11-03, Mercado, comida y 42.30, con los índices 0 a 3. Un candado indica que sus posiciones no se reasignan: primero de 3 igual a 40 da TypeError. A la derecha, la línea fecha, descripcion, categoria, monto igual a primero reparte cada caja a un nombre: fecha recibe 2026-11-03, descripcion recibe Mercado, categoria recibe comida y monto recibe 42.30. Abajo, la lista de gastos es una fila de tuplas, cada una con sus cuatro valores; ordenar con key igual a lambda g de 3 las compara por el cuarto.">
+<defs><marker id="f03d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UNA TUPLA: VALORES QUE VAN JUNTOS Y NO CAMBIAN</text>
+<text x="20" y="56" class="t t-b t-mono k-apl">primero</text>
+<g class="t-mono">
+<text x="135" y="56" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">0</text><text x="255" y="56" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">1</text><text x="375" y="56" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">2</text><text x="495" y="56" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">3</text>
+<rect x="80" y="64" width="110" height="44" rx="8" class="c-tra"/><text x="135" y="91" class="t t-s" text-anchor="middle">"2026-11-03"</text>
+<rect x="200" y="64" width="110" height="44" rx="8" class="c-tra"/><text x="255" y="91" class="t t-s" text-anchor="middle">"Mercado"</text>
+<rect x="320" y="64" width="110" height="44" rx="8" class="c-tra"/><text x="375" y="91" class="t t-s" text-anchor="middle">"comida"</text>
+<rect x="440" y="64" width="110" height="44" rx="8" class="c-tra"/><text x="495" y="91" class="t t-s" text-anchor="middle">42.30</text>
+</g>
+<text x="80" y="128" class="t t-s">( … )  los paréntesis agrupan; no se puede reasignar una posición:</text>
+<text x="80" y="146" class="t t-s t-mono k-warm">primero[3] = 40.00   # TypeError</text>
+<path d="M135 172V190M255 172V190M375 172V190M495 172V190" class="ln" marker-end="url(#f03d5-a)"/>
+<text x="20" y="168" class="t t-s t-mono t-b">fecha, descripcion, categoria, monto = primero</text>
+<g class="t-mono">
+<rect x="80" y="194" width="110" height="34" rx="17" class="c-apl"/><text x="135" y="216" class="t t-s t-b" text-anchor="middle">fecha</text>
+<rect x="200" y="194" width="110" height="34" rx="17" class="c-apl"/><text x="255" y="216" class="t t-s t-b" text-anchor="middle">descripcion</text>
+<rect x="320" y="194" width="110" height="34" rx="17" class="c-apl"/><text x="375" y="216" class="t t-s t-b" text-anchor="middle">categoria</text>
+<rect x="440" y="194" width="110" height="34" rx="17" class="c-apl"/><text x="495" y="216" class="t t-s t-b" text-anchor="middle">monto</text>
+</g>
+<text x="590" y="214" class="t t-s">cada valor, a su nombre:</text>
+<text x="590" y="231" class="t t-s t-m">cuatro nombres, cuatro valores</text>
+<line x1="20" y1="252" x2="860" y2="252" class="ln ln-d"/>
+<text x="20" y="278" class="t t-s t-mono t-b">GASTOS = [ ( … ), ( … ), ( … ), … ]</text>
+<g class="t-mono">
+<rect x="20" y="288" width="190" height="34" rx="6" class="c-tra"/><text x="115" y="310" class="t t-s" text-anchor="middle">GASTOS[0] = (…, 42.30)</text>
+<rect x="220" y="288" width="190" height="34" rx="6" class="c-tra"/><text x="315" y="310" class="t t-s" text-anchor="middle">GASTOS[1] = (…, 25.00)</text>
+<rect x="420" y="288" width="190" height="34" rx="6" class="c-tra"/><text x="515" y="310" class="t t-s" text-anchor="middle">GASTOS[2] = (…, 31.75)</text>
+</g>
+<text x="626" y="310" class="t t-s t-m">12 tuplas: una por gasto</text>
+</svg></div><figcaption><b>Una tupla y su desempaquetado.</b> Arriba, la tupla <code>primero</code> con cuatro cajas, de 0 a 3: <code>"2026-11-03"</code>, <code>"Mercado"</code>, <code>"comida"</code> y <code>42.30</code>. Debajo, la línea <code>fecha, descripcion, categoria, monto = primero</code> con una flecha de cada caja al nombre que le toca. Abajo, la lista <code>GASTOS</code> como una fila de doce tuplas, una por gasto.</figcaption></figure><div class="prose"><p>Una lista de tuplas es un registro sencillo: cada tupla es un gasto, y la lista guarda los doce. Para ordenarla por monto, el <code>key</code> toma el cuarto valor de cada tupla:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">por_monto = sorted(GASTOS, key=lambda g: g[3], reverse=True)</span>
+<span class="ln">for g in por_monto[:3]:</span>
+<span class="ln">    print(g[3], g[1])</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">45.1 Mercado</span>
+<span class="ln">42.3 Mercado</span>
+<span class="ln">38.65 Mercado</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El programa <code>05_tuplas.py</code> tiene los doce gastos completos y todo lo de esta sección. Verás que <code>sum(g[3] for g in GASTOS)</code> redondeado da <code>275.99</code>, el total del registro. También verás el punto débil de las tuplas: <code>g[3]</code> no dice que es el monto. Hay que acordarse de qué posición es cada cosa, y con más campos eso se vuelve difícil de leer. Python tiene dos remedios, que llegarán en su momento: los diccionarios, en el siguiente capítulo, donde cada dato lleva su nombre, y las clases de datos, en el <a href="https://aaramirez.github.io/programacion-python/06-clases-y-objetos.html" target="_blank" rel="noopener">capítulo 6</a>.</p></div><div class="ml"><b>En la práctica</b><p><b>Las filas de una base de datos son tuplas.</b> Cuando un programa de Python le pide filas a una base de datos con el módulo <code>sqlite3</code> (una base de datos pequeña, <i>database</i>, que guarda sus tablas en un solo archivo) de la biblioteca estándar, <code>cursor.fetchall()</code> devuelve <b>una lista de tuplas</b>: una tupla por fila, con un valor por columna, en el orden de la <b>consulta</b> (<i>query</i>, la pregunta que le haces a la base). Por ejemplo, una fila de gastos llega como <code>('2026-12-07', 'Café', 'comida', 3.2)</code>. Por eso desempaquetar en el <code>for</code> es el idioma de Python para recorrer resultados de una consulta, y por eso conviene tener claro qué es una lista de tuplas: es la forma en que se mueven los datos tabulares entre las bases de datos y el resto del programa. La documentación de <a href="https://docs.python.org/es/3/library/sqlite3.html" target="_blank" rel="noopener">sqlite3</a> lo muestra con ejemplos.</p></div></section>
+<section><h2>Dos nombres para la misma lista: copiar frente a compartir</h2><div class="analogia"><b>Imagínalo así</b><p>Dos personas tienen cada una una llave de la misma casa. Si una entra y mueve un mueble, la otra lo ve movido: la casa es una sola. Una fotocopia del plano de la casa, en cambio, es otra hoja: si alguien la raya, la casa no cambia. Asignar una lista a otro nombre es dar una llave más. Copiarla es sacar la fotocopia.</p></div><div class="prose"><p>En el capítulo 2 viste que una variable es una <b>etiqueta</b> pegada a un objeto, no una caja que lo contiene. Con las listas, eso tiene una consecuencia que sorprende:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos = [45.10, 6.40, 14.20]</span>
+<span class="ln">b = gastos</span>
+<span class="ln">b.append(99.99)</span>
+<span class="ln">print(gastos)</span>
+<span class="ln">print(b is gastos)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">[45.1, 6.4, 14.2, 99.99]</span>
+<span class="ln">True</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La línea <code>b = gastos</code> <b>no copia nada</b>: pega una segunda etiqueta, <code>b</code>, a la misma lista. Al agregarle un elemento por <code>b</code>, también aparece cuando miras <code>gastos</code>, porque solo hay una lista. El operador <code>is</code> pregunta justo eso: si dos nombres señalan <b>el mismo objeto</b>. Es distinto de <code>==</code>, que pregunta si dos objetos <b>tienen los mismos valores</b>. Dos listas copiadas son <code>==</code> pero no <code>is</code>.</p><p>Para tener una lista independiente hay que copiarla, y Python ofrece tres formas equivalentes: <code>gastos.copy()</code>, <code>gastos[:]</code> y <code>list(gastos)</code>. Después de cualquiera, cada lista vive sola: agregarle a una no cambia a la otra.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">c = gastos.copy()</span>
+<span class="ln">c.append(1.00)</span>
+<span class="ln">print(gastos, c)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Pero esas tres copias son <b>superficiales</b> (<i>shallow copy</i>): copian la fila de cajas, no lo que hay dentro de ellas. Si la lista contiene otras listas, la copia y el original <b>comparten las de adentro</b>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">filas = [["Mercado", 45.10], ["Taxi", 6.40]]</span>
+<span class="ln">copia = filas.copy()</span>
+<span class="ln">copia[0][1] = 0</span>
+<span class="ln">print(filas)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">[['Mercado', 0], ['Taxi', 6.4]]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cambiaste la copia y se cambió el original. Para copiar también lo de adentro está <code>copy.deepcopy(filas)</code>, del módulo <code>copy</code> de la biblioteca estándar, que hace una <b>copia profunda</b> (<i>deep copy</i>). Una tupla de textos y números no tiene nada que cambiar por dentro, y por eso una lista de tuplas es una elección segura para los datos del registro: lo único que puede cambiar es la lista.</p></div><figure class="fig fig-esquema" id="03-diagrama-6"><div class="lienzo"><svg viewBox="0 0 880 340" style="min-width:700px" role="img" aria-label="Copiar frente a compartir. A la izquierda, b igual a gastos: las etiquetas gastos y b apuntan a la misma lista, 45.10, 6.40, 14.20. Al agregar con b punto append de 99.99, la lista que ven las dos etiquetas tiene cuatro elementos, y a is b da True. En el medio, c igual a gastos punto copy: la etiqueta c apunta a una lista nueva con los mismos valores; al agregar a c, gastos no cambia. A la derecha, la copia es superficial: filas y su copia son dos listas distintas, pero las listas de adentro, Mercado y Taxi, son las mismas, así que cambiar copia de 0 de 1 también cambia filas. copy punto deepcopy copia también las de adentro.">
+<defs><marker id="f03d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f03d6-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">UN NOMBRE ES UNA ETIQUETA: ASIGNAR NO COPIA</text>
+<text x="20" y="54" class="t t-s t-b t-mono">b = gastos</text>
+<text x="310" y="54" class="t t-s t-b t-mono">c = gastos.copy()</text>
+<text x="600" y="54" class="t t-s t-b t-mono">copia = filas.copy()</text>
+<rect x="20" y="70" width="70" height="28" rx="14" class="c-apl"/><text x="55" y="89" class="t t-s t-mono t-b" text-anchor="middle">gastos</text>
+<rect x="20" y="118" width="70" height="28" rx="14" class="c-apl"/><text x="55" y="137" class="t t-s t-mono t-b" text-anchor="middle">b</text>
+<path d="M90 84H118M90 132H104V90H118" class="ln" marker-end="url(#f03d6-a)"/>
+<g class="t-mono">
+<rect x="122" y="76" width="52" height="30" class="c-tra"/><text x="148" y="96" class="t t-s" text-anchor="middle">45.10</text>
+<rect x="176" y="76" width="52" height="30" class="c-tra"/><text x="202" y="96" class="t t-s" text-anchor="middle">6.40</text>
+<rect x="230" y="76" width="52" height="30" class="c-tra"/><text x="256" y="96" class="t t-s" text-anchor="middle">14.20</text>
+</g>
+<text x="20" y="176" class="t t-s">Una lista, <tspan class="t-b">dos etiquetas</tspan>.</text>
+<text x="20" y="194" class="t t-s t-mono">b.append(99.99)</text>
+<text x="20" y="212" class="t t-s t-mono k-warm">gastos → 4 elementos</text>
+<text x="20" y="230" class="t t-s t-mono">b is gastos → True</text>
+<line x1="296" y1="40" x2="296" y2="240" class="ln ln-d"/>
+<rect x="310" y="70" width="70" height="28" rx="14" class="c-apl"/><text x="345" y="89" class="t t-s t-mono t-b" text-anchor="middle">gastos</text>
+<rect x="310" y="130" width="70" height="28" rx="14" class="c-apl"/><text x="345" y="149" class="t t-s t-mono t-b" text-anchor="middle">c</text>
+<path d="M380 84H408M380 144H408" class="ln" marker-end="url(#f03d6-a)"/>
+<g class="t-mono">
+<rect x="412" y="70" width="46" height="30" class="c-tra"/><text x="435" y="90" class="t t-s" text-anchor="middle">45.10</text>
+<rect x="460" y="70" width="46" height="30" class="c-tra"/><text x="483" y="90" class="t t-s" text-anchor="middle">6.40</text>
+<rect x="508" y="70" width="46" height="30" class="c-tra"/><text x="531" y="90" class="t t-s" text-anchor="middle">14.20</text>
+<rect x="412" y="130" width="46" height="30" class="c-enl"/><text x="435" y="150" class="t t-s" text-anchor="middle">45.10</text>
+<rect x="460" y="130" width="46" height="30" class="c-enl"/><text x="483" y="150" class="t t-s" text-anchor="middle">6.40</text>
+<rect x="508" y="130" width="46" height="30" class="c-enl"/><text x="531" y="150" class="t t-s" text-anchor="middle">14.20</text>
+<rect x="556" y="130" width="46" height="30" class="c-enl"/><text x="579" y="150" class="t t-s" text-anchor="middle">1.00</text>
+</g>
+<text x="310" y="194" class="t t-s">Dos listas: <tspan class="t-b">cada una vive sola</tspan>.</text>
+<text x="310" y="212" class="t t-s t-mono">c.append(1.00)</text>
+<text x="310" y="230" class="t t-s t-mono">gastos → sigue con 3</text>
+<text x="640" y="72" class="t t-s t-m">filas</text>
+<text x="640" y="150" class="t t-s t-m">copia</text>
+<g class="t-mono">
+<rect x="680" y="60" width="86" height="28" class="c-tra"/><text x="723" y="79" class="t t-s" text-anchor="middle">fila 0</text>
+<rect x="770" y="60" width="86" height="28" class="c-tra"/><text x="813" y="79" class="t t-s" text-anchor="middle">fila 1</text>
+<rect x="680" y="136" width="86" height="28" class="c-enl"/><text x="723" y="155" class="t t-s" text-anchor="middle">fila 0</text>
+<rect x="770" y="136" width="86" height="28" class="c-enl"/><text x="813" y="155" class="t t-s" text-anchor="middle">fila 1</text>
+<rect x="680" y="100" width="176" height="24" rx="12" class="c-apl"/><text x="768" y="116" class="t t-s t-b" text-anchor="middle">las mismas de adentro</text>
+</g>
+<path d="M723 90V98M813 90V98M723 126V134M813 126V134" class="ln"/>
+<text x="600" y="194" class="t t-s">La copia es <tspan class="t-b">superficial</tspan>: las de adentro se comparten.</text>
+<text x="600" y="212" class="t t-s t-mono k-warm">copia[0][1] = 0 → cambia filas</text>
+<text x="600" y="230" class="t t-s t-mono">copy.deepcopy(filas)</text>
+<text x="600" y="246" class="t t-s t-m">copia también las de adentro</text>
+<rect x="20" y="272" width="840" height="48" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="36" y="293" class="t t-s">Tres formas de copiar una lista: <tspan class="t-mono t-b">gastos.copy()</tspan>, <tspan class="t-mono t-b">gastos[:]</tspan> y <tspan class="t-mono t-b">list(gastos)</tspan>.</text>
+<text x="36" y="310" class="t t-s t-m">Para saber si dos nombres señalan lo mismo: <tspan class="t-mono">a is b</tspan>. Para saber si tienen los mismos valores: <tspan class="t-mono">a == b</tspan>.</text>
+</svg></div><figcaption><b>Compartir o copiar.</b> A la izquierda, <code>b = gastos</code>: las etiquetas <code>gastos</code> y <code>b</code> apuntan a la misma lista, así que <code>b.append(99.99)</code> se ve desde las dos y <code>b is gastos</code> da <code>True</code>. En el medio, <code>c = gastos.copy()</code>: dos listas separadas con los mismos valores; agregar a <code>c</code> no cambia a <code>gastos</code>. A la derecha, la copia superficial de una lista de listas: <code>filas</code> y <code>copia</code> son dos listas, pero las listas de adentro son las mismas, y <code>copy.deepcopy</code> copia también esas.</figcaption></figure><div class="prose"><p>El mismo efecto aparece, sin que se note, con las funciones. Una función que recibe una lista recibe <b>la lista misma</b>, no una copia: si la modifica por dentro, el cambio se ve afuera.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def agregar(monto, lista):</span>
+<span class="ln">    lista.append(monto)</span>
+<span class="ln"></span>
+<span class="ln">mios = [1.0]</span>
+<span class="ln">agregar(2.0, mios)</span>
+<span class="ln">print(mios)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Imprime <code>[1.0, 2.0]</code>. A veces es lo que quieres; otras, una sorpresa. Es la misma raíz de la trampa del valor por defecto mutable que viste en el <a href="https://aaramirez.github.io/programacion-python/01-por-que-python.html" target="_blank" rel="noopener">capítulo 1</a>: una lista que vive más tiempo de lo que creías, compartida por quien no lo esperaba. El programa <code>06_copiar_o_compartir.py</code> junta estos casos.</p></div><div class="lab" id="03-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Dos variables, una lista: cambia una y mira qué le pasa a la otra</h3></div><p class="hint">Elige cómo se crea <code>b</code>: con <code>b = a</code>, con <code>a.copy()</code>, con <code>a.copy()</code> sobre una lista de listas o con <code>copy.deepcopy</code>. Después agrega un elemento por <code>a</code>, por <code>b</code> o cambia un monto desde <code>b</code>. El laboratorio dibuja las listas como tarjetas numeradas, con las etiquetas que apuntan a cada una, y escribe lo que mostraría Python, incluidos <code>a is b</code> y <code>a == b</code>. Mira cuántas tarjetas hay en cada caso.</p><style>
+[id="03-lab-3"] .p03c-ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px}
+[id="03-lab-3"] .p03c-ctl label{display:flex;align-items:center;gap:6px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="03-lab-3"] .p03c-ctl select{font:500 .85rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+[id="03-lab-3"] .p03c-esc{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin:6px 0}
+[id="03-lab-3"] .p03c-obj{border:1.5px solid var(--c-tra);background:var(--c-tra-s);border-radius:10px;padding:6px 8px;min-width:0}
+[id="03-lab-3"] .p03c-obj.p03c-int{border-color:var(--c-enl);background:var(--c-enl-s)}
+[id="03-lab-3"] .p03c-obj.p03c-cambio{box-shadow:0 0 0 3px var(--mark)}
+[id="03-lab-3"] .p03c-cab{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:4px;font:700 .72rem var(--f-mono);color:var(--muted)}
+[id="03-lab-3"] .p03c-nom{border-radius:12px;padding:1px 9px;background:var(--c-apl-s);border:1.5px solid var(--c-apl);color:var(--c-apl);font:700 .8rem var(--f-mono)}
+[id="03-lab-3"] .p03c-cajas{display:flex;gap:3px;flex-wrap:wrap}
+[id="03-lab-3"] .p03c-c{border:1.5px solid var(--line);background:var(--card);border-radius:5px;padding:5px 8px;font:600 .78rem var(--f-mono);color:var(--ink);white-space:nowrap}
+[id="03-lab-3"] .p03c-c.p03c-ref{border-style:dashed;color:var(--c-enl)}
+[id="03-lab-3"] .p03c-prog{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--paper);font:500 .82rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:3em}
+[id="03-lab-3"] .p03c-sal{margin:4px 0 0;padding:6px 10px;border-radius:8px;border:1.5px solid var(--c-enl);background:var(--c-enl-s);font:600 .82rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<div class="p03c-ctl">
+  <label>punto de partida <select class="p03c-modo" aria-label="Cómo se crea b">
+    <option value="alias">b = a</option>
+    <option value="copy">b = a.copy()</option>
+    <option value="anid">b = a.copy(), con listas dentro</option>
+    <option value="deep">b = copy.deepcopy(a), con listas dentro</option>
+  </select></label>
+</div>
+<div class="p03c-esc" aria-label="Las etiquetas y las listas a las que apuntan"></div>
+<div class="btns">
+  <button type="button" class="primary p03c-ap-a">a.append(99.99)</button>
+  <button type="button" class="p03c-ap-b">b.append(1.00)</button>
+  <button type="button" class="p03c-ca-b">cambiar el primer monto desde b</button>
+  <button type="button" class="p03c-reset">Volver al inicio</button>
+</div>
+<pre class="p03c-prog" aria-label="El programa que se va escribiendo"></pre>
+<pre class="p03c-sal" aria-label="Lo que mostraría Python"></pre>
+<div class="readout texto" aria-live="polite"><span class="p03c-lectura"></span></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Dibuja las etiquetas con Python Tutor</h3></div><p>Vas a ver cómo Python tiene las listas en memoria con una herramienta pública, gratuita y sin registro. Abre <a href="https://pythontutor.com/" target="_blank" rel="noopener">Python Tutor</a> y elige «Start visualizing your code now» (Python 3).</p><ol class="steps"><li><span>Pega estas tres líneas y pulsa «Visualize Execution»: <code>gastos = [45.10, 6.40, 14.20]</code>, <code>b = gastos</code>, <code>b.append(99.99)</code>. Avanza paso a paso con «Next».</span></li><li><span>Cambia la segunda línea por <code>b = gastos.copy()</code> y vuelve a visualizar.</span></li><li><span>Prueba con <code>filas = [["Mercado", 45.10], ["Taxi", 6.40]]</code>, <code>copia = filas.copy()</code> y <code>copia[0][1] = 0</code>.</span></li></ol><p><b>Qué observar:</b> en el paso 1, las dos etiquetas, <code>gastos</code> y <code>b</code>, tienen flechas a <b>la misma</b> lista, y por eso la lista con <code>99.99</code> es una sola. En el paso 2 aparecen dos listas separadas y la segunda flecha apunta a la copia. En el paso 3 hay dos listas grandes, pero las dos tienen flechas a las <b>mismas</b> listas de adentro: eso es una copia superficial.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Una colección y una operación que se aplica a cada elemento.</b> La lista guarda muchos valores en orden; se lee por índice desde 0 o desde el final con <code>-1</code>, se corta con rebanadas y se modifica con <code>append</code>, <code>insert</code>, <code>remove</code>, <code>pop</code> y <code>del</code>. Se recorre con <code>for monto in gastos</code>, con <code>enumerate</code> cuando hace falta el número y con <code>zip</code> para dos listas a la vez. Se ordena con <code>sorted</code>, que arma una lista nueva, o con <code>sort</code>, que cambia la misma y devuelve <code>None</code>, y <code>key</code> decide por qué se ordena. Una comprensión de listas, <code>[qué for x in de_dónde if condición]</code>, transforma y filtra en una línea. Una tupla agrupa valores que van juntos y no cambian, y se desempaqueta en nombres. Y asignar una lista a otro nombre no la copia: <code>b = a</code> son dos etiquetas de la misma lista, y copiar es <code>a.copy()</code>.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>Con <code>gastos = [45.10, 6.40, 14.20, 18.50, 3.20]</code>, ¿qué dan <code>gastos[-2]</code> y <code>gastos[1:-1]</code>?</summary><p><code>gastos[-2]</code> es <code>18.5</code>, el penúltimo. <code>gastos[1:-1]</code> va del corte 1 al corte que está antes del último: <code>[6.4, 14.2, 18.5]</code>.</p></details><details><summary>¿Qué diferencia hay entre <code>sorted(gastos)</code> y <code>gastos.sort()</code>?</summary><p><code>sorted</code> devuelve una lista nueva ordenada y deja la original igual. <code>sort</code> ordena la misma lista y devuelve <code>None</code>. Por eso <code>gastos = gastos.sort()</code> deja <code>None</code> en <code>gastos</code>.</p></details><details><summary>¿Para qué sirve <code>start=1</code> en <code>enumerate(gastos, start=1)</code>?</summary><p>Para que el contador empiece en 1 en lugar de 0, y los números se lean como los cuenta una persona: gasto 1, gasto 2, gasto 3.</p></details><details><summary>Escribe como comprensión: los montos de <code>gastos</code> menores de 10 USD, con el doble de su valor.</summary><p><code>[m * 2 for m in gastos if m &lt; 10]</code>. Para los montos de ejemplo da <code>[12.8, 6.4]</code>.</p></details><details><summary>¿Por qué <code>(5)</code> no es una tupla y <code>(5,)</code> sí?</summary><p>Porque en <code>(5)</code> los paréntesis solo agrupan, y el valor es el entero 5. La coma es la que hace la tupla: <code>(5,)</code> es una tupla de un elemento.</p></details><details><summary>Después de <code>b = gastos</code> y <code>b.append(99.99)</code>, ¿cuántos elementos tiene <code>gastos</code>? ¿Y si la segunda línea fuera <code>b = gastos.copy()</code>?</summary><p>En el primer caso, <code>gastos</code> tiene un elemento más, porque <code>b</code> y <code>gastos</code> son la misma lista. Con <code>copy()</code>, <code>gastos</code> no cambia: <code>b</code> es otra lista.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es Timsort y por qué Python lo usa para <code>sorted</code> y <code>sort</code>?<small>Pista: busca «Timsort» y «Tim Peters» en la documentación de Python.</small></li><li>¿Qué estructura de la biblioteca estándar conviene si siempre insertas al principio, o por los dos extremos?<small>Pista: busca «collections.deque» en la documentación del módulo <code>collections</code> y compara con <code>list</code>.</small></li><li>¿Qué significa que un objeto sea <i>hashable</i>, y por qué una tupla de textos y números puede serlo, pero una lista no?<small>Pista: busca «hashable» en el glosario de la documentación de Python.</small></li><li>¿Qué es <code>collections.namedtuple</code> y qué problema de las tuplas resuelve?<small>Pista: busca «namedtuple» en la documentación del módulo <code>collections</code>.</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/tutorial/datastructures.html" target="_blank" rel="noopener">Estructuras de datos <small>el capítulo del tutorial oficial sobre listas, tuplas, conjuntos y diccionarios, en español</small></a><a class="vid" href="https://docs.python.org/es/3/howto/sorting.html" target="_blank" rel="noopener">Ordenar con Python <small>la guía oficial de <code>sorted</code>, <code>sort</code>, <code>key</code> y la estabilidad del orden, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/stdtypes.html" target="_blank" rel="noopener">Tipos de secuencia <small>la referencia de listas, tuplas y rebanadas en la biblioteca estándar, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/copy.html" target="_blank" rel="noopener">El módulo copy <small>copia superficial y profunda, en español</small></a><a class="vid" href="https://peps.python.org/pep-3132/" target="_blank" rel="noopener">PEP 3132 <small>la propuesta de mejora de Python (<i>Python Enhancement Proposal</i>) que agregó <code>primera, *medio, ultima = …</code>, en inglés</small></a><a class="vid" href="https://pythontutor.com/" target="_blank" rel="noopener">Python Tutor <small>el visualizador gratuito y sin registro que dibuja cada lista como cajas con flechas, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-1"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const INICIO=[45.10,6.40,14.20,18.50,3.20],MAX=9;
+  let g=INICIO.slice(),sel=[],cambio=[];
+  const py=x=>Number.isInteger(x)?x.toFixed(1):String(x);
+  const dos=x=>x.toFixed(2);
+  const lista=()=>'['+g.map(py).join(', ')+']';
+  const cod=$('.p03a-cod'),lec=$('.p03a-lectura');
+  function num(sel_){const v=parseFloat($(sel_).value);return isFinite(v)?Math.round(v*100)/100:null;}
+  function ent(sel_){const v=parseInt($(sel_).value,10);return isFinite(v)?v:null;}
+  function pintar(){
+    const n=g.length,cols=MAX+1;
+    ['.p03a-fpos','.p03a-fcajas','.p03a-fneg'].forEach(c=>{$(c).style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';});
+    let p='',c='',m='';
+    for(let k=0;k<cols;k++){
+      const vacia=k>=n,cl='p03a-caja'+(vacia?' p03a-vacia':'')+(sel.includes(k)?' p03a-sel':'')+(cambio.includes(k)?' p03a-cambio':'');
+      p+='<div class="p03a-caja'+(vacia?' p03a-vacia':'')+'"><span class="p03a-pos">'+k+'</span></div>';
+      c+='<div class="'+cl+'"><span class="p03a-val">'+(vacia?'·':dos(g[k]))+'</span></div>';
+      m+='<div class="p03a-caja'+(vacia?' p03a-vacia':'')+'"><span class="p03a-neg">'+(vacia?'':(k-n))+'</span></div>';
+    }
+    $('.p03a-fpos').innerHTML=p;$('.p03a-fcajas').innerHTML=c;$('.p03a-fneg').innerHTML=m;
+  }
+  function mostrar(codigo,html,s,c){cod.textContent=codigo;lec.innerHTML=html;sel=s||[];cambio=c||[];pintar();}
+  const error=(codigo,tipo,msg,expl)=>mostrar(codigo+'\n'+tipo+': '+msg,'<span class="warn">'+tipo+'.</span> '+expl);
+  const falta=()=>'<span class="warn">Escribe un número en «valor».</span>';
+  function lleno(){return g.length>=MAX;}
+  $('.p03a-append').addEventListener('click',()=>{
+    const v=num('.p03a-valor');if(v===null){lec.innerHTML=falta();return;}
+    if(lleno()){lec.innerHTML='<span class="warn">En este laboratorio caben '+MAX+' gastos.</span> Quita alguno o vuelve al inicio.';return;}
+    g.push(v);mostrar('gastos.append('+py(v)+')\nprint(gastos)\n'+lista(),'<span class="ok">Agregado al final.</span> Queda en la posición '+(g.length-1)+' y también en la -1. Las demás no se movieron.',[],[g.length-1]);});
+  $('.p03a-insert').addEventListener('click',()=>{
+    const v=num('.p03a-valor'),i=ent('.p03a-i');if(v===null||i===null){lec.innerHTML='<span class="warn">Escribe un valor y una posición.</span>';return;}
+    if(lleno()){lec.innerHTML='<span class="warn">En este laboratorio caben '+MAX+' gastos.</span>';return;}
+    const n=g.length;let k=i<0?Math.max(0,n+i):Math.min(i,n);g.splice(k,0,v);
+    mostrar('gastos.insert('+i+', '+py(v)+')\nprint(gastos)\n'+lista(),'<span class="ok">Insertado en la posición '+k+'.</span> '+(k<n?'Los '+(n-k)+' de la derecha se corrieron un lugar: cada índice de ahí en adelante subió en uno.':'Como la posición estaba al final o más allá, <code>insert</code> lo puso al final: no da error.'),[],[k]);});
+  $('.p03a-pop').addEventListener('click',()=>{
+    if(!g.length){error('gastos.pop()','IndexError','pop from empty list','la lista está vacía y no hay un último elemento que sacar.');return;}
+    const v=g.pop();mostrar('ultimo = gastos.pop()\nprint(ultimo, gastos)\n'+py(v)+' '+lista(),'<span class="ok">pop() sacó el último, '+dos(v)+', y lo devolvió.</span> La lista tiene ahora '+g.length+' elementos.');});
+  $('.p03a-popi').addEventListener('click',()=>{
+    const i=ent('.p03a-i'),n=g.length;if(i===null){lec.innerHTML='<span class="warn">Escribe una posición.</span>';return;}
+    if(i>=n||i<-n){error('gastos.pop('+i+')','IndexError',n?'pop index out of range':'pop from empty list','la posición '+i+' no existe: con '+n+' elementos, las válidas son de '+(-n)+' a '+(n-1)+'.');return;}
+    const k=i<0?n+i:i,v=g.splice(k,1)[0];
+    mostrar('quitado = gastos.pop('+i+')\nprint(quitado, gastos)\n'+py(v)+' '+lista(),'<span class="ok">Quitó el de la posición '+k+', '+dos(v)+'.</span> Los de la derecha se corrieron un lugar hacia la izquierda: sus índices bajaron en uno.');});
+  $('.p03a-remove').addEventListener('click',()=>{
+    const v=num('.p03a-valor');if(v===null){lec.innerHTML=falta();return;}
+    const k=g.findIndex(x=>x===v);
+    if(k<0){error('gastos.remove('+py(v)+')','ValueError','list.remove(x): x not in list','<code>remove</code> busca por valor, no por posición, y '+dos(v)+' no está en la lista.');return;}
+    g.splice(k,1);mostrar('gastos.remove('+py(v)+')\nprint(gastos)\n'+lista(),'<span class="ok">Quitó el primer '+dos(v)+', que estaba en la posición '+k+'.</span> Si hubiera varios iguales, solo se quita el primero.');});
+  $('.p03a-del').addEventListener('click',()=>{
+    const i=ent('.p03a-i'),n=g.length;if(i===null){lec.innerHTML='<span class="warn">Escribe una posición.</span>';return;}
+    if(i>=n||i<-n){error('del gastos['+i+']','IndexError','list assignment index out of range','la posición '+i+' no existe: con '+n+' elementos, las válidas son de '+(-n)+' a '+(n-1)+'.');return;}
+    const k=i<0?n+i:i;g.splice(k,1);mostrar('del gastos['+i+']\nprint(gastos)\n'+lista(),'<span class="ok">Borró la posición '+k+'.</span> El largo bajó a '+g.length+'.');});
+  function ordenar(rev){
+    g.sort((a,b)=>rev?b-a:a-b);const todo=g.map((_,k)=>k);
+    mostrar((rev?'gastos.sort(reverse=True)':'gastos.sort()')+'\nprint(gastos)\n'+lista(),'<span class="ok">Ordenada '+(rev?'de mayor a menor':'de menor a mayor')+'.</span> Es la <b>misma</b> lista, reordenada por dentro: <code>sort</code> devuelve <code>None</code>. Para conservar la original se usa <code>sorted(gastos)</code>, que arma una lista nueva.',[],todo);}
+  $('.p03a-sort').addEventListener('click',()=>ordenar(false));
+  $('.p03a-sortr').addEventListener('click',()=>ordenar(true));
+  $('.p03a-rev').addEventListener('click',()=>{g.reverse();mostrar('gastos.reverse()\nprint(gastos)\n'+lista(),'<span class="ok">Invertida.</span> El primero pasó a ser el último, sin ordenar por monto.',[],g.map((_,k)=>k));});
+  $('.p03a-slice').addEventListener('click',()=>{
+    let a=ent('.p03a-a'),b=ent('.p03a-b');const n=g.length;if(a===null||b===null){lec.innerHTML='<span class="warn">Escribe el inicio y el fin.</span>';return;}
+    const ajustar=x=>{x=x<0?x+n:x;return Math.max(0,Math.min(n,x));};
+    const i=ajustar(a),j=ajustar(b),idx=[];for(let k=i;k<j;k++)idx.push(k);
+    mostrar('print(gastos['+a+':'+b+'])\n'+'['+idx.map(k=>py(g[k])).join(', ')+']',
+      idx.length?'<span class="ok">La rebanada toma las posiciones '+i+' a '+(j-1)+'.</span> Incluye el inicio y deja fuera el fin. La lista original no cambia: la rebanada es una lista nueva.':'<span class="ok">Rebanada vacía.</span> El inicio ('+i+') no está antes del fin ('+j+'). Una rebanada nunca da <code>IndexError</code>: lo que sobra, lo ignora.',idx,[]);});
+  $('.p03a-reset').addEventListener('click',()=>{g=INICIO.slice();inicio();});
+  function inicio(){mostrar('gastos = '+lista()+'\nprint(len(gastos))\n'+g.length,'Cinco gastos. Arriba, las posiciones desde el inicio; abajo, desde el final. Elige una operación y mira cómo se mueven los índices.',[],[]);}
+  inicio();
+  FP.editor($('.p03a-ed'),{
+    filas:12,
+    codigo:'gastos = [45.10, 6.40, 14.20, 18.50, 3.20]\nprint(gastos[-1], gastos[1:4])\n\ngastos.append(2.50)\ngastos.insert(0, 9.99)\nprint(gastos)\n\ngastos.sort()\nprint(gastos)\n\nultimo = gastos.pop()\nprint(ultimo, len(gastos))\n',
+    alCorrer(r){
+      $('.p03a-lectura2').innerHTML=r.error
+        ?'<span class="warn">'+FP.esc(r.error.tipo)+(r.error.linea?' en la línea '+r.error.linea:'')+'.</span> Lee la última línea del mensaje: dice qué pasó.'
+        :'<span class="ok">El programa corrió.</span> Mostró '+FP.lineas(r.salida).length+' líneas. Cambia una operación y vuelve a ejecutar.';
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-2"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const G=[["2026-11-03","Mercado","comida",42.30],["2026-11-05","Pase de bus del mes","transporte",25.00],["2026-11-08","Luz","casa",31.75],["2026-11-12","Farmacia","salud",8.90],["2026-11-15","Cine","ocio",12.00],["2026-11-22","Mercado","comida",38.65],["2026-11-28","Internet","casa",29.99],["2026-12-01","Mercado","comida",45.10],["2026-12-02","Taxi","transporte",6.40],["2026-12-04","Agua","casa",14.20],["2026-12-05","Libro","ocio",18.50],["2026-12-07","Café","comida",3.20]];
+  const py=x=>typeof x==='string'?'"'+x+'"':(Number.isInteger(x)?x.toFixed(1):String(x));
+  const DATOS='GASTOS = [\n'+G.map(g=>'    ('+g.map(py).join(', ')+'),').join('\n')+'\n]';
+  const rep=x=>typeof x==='string'?"'"+x+"'":py(x);
+  const lista=a=>'['+a.map(rep).join(', ')+']';
+  const dos=x=>Number(x.toFixed(2));
+  let ultimo=null;
+  function estado(){
+    const cat=$('.p03b-cat').value,min=+$('.p03b-min').value,que=$('.p03b-que').value;
+    $('.p03b-out').textContent=min;
+    const cond=[];if(cat)cond.push('g[2] == "'+cat+'"');if(min>0)cond.push('g[3] > '+min);
+    const si=g=>(!cat||g[2]===cat)&&(min===0||g[3]>min);
+    const expr={monto:['g[3]',g=>g[3]],desc:['g[1]',g=>g[1]],rec:['round(g[3] * 1.10, 2)',g=>dos(g[3]*1.10)]}[que];
+    const filtro=cond.join(' and ');
+    const c1='resultado = []\nfor g in GASTOS:\n'+(filtro?'    if '+filtro+':\n        resultado.append('+expr[0]+')':'    resultado.append('+expr[0]+')');
+    const c2='resultado = ['+expr[0]+' for g in GASTOS'+(filtro?' if '+filtro:'')+']';
+    const res=G.filter(si).map(expr[1]);
+    $('.p03b-c1').textContent=c1;$('.p03b-c2').textContent=c2;
+    $('.p03b-res').textContent='resultado = '+lista(res);
+    $('.p03b-tabla tbody').innerHTML=G.map((g,i)=>'<tr class="'+(si(g)?'p03b-si':'p03b-no')+'"><td>'+i+'</td><td>'+g[0]+'</td><td>'+g[1]+'</td><td>'+g[2]+'</td><td>'+g[3].toFixed(2)+'</td><td>'+(si(g)?'sí':'no')+'</td></tr>').join('');
+    ultimo={c1,c2,esperado:lista(res),n:res.length};
+    $('.p03b-lectura').innerHTML='Los dos programas hacen lo mismo: recorren los 12 gastos'+(filtro?', se quedan con los que cumplen <code>'+filtro+'</code>':'')+' y guardan '+(que==='monto'?'el monto':que==='desc'?'la descripción':'el monto con recargo')+'. Pasan '+res.length+' de 12. La comprensión junta en una línea la lista vacía, el <code>for</code>, el <code>if</code> y el <code>append</code>.';
+  }
+  ['.p03b-cat','.p03b-min','.p03b-que'].forEach(s=>$(s).addEventListener('input',estado));
+  $('.p03b-py').addEventListener('click',async()=>{
+    const e=ultimo,btn=$('.p03b-py'),lec=$('.p03b-lectura');
+    btn.disabled=true;lec.textContent='Cargando Python en la página (la primera vez tarda unos segundos)…';
+    try{
+      const prog=DATOS+'\n\n'+e.c1+'\nuno = resultado\n'+e.c2+'\nprint(uno == resultado)\nprint(resultado)\n';
+      const r=await FP.correr(prog,{});
+      if(r.error){lec.innerHTML='<span class="warn">Error: '+FP.esc(r.error.tipo)+'.</span> '+FP.esc(r.error.mensaje);}
+      else{const l=FP.lineas(r.salida);const igual=l[0]==='True',mismo=l[1]===e.esperado;
+        lec.innerHTML='<span class="'+(igual&&mismo?'ok':'warn')+'">Python dice: '+(igual?'el bucle y la comprensión dan la misma lista':'las dos listas son distintas')+'.</span> Resultado real: <code>'+FP.esc(l[1]||'')+'</code>'+(mismo?', igual al de arriba.':'. No coincide con lo que dibuja el laboratorio: avisa para corregirlo.');}
+    }catch(err){lec.innerHTML='<span class="warn">No se pudo cargar Python: '+FP.esc(String(err.message||err))+'.</span> Revisa tu conexión e inténtalo otra vez.';}
+    btn.disabled=false;
+  });
+  estado();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-3"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s);
+  let objs,nombres,sig,prog,cambio;
+  const py=x=>typeof x==='string'?"'"+x+"'":(Number.isInteger(x)?x.toFixed(1):String(x));
+  function nuevo(items,interno){const o={id:sig++,items,interno:!!interno};objs.push(o);return o;}
+  const obj=id=>objs.find(o=>o.id===id);
+  function texto(o){return '['+o.items.map(x=>typeof x==='object'?texto(obj(x.ref)):py(x)).join(', ')+']';}
+  function iniciar(){
+    const modo=$('.p03c-modo').value;objs=[];sig=1;cambio=[];nombres={};
+    const anid=modo==='anid'||modo==='deep';
+    let a;
+    if(!anid){a=nuevo([45.10,6.40,14.20]);prog='a = [45.10, 6.40, 14.20]';}
+    else{const f1=nuevo(['Mercado',45.10],true),f2=nuevo(['Taxi',6.40],true);a=nuevo([{ref:f1.id},{ref:f2.id}]);prog='a = [["Mercado", 45.10], ["Taxi", 6.40]]';}
+    nombres.a=a.id;
+    if(modo==='alias'){nombres.b=a.id;prog+='\nb = a';}
+    else if(modo==='copy'){const b=nuevo(a.items.slice());nombres.b=b.id;prog+='\nb = a.copy()';}
+    else if(modo==='anid'){const b=nuevo(a.items.slice());nombres.b=b.id;prog+='\nb = a.copy()';}
+    else{const b=nuevo(a.items.map(x=>{const o=obj(x.ref);return {ref:nuevo(o.items.slice(),true).id};}));nombres.b=b.id;prog='import copy\n'+prog+'\nb = copy.deepcopy(a)';}
+    mostrar('Mira cuántas listas hay y qué etiquetas apuntan a cada una. Después prueba un cambio.');
+  }
+  function listasIguales(x,y){return texto(x)===texto(y);}
+  function mostrar(html){
+    const a=obj(nombres.a),b=obj(nombres.b);
+    const visibles=objs.filter(o=>!o.interno||true);
+    $('.p03c-esc').innerHTML=visibles.map(o=>{
+      const ns=Object.keys(nombres).filter(k=>nombres[k]===o.id).map(k=>'<span class="p03c-nom">'+k+'</span>').join(' ');
+      return '<div class="p03c-obj'+(o.interno?' p03c-int':'')+(cambio.includes(o.id)?' p03c-cambio':'')+'"><div class="p03c-cab"><span>lista #'+o.id+'</span>'+ns+'</div><div class="p03c-cajas">'+o.items.map(x=>typeof x==='object'?'<span class="p03c-c p03c-ref">→ #'+x.ref+'</span>':'<span class="p03c-c">'+(typeof x==='number'?x.toFixed(2):x)+'</span>').join('')+'</div></div>';}).join('');
+    $('.p03c-prog').textContent=prog;
+    $('.p03c-sal').textContent='print(a)      '+texto(a)+'\nprint(b)      '+texto(b)+'\nprint(a is b) '+(a===b?'True':'False')+'\nprint(a == b) '+(listasIguales(a,b)?'True':'False');
+    $('.p03c-lectura').innerHTML=html;
+    const anid=obj(nombres.a).items.length&&typeof obj(nombres.a).items[0]==='object';
+    $('.p03c-ap-a').textContent=anid?'a.append(["Pan", 2.50])':'a.append(99.99)';
+    $('.p03c-ap-b').textContent=anid?'b.append(["Pan", 2.50])':'b.append(1.00)';
+    $('.p03c-ca-b').textContent=anid?'b[0][1] = 0 (el monto del primer gasto)':'b[0] = 0 (el primer monto)';
+  }
+  function marcar(ids){cambio=ids;}
+  $('.p03c-ap-a').addEventListener('click',()=>{
+    const a=obj(nombres.a),an=typeof a.items[0]==='object';if(an){a.items.push({ref:nuevo(['Pan',2.5],true).id});prog+='\na.append(["Pan", 2.50])';}else{a.items.push(99.99);prog+='\na.append(99.99)';}marcar([a.id]);
+    mostrar(nombres.a===nombres.b?'<span class="warn">b también cambió.</span> Solo hay una lista, con dos etiquetas: lo que se le hace por una se ve por la otra.':'<span class="ok">Solo cambió a.</span> b es otra lista: tiene su propia fila de cajas.');});
+  $('.p03c-ap-b').addEventListener('click',()=>{
+    const b=obj(nombres.b),an=typeof b.items[0]==='object';if(an){b.items.push({ref:nuevo(['Pan',2.5],true).id});prog+='\nb.append(["Pan", 2.50])';}else{b.items.push(1.00);prog+='\nb.append(1.00)';}marcar([b.id]);
+    mostrar(nombres.a===nombres.b?'<span class="warn">a también cambió.</span> Es la misma lista vista por otro nombre.':'<span class="ok">Solo cambió b.</span> Cada lista vive sola.');});
+  $('.p03c-ca-b').addEventListener('click',()=>{
+    const b=obj(nombres.b),anid=typeof b.items[0]==='object';
+    if(anid){const f=obj(b.items[0].ref);f.items[1]=0;prog+='\nb[0][1] = 0';marcar([f.id]);
+      const comp=obj(nombres.a).items[0].ref===b.items[0].ref;
+      mostrar(comp?'<span class="warn">a también cambió.</span> La copia es superficial: a y b son dos listas, pero las dos apuntan a las <b>mismas</b> listas de adentro (#'+b.items[0].ref+'). Cambiar lo de adentro se ve desde las dos.':'<span class="ok">Solo cambió b.</span> <code>copy.deepcopy</code> copió también las listas de adentro: a conserva las suyas.');}
+    else{b.items[0]=0;prog+='\nb[0] = 0';marcar([b.id]);
+      mostrar(nombres.a===nombres.b?'<span class="warn">a también cambió.</span> Cambiar un elemento por b es cambiar la única lista que hay.':'<span class="ok">Solo cambió b.</span> a conserva su primer monto.');}});
+  $('.p03c-reset').addEventListener('click',iniciar);
+  $('.p03c-modo').addEventListener('input',iniciar);
+  iniciar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entornos virtuales y pip · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="entornos-virtuales-y-pip">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 11</span><h1>Entornos virtuales y paquetes con pip</h1><p class="lede">El registro de gastos usa solo lo que Python trae, pero sus pruebas necesitan pytest, un paquete que alguien más escribió. Este capítulo enseña a traer paquetes de afuera sin romper nada: instalar Python en tu computador, buscar y instalar con pip desde PyPI, entender por qué dos proyectos que piden versiones distintas del mismo paquete se estorban, y resolverlo con un entorno virtual por proyecto. Termina con requirements.txt, que deja escrito qué necesita el proyecto para que cualquiera lo instale igual, y con pyproject.toml y uv, las herramientas más nuevas.</p><p class="descargas"><a href="08-entornos-virtuales-y-pip.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Hasta el capítulo 7, todo lo que usó el registro de gastos venía con Python: <code>csv</code>, <code>decimal</code>, <code>pathlib</code>, <code>statistics</code>. Pero el proyecto tiene pruebas, y para correrlas necesita pytest, que no viene con Python. Este capítulo resuelve cómo traer un paquete de afuera y, sobre todo, cómo hacerlo sin que un proyecto le dañe el trabajo a otro. Desde aquí los comandos de terminal suponen el proyecto <code>gastos</code> (<a href="gastos.zip">gastos.zip</a>) descomprimido y una terminal abierta en su carpeta; el código del capítulo está en <code>cap08_entornos_virtuales</code>. La terminal en sí (carpetas, comandos, el <code>PATH</code>) está en <a href="https://aaramirez.github.io/linea-de-comandos/01-que-es-la-terminal.html" target="_blank" rel="noopener">Línea de comandos y PowerShell</a>.</p></div></section>
+<section><h2>Instalar Python en tu computador, con los comandos de cada sistema operativo</h2><div class="prose"><p>Hasta ahora el código corrió sobre todo en esta página, dentro del navegador (las prácticas de terminal usaron el Python que ya tenías). Para guardar archivos, correr pruebas y usar paquetes necesitas Python instalado en tu computador. Lo que se instala se llama <b>intérprete</b> (<i>interpreter</i>): el programa que lee tu código y lo ejecuta, junto con la biblioteca estándar del capítulo anterior.</p></div><div class="analogia"><b>Imagínalo así</b><p>Python en tu computador es como el taller de una carpintería: el edificio con sus máquinas grandes (la sierra, el torno). Se instala una vez. Los bancos de trabajo de cada proyecto, con sus herramientas propias, se arman después dentro del taller; eso son los entornos virtuales de este capítulo.</p></div><div class="prose"><p>El curso funciona con <b>Python 3.11 o más nuevo</b>. Según el calendario del propio proyecto (en <code>devguide.python.org/versions</code>), en diciembre de 2026 tienen soporte las versiones 3.11 a 3.15, y la 3.10 terminó su vida el 1 de octubre de 2026. Conviene instalar la más reciente estable. Cada sistema tiene su manera:</p><ul><li><b>Windows.</b> No trae Python. La documentación oficial recomienda el <b>Python install manager</b>, que se baja de <code>python.org/downloads</code> o de la tienda Microsoft Store; los dos son idénticos. Después de instalarlo, abre una terminal nueva y escribe <code>py --version</code>.</li><li><b>macOS.</b> Baja el instalador <code>.pkg</code> de <code>python.org/downloads</code>, o instálalo con Homebrew (<code>brew install python</code>). El comando se llama <code>python3</code>.</li><li><b>Linux.</b> Casi todas las distribuciones ya traen <code>python3</code>. En Debian y Ubuntu, <code>venv</code> y <code>pip</code> vienen en paquetes aparte que hay que pedir con el administrador del sistema.</li></ul><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py --version</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py -m pip --version</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>python3 --version</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m pip --version</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><p class="cmd-nota">Linux (Debian y Ubuntu)</p><div class="cmd-l"><code>python3 --version</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>sudo apt install python3 python3-venv python3-pip</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>sudo</code> ejecuta el comando con permisos de administrador: aquí instala Python en todo el sistema, y es la única vez en el capítulo que se usa. Los paquetes de proyecto, más abajo, nunca se instalan con <code>sudo</code>.</p><p>El primer comando de cada grupo pregunta la versión: debe decir 3.11 o más nueva. El segundo, en Windows y macOS, comprueba que <code>pip</code> (la herramienta de este capítulo) está disponible. En Windows el comando es <code>py</code> y en macOS y Linux es <code>python3</code>; es la única diferencia que verás en todo el capítulo, y desaparece cuando activas un entorno virtual, porque dentro de él el comando es <code>python</code> en todos los sistemas.</p></div></section>
+<section><h2>Paquetes de terceros: PyPI y <code>pip install</code></h2><div class="analogia"><b>Imagínalo así</b><p>Una ferretería con catálogo, que además entrega a domicilio. No fabricas el taladro: lo pides por su nombre y su modelo, y el repartidor te lo trae. La ferretería es <b>PyPI</b> (<i>Python Package Index</i>, índice de paquetes de Python): el almacén público de <code>pypi.org</code>, donde cualquier persona publica sus paquetes. El repartidor es <b>pip</b>, el instalador de paquetes de Python.</p></div><div class="prose"><p>Un <b>paquete de terceros</b> (<i>third-party package</i>) es el que no escribiste tú ni trae Python: lo escribió otra persona o equipo y está publicado en PyPI. pytest, el que usa el proyecto, es uno. Se instala con una línea:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">python -m pip install pytest==9.2.0</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>No lo corras todavía: se hace dentro de un entorno virtual, más abajo. Lee el comando por partes. <code>python -m pip</code> quiere decir «corre el módulo <code>pip</code> con este Python» (en Windows, <code>py -m pip</code>). Se escribe así, y no solo <code>pip</code>, para asegurarse de que el <code>pip</code> instalado es el del mismo Python que usarás después; con varios Pythons en un computador, un <code>pip</code> suelto puede instalar en otro. <code>install</code> es la acción, <code>pytest</code> el nombre del paquete y <code>==9.2.0</code> la <b>versión exacta</b> que se pide. Sin versión, <code>pip</code> trae la más reciente.</p><p>pip hace varias cosas por ti, y la figura las ordena. Le pregunta a PyPI qué archivos hay de esa versión, descarga un archivo <b>wheel</b> (<i>wheel</i>, «rueda»: un paquete ya armado, de extensión <code>.whl</code>) y lee de él una lista de lo que el paquete necesita para funcionar, sus <b>dependencias</b> (<i>dependencies</i>). Esas también las pide a PyPI, y así hasta que no falte nada. Al final, copia todo en la carpeta <code>site-packages</code> del entorno, la que viste en el capítulo anterior al final de <code>sys.path</code>.</p></div><figure class="fig fig-flujo" id="08-diagrama-1"><div class="lienzo"><svg viewBox="0 0 880 380" style="min-width:720px" role="img" aria-label="Qué hace pip install. Tres participantes con líneas de vida: pip en tu terminal, PyPI (el almacén público de paquetes, pypi.org) y site-packages, la carpeta de tu entorno donde quedan los paquetes. Uno: pip pregunta a PyPI qué archivos hay de pytest 9.2.0. Dos: PyPI responde con el archivo del paquete y la lista de lo que necesita: colorama, iniconfig, packaging, pluggy y pygments. Tres: pip pide lo mismo para cada una de esas cinco dependencias. Cuatro: PyPI entrega los seis archivos. Cinco: pip instala los seis en site-packages, y desde ese momento import pytest funciona en ese entorno.">
+<defs><marker id="f08d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f08d1-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">QUÉ HACE PIP INSTALL: DE PYPI A TU ENTORNO</text>
+<rect x="40" y="40" width="180" height="44" rx="8" class="c-red"/>
+<text x="130" y="60" class="t t-b k-red" text-anchor="middle">pip</text>
+<text x="130" y="76" class="t t-s t-m" text-anchor="middle">en tu terminal</text>
+<rect x="350" y="40" width="180" height="44" rx="8" class="c-tra"/>
+<text x="440" y="60" class="t t-b k-tra" text-anchor="middle">PyPI</text>
+<text x="440" y="76" class="t t-s t-m" text-anchor="middle">pypi.org, el almacén público</text>
+<rect x="660" y="40" width="180" height="44" rx="8" class="c-enl"/>
+<text x="750" y="60" class="t t-b k-enl" text-anchor="middle">site-packages</text>
+<text x="750" y="76" class="t t-s t-m" text-anchor="middle">la carpeta de tu entorno</text>
+<path d="M130 86V360" class="vida"/><path d="M440 86V360" class="vida"/><path d="M750 86V360" class="vida"/>
+<text x="285" y="112" class="t t-s t-b" text-anchor="middle">① pip install pytest==9.2.0</text>
+<path d="M132 120H438" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f08d1-r)"/>
+<text x="285" y="136" class="t t-s t-m" text-anchor="middle">¿qué archivos hay de esa versión?</text>
+<text x="285" y="176" class="t t-s t-b" text-anchor="middle">② el archivo y lo que necesita</text>
+<path d="M438 184H132" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f08d1-r)"/>
+<text x="285" y="200" class="t t-s t-m" text-anchor="middle">colorama, iniconfig, packaging,</text>
+<text x="285" y="214" class="t t-s t-m" text-anchor="middle">pluggy y pygments</text>
+<text x="285" y="248" class="t t-s t-b" text-anchor="middle">③ lo mismo con cada dependencia</text>
+<path d="M132 256H438" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f08d1-r)"/>
+<text x="285" y="272" class="t t-s t-m" text-anchor="middle">son 5 peticiones más</text>
+<text x="285" y="304" class="t t-s t-b" text-anchor="middle">④ los 6 archivos (.whl)</text>
+<path d="M438 312H132" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f08d1-r)"/>
+<text x="440" y="346" class="t t-s t-b" text-anchor="middle">⑤ pip instala los 6 en la carpeta del entorno</text>
+<path d="M132 352H748" style="stroke:var(--c-enl);stroke-width:2.4" marker-end="url(#f08d1-a)"/>
+<rect x="540" y="160" width="300" height="86" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="554" y="182" class="t t-s t-b">Después de ⑤ en ese entorno:</text>
+<text x="554" y="202" class="t t-s t-mono">import pytest      funciona</text>
+<text x="554" y="220" class="t t-s t-mono">python -m pytest   funciona</text>
+<text x="554" y="236" class="t t-s t-m">en otro entorno, todavía no</text>
+</svg></div><figcaption><b>Qué hace <code>pip install</code>.</b> Tres participantes con su línea de vida: <code>pip</code>, en tu terminal; PyPI, el almacén público, y <code>site-packages</code>, la carpeta del entorno donde quedan los paquetes. ① <code>pip install pytest==9.2.0</code> pregunta a PyPI qué archivos hay. ② PyPI responde con el archivo y la lista de lo que necesita: colorama, iniconfig, packaging, pluggy y pygments. ③ <code>pip</code> pide lo mismo para cada dependencia. ④ PyPI entrega los seis archivos. ⑤ <code>pip</code> los instala en <code>site-packages</code>. Después, <code>import pytest</code> funciona en ese entorno.</figcaption></figure><div class="prose"><p>Estos son los comandos de uso diario. Todos se escriben con <code>python -m pip</code> delante:</p><div class="tbl"><table><thead><tr><th>Comando</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>install nombre==1.2.3</code></td><td>instala esa versión (con sus dependencias)</td></tr><tr><td><code>install --upgrade nombre</code></td><td>la actualiza a la más reciente</td></tr><tr><td><code>list</code></td><td>lista lo instalado en este entorno</td></tr><tr><td><code>show nombre</code></td><td>dice versión, autor y de qué paquetes depende</td></tr><tr><td><code>uninstall nombre</code></td><td>lo desinstala (no quita sus dependencias)</td></tr></tbody></table></div><p><code>pip show pytest</code> termina con una línea que explica por qué se instalaron seis paquetes al pedir uno: <code>Requires: colorama, iniconfig, packaging, pluggy, pygments</code> (en Windows; en macOS y Linux no aparece <code>colorama</code>). Ese es su árbol de dependencias, y volverás a verlo.</p><p>Un aviso de seguridad, porque instalar un paquete es traer código ajeno a tu computador, y su instalación puede ejecutarlo. Instala solo paquetes que conoces, escribe el nombre con cuidado (existen paquetes con nombres casi iguales a los famosos, publicados para engañar a quien se equivoca al teclear) y mira la página del paquete en PyPI antes de instalarlo: su descripción, su historial de versiones y quién lo mantiene.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Mira un paquete en PyPI antes de instalarlo</h3></div><p>No necesitas instalar nada: usa la página pública de pytest.</p><ol class="steps"><li><span>Abre <a href="https://pypi.org/project/pytest/" target="_blank" rel="noopener">pypi.org/project/pytest</a> y busca el comando de instalación que aparece al principio.</span></li><li><span>Lee la versión más reciente y, en «Release history» (historial de versiones), busca la <code>9.2.0</code>, la que usa el proyecto.</span></li><li><span>Busca la versión de Python que pide el paquete (<code>Requires: Python</code>), en el recuadro «Meta».</span></li><li><span>Abre «Download files» y mira los nombres de los archivos de la versión que estás viendo.</span></li></ol><p><b>Qué observar:</b> la página muestra el comando <code>pip install pytest</code>, que instala la versión más reciente. En diciembre de 2026 esa es la 9.2.0, la que fija el proyecto; con el tiempo saldrán otras, y la 9.2.0 seguirá en el historial. El requisito de Python es <code>&gt;=3.10</code>, menor que el del curso, así que el proyecto cumple. En «Download files» aparecen dos archivos de esa versión: <code>pytest-9.2.0-py3-none-any.whl</code>, el wheel que <code>pip</code> descarga, y <code>pytest-9.2.0.tar.gz</code>, el código fuente.</p></div><div class="prose"><p>En algunos sistemas Linux (y con el Python de Homebrew) <code>pip</code> se niega a instalar fuera de un entorno virtual: el sistema marca ese Python como «administrado desde afuera» y <code>pip</code> responde con un error <code>externally-managed-environment</code>. Es una protección, no un fallo: el estándar que la define es la <b>PEP 668</b> (<i>Python Enhancement Proposal</i>, propuesta de mejora de Python), y la salida que propone es la que viene en las secciones siguientes, el entorno virtual.</p></div></section>
+<section><h2>El problema: dos proyectos que piden versiones distintas del mismo paquete</h2><div class="prose"><p>Con un solo proyecto, instalar en el Python del computador funciona. El problema aparece con el segundo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una alacena compartida por dos cocineros. Uno hace una receta que pide azúcar morena y el otro, una que pide azúcar blanca, y la alacena solo tiene un estante para «azúcar». Cada vez que uno repone su azúcar, saca la del otro. Ninguno se da cuenta hasta que la receta le sale mal.</p></div><div class="prose"><p>Con Python pasa lo mismo. El Python del computador tiene <b>una sola</b> carpeta <code>site-packages</code>, y en ella solo cabe una versión de cada paquete. Supón que tienes <code>proyecto-a</code>, escrito cuando pytest iba en 8.4.2, y <code>proyecto-b</code>, nuevo, que usa la 9.2.0. Instalas la 8.4.2 para el primero. Un mes después instalas la 9.2.0 para el segundo, y <code>pip</code> hace esto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Attempting uninstall: pytest</span>
+<span class="ln">  Found existing installation: pytest 8.4.2</span>
+<span class="ln">  Uninstalling pytest-8.4.2:</span>
+<span class="ln">    Successfully uninstalled pytest-8.4.2</span>
+<span class="ln">Successfully installed pytest-9.2.0</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa es la salida real de <code>pip</code> al cambiar de versión. Lo que hizo fue <b>desinstalar</b> la 8.4.2 para poner la 9.2.0. <code>proyecto-a</code>, que no tocaste, perdió la versión que necesitaba. Nada avisó, y lo más probable es que siga funcionando hasta el día en que un cambio entre versiones lo rompa, lejos de la causa y sin mensaje que lo explique. Peor: cuando el problema son versiones de Python distintas o paquetes del sistema operativo que dependen del Python global, un <code>pip install</code> en el lugar equivocado puede dañar herramientas del propio sistema, y de ahí viene la protección de la sección anterior.</p></div><figure class="fig fig-esquema" id="08-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 320" style="min-width:720px" role="img" aria-label="El problema: dos proyectos y un solo lugar donde instalar. A la izquierda, el proyecto A, que necesita pytest 8.4.2, y el proyecto B, que necesita pytest 9.2.0. Los dos usan el mismo Python, el que está instalado en el computador, con una sola carpeta site-packages. En esa carpeta solo cabe una versión de pytest: si se instala la 9.2.0 para el proyecto B, pip desinstala la 8.4.2 y el proyecto A deja de tener lo que necesita. El último pip install gana.">
+<defs><marker id="f08d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f08d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">EL PROBLEMA: DOS PROYECTOS, UN SOLO LUGAR DONDE INSTALAR</text>
+<rect x="20" y="56" width="220" height="80" rx="10" class="c-red"/>
+<text x="36" y="82" class="t t-b k-red">proyecto-a</text>
+<text x="36" y="104" class="t t-s">necesita</text>
+<text x="36" y="122" class="t t-s t-mono t-b">pytest==8.4.2</text>
+<rect x="20" y="186" width="220" height="80" rx="10" class="c-red"/>
+<text x="36" y="212" class="t t-b k-red">proyecto-b</text>
+<text x="36" y="234" class="t t-s">necesita</text>
+<text x="36" y="252" class="t t-s t-mono t-b">pytest==9.2.0</text>
+<path d="M242 96L398 140" class="ln" marker-end="url(#f08d2-a)"/>
+<path d="M242 226L398 182" class="ln" marker-end="url(#f08d2-a)"/>
+<rect x="400" y="50" width="460" height="226" rx="12" class="c-enl"/>
+<text x="418" y="76" class="t t-b k-enl">El Python del computador (uno solo)</text>
+<rect x="420" y="92" width="420" height="120" rx="8" class="caja"/>
+<text x="436" y="114" class="t t-s t-b">site-packages (una sola carpeta)</text>
+<rect x="436" y="126" width="388" height="36" rx="6" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="450" y="149" class="t t-s t-mono t-b">pytest 9.2.0   (la 8.4.2 se desinstaló)</text>
+<text x="436" y="184" class="t t-s">Solo cabe una versión de cada paquete.</text>
+<text x="436" y="200" class="t t-s">El último <tspan class="t-mono">pip install</tspan> gana.</text>
+<text x="418" y="238" class="t t-s k-warm t-b">proyecto-a ya no tiene lo que necesita</text>
+<text x="418" y="256" class="t t-s t-m">y nada avisa hasta que algo falla</text>
+</svg></div><figcaption><b>Dos proyectos, un solo lugar donde instalar.</b> A la izquierda, <code>proyecto-a</code> (necesita <code>pytest==8.4.2</code>) y <code>proyecto-b</code> (necesita <code>pytest==9.2.0</code>). Los dos usan el Python del computador, a la derecha, que tiene una sola carpeta <code>site-packages</code>. Ahí solo cabe una versión de pytest: la 9.2.0, porque el último <code>pip install</code> desinstaló la 8.4.2. <code>proyecto-a</code> ya no tiene lo que necesita, y nada avisa hasta que algo falla.</figcaption></figure></section>
+<section><h2>Entornos virtuales con <code>venv</code>: crear, activar y desactivar</h2><div class="prose"><p>La solución es que cada proyecto tenga su propia alacena.</p></div><div class="analogia"><b>Imagínalo así</b><p>Cada proyecto tiene su banco de trabajo, con sus propias herramientas, dentro del mismo taller. El taller (el intérprete de Python) es uno solo y se comparte; los bancos no. Lo que pones en un banco no aparece en el otro, y si un banco queda hecho un desastre, lo desarmas y armas otro sin que el taller se entere.</p></div><div class="prose"><p>Un <b>entorno virtual</b> (<i>virtual environment</i>) es una carpeta que contiene una copia mínima de la configuración de Python y su propia <code>site-packages</code>. Python trae el módulo que lo crea, <code>venv</code> (la PEP 405 lo describe). Se crea una vez por proyecto, en la carpeta del proyecto y con el nombre <code>.venv</code>, que es la costumbre:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py -m venv .venv</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Esto tarda unos segundos y no imprime nada. Mira lo que apareció:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">.venv/</span>
+<span class="ln">├─ pyvenv.cfg          home = C:\Python312 · include-system-site-packages = false · version = 3.12.2</span>
+<span class="ln">├─ Scripts/            (en macOS y Linux: bin/)  python, pip, activate…</span>
+<span class="ln">└─ Lib/site-packages/  (en macOS y Linux: lib/python3.12/site-packages/)  vacía, salvo pip</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>pyvenv.cfg</code> es la clave: la línea <code>home</code> apunta al Python instalado, y el entorno lo usa sin copiarlo. Lo propio del entorno es <code>site-packages</code>, que empieza casi vacía (solo trae <code>pip</code>). Cada proyecto con su <code>.venv</code> tiene entonces su propia versión de cada paquete, y por eso el entorno es <b>desechable</b>: no se copia, no se mueve y no se sube al repositorio; si se daña, se borra la carpeta y se vuelve a crear (en la sección siguiente se ve cómo reinstalar todo).</p></div><figure class="fig fig-arquitectura" id="08-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 380" style="min-width:720px" role="img" aria-label="La solución: un entorno virtual por proyecto. Arriba, el Python instalado en el computador, uno solo. Debajo, dos carpetas de proyecto. El proyecto A tiene su carpeta .venv con un archivo pyvenv.cfg que apunta al Python instalado, su propio python y su propia carpeta site-packages con pytest 8.4.2. El proyecto B tiene su .venv con su propia site-packages con pytest 9.2.0. Cada programa usa el python de su .venv y ve solo lo que hay en esa carpeta: A ve pytest 8.4.2 y B ve pytest 9.2.0. Los dos comparten el mismo Python base, pero no los paquetes.">
+<defs><marker id="f08d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">LA SOLUCIÓN: UN ENTORNO VIRTUAL POR PROYECTO</text>
+<rect x="250" y="40" width="380" height="54" rx="10" class="c-enl"/>
+<text x="440" y="64" class="t t-b k-enl" text-anchor="middle">Python instalado en el computador</text>
+<text x="440" y="82" class="t t-s t-m" text-anchor="middle">el intérprete y la biblioteca estándar, una sola vez</text>
+<path d="M200 150L360 96" class="ln ln-d" marker-end="url(#f08d3-a)"/>
+<path d="M680 150L520 96" class="ln ln-d" marker-end="url(#f08d3-a)"/>
+<text x="250" y="130" class="t t-s t-mono" text-anchor="middle">home =</text>
+<text x="630" y="130" class="t t-s t-mono" text-anchor="middle">home =</text>
+<rect x="20" y="152" width="400" height="208" rx="12" class="c-red"/>
+<text x="36" y="178" class="t t-b k-red">proyecto-a/.venv/</text>
+<rect x="36" y="190" width="368" height="30" rx="6" class="caja"/>
+<text x="48" y="210" class="t t-s t-mono">pyvenv.cfg   (apunta al Python base)</text>
+<rect x="36" y="228" width="368" height="30" rx="6" class="caja"/>
+<text x="48" y="248" class="t t-s t-mono">Scripts/python.exe  ·  bin/python</text>
+<rect x="36" y="266" width="368" height="80" rx="6" class="c-tra"/>
+<text x="48" y="288" class="t t-s t-b k-tra">site-packages/</text>
+<text x="48" y="308" class="t t-s t-mono">pytest 8.4.2</text>
+<text x="48" y="326" class="t t-s t-mono">pluggy, iniconfig, packaging…</text>
+<rect x="460" y="152" width="400" height="208" rx="12" class="c-red"/>
+<text x="476" y="178" class="t t-b k-red">proyecto-b/.venv/</text>
+<rect x="476" y="190" width="368" height="30" rx="6" class="caja"/>
+<text x="488" y="210" class="t t-s t-mono">pyvenv.cfg   (apunta al Python base)</text>
+<rect x="476" y="228" width="368" height="30" rx="6" class="caja"/>
+<text x="488" y="248" class="t t-s t-mono">Scripts/python.exe  ·  bin/python</text>
+<rect x="476" y="266" width="368" height="80" rx="6" class="c-tra"/>
+<text x="488" y="288" class="t t-s t-b k-tra">site-packages/</text>
+<text x="488" y="308" class="t t-s t-mono">pytest 9.2.0</text>
+<text x="488" y="326" class="t t-s t-mono">pluggy, iniconfig, packaging…</text>
+</svg></div><figcaption><b>Un entorno virtual por proyecto.</b> Arriba, el Python instalado en el computador, uno solo. Debajo, dos carpetas de proyecto. <code>proyecto-a/.venv/</code> tiene su <code>pyvenv.cfg</code> (que apunta al Python base), su <code>python</code> y su <code>site-packages</code> con <code>pytest 8.4.2</code>. <code>proyecto-b/.venv/</code> tiene la suya con <code>pytest 9.2.0</code>. Cada programa usa el <code>python</code> de su <code>.venv</code> y ve solo lo que hay en esa carpeta: comparten el Python, no los paquetes.</figcaption></figure><div class="prose"><p>Falta decirle a la terminal que use ese Python. Eso es <b>activar</b> (<i>activate</i>) el entorno, y el comando depende del sistema y de la terminal:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><p class="cmd-nota">Windows (cmd)</p><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate.bat</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Al activarlo, el indicador de la terminal cambia y empieza con <code>(.venv)</code>. Lo que hace el script, según la documentación, es poner la carpeta <code>Scripts</code> (o <code>bin</code>) del entorno al principio del <code>PATH</code>, la lista de carpetas donde la terminal busca los programas: a partir de ese momento, escribir <code>python</code> o <code>pip</code> usa los del entorno, en cualquier sistema. Por eso desde aquí los comandos dicen <code>python</code> a secas. Para comprobar que estás dentro, el programa <code>01_donde_estoy.py</code> pregunta a Python si <code>sys.prefix</code> (dónde está el entorno actual) es distinto de <code>sys.base_prefix</code> (dónde está el Python instalado). Estas son sus salidas, primero con el entorno activo y después en una terminal sin activar (en Windows, Python 3.12):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Python 3.12.2</span>
+<span class="ln">¿dentro de un entorno virtual? sí</span>
+<span class="ln">carpeta del entorno: .venv</span>
+<span class="ln">el intérprete es: Scripts/python.exe</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Python 3.12.2</span>
+<span class="ln">¿dentro de un entorno virtual? no</span>
+<span class="ln">carpeta del entorno: Python312</span>
+<span class="ln">el intérprete es: Python312/python.exe</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cuando terminas, el comando <code>deactivate</code> (igual en todos los sistemas) deshace el cambio y la terminal vuelve a usar el Python de antes. Tampoco es obligatorio activar: puedes llamar al Python del entorno por su ruta (<code>.venv\Scripts\python</code> o <code>.venv/bin/python</code>) y funciona igual.</p><p>Dos tropiezos de Windows. Si PowerShell responde que la ejecución de scripts está deshabilitada, es su <b>política de ejecución</b> (<i>execution policy</i>): permite a tu usuario correr scripts firmados o locales con <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, como describe la <a href="https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_execution_policies" target="_blank" rel="noopener">documentación de Microsoft</a>; o bien usa <code>cmd</code> con <code>activate.bat</code>, o llama al <code>python</code> del entorno por su ruta. Y si <code>py</code> no se reconoce, revisa que el Python install manager esté instalado.</p><p>El ciclo completo tiene cinco pasos, que la figura junta con los comandos de cada sistema. Solo el primero se hace una vez por proyecto; otro día empiezas en el paso dos.</p></div><figure class="fig fig-flujo" id="08-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 410" style="min-width:720px" role="img" aria-label="La vida de un entorno virtual en cinco pasos, con el comando de cada sistema. Uno, crear, una sola vez por proyecto: en Windows py -m venv .venv, en macOS y Linux python3 -m venv .venv. Dos, activar, cada vez que abres una terminal nueva: en Windows .venv\Scripts\Activate.ps1, en macOS y Linux source .venv/bin/activate; el indicador de la terminal cambia a (.venv). Tres, instalar con el entorno activo: python -m pip install -r requirements.txt, igual en todos los sistemas. Cuatro, trabajar: python -m registro total, igual en todos. Cinco, desactivar: deactivate, igual en todos. Otro día se repiten los pasos dos a cinco; el uno no se repite.">
+<text x="20" y="26" class="t t-xs t-m">LA VIDA DE UN ENTORNO VIRTUAL, EN CINCO PASOS</text>
+<text x="250" y="56" class="t t-s t-b k-red">Windows (PowerShell)</text>
+<text x="560" y="56" class="t t-s t-b k-enl">macOS y Linux</text>
+<rect x="20" y="66" width="220" height="54" rx="8" class="c-apl"/>
+<text x="34" y="88" class="t t-s t-b k-apl">1 · Crear</text>
+<text x="34" y="106" class="t t-s">una vez por proyecto</text>
+<rect x="250" y="66" width="300" height="54" rx="8" class="caja"/>
+<text x="264" y="98" class="t t-s t-mono t-b">py -m venv .venv</text>
+<rect x="560" y="66" width="300" height="54" rx="8" class="caja"/>
+<text x="574" y="98" class="t t-s t-mono t-b">python3 -m venv .venv</text>
+<rect x="20" y="136" width="220" height="54" rx="8" class="c-apl"/>
+<text x="34" y="158" class="t t-s t-b k-apl">2 · Activar</text>
+<text x="34" y="176" class="t t-s">cada vez que abres la terminal</text>
+<rect x="250" y="136" width="300" height="54" rx="8" class="caja"/>
+<text x="264" y="168" class="t t-s t-mono t-b">.venv\Scripts\Activate.ps1</text>
+<rect x="560" y="136" width="300" height="54" rx="8" class="caja"/>
+<text x="574" y="168" class="t t-s t-mono t-b">source .venv/bin/activate</text>
+<rect x="20" y="206" width="220" height="54" rx="8" class="c-apl"/>
+<text x="34" y="228" class="t t-s t-b k-apl">3 · Instalar</text>
+<text x="34" y="246" class="t t-s">con el entorno activo</text>
+<rect x="250" y="206" width="610" height="54" rx="8" class="caja"/>
+<text x="264" y="238" class="t t-s t-mono t-b">python -m pip install -r requirements.txt</text>
+<text x="600" y="238" class="t t-s t-m">igual en todos los sistemas</text>
+<rect x="20" y="276" width="220" height="54" rx="8" class="c-apl"/>
+<text x="34" y="298" class="t t-s t-b k-apl">4 · Trabajar</text>
+<text x="34" y="316" class="t t-s">tus programas y tus pruebas</text>
+<rect x="250" y="276" width="610" height="54" rx="8" class="caja"/>
+<text x="264" y="308" class="t t-s t-mono t-b">python -m registro total</text>
+<text x="600" y="308" class="t t-s t-m">igual en todos los sistemas</text>
+<rect x="20" y="346" width="220" height="54" rx="8" class="c-apl"/>
+<text x="34" y="368" class="t t-s t-b k-apl">5 · Desactivar</text>
+<text x="34" y="386" class="t t-s">al terminar</text>
+<rect x="250" y="346" width="610" height="54" rx="8" class="caja"/>
+<text x="264" y="378" class="t t-s t-mono t-b">deactivate</text>
+<text x="600" y="378" class="t t-s t-m">igual en todos los sistemas</text>
+</svg></div><figcaption><b>La vida de un entorno virtual en cinco pasos.</b> Una tabla con una fila por paso y una columna por sistema. 1, crear (una vez por proyecto): <code>py -m venv .venv</code> en Windows, <code>python3 -m venv .venv</code> en macOS y Linux. 2, activar (cada vez que abres la terminal): <code>.venv\Scripts\Activate.ps1</code> en Windows, <code>source .venv/bin/activate</code> en macOS y Linux. 3, instalar con el entorno activo: <code>python -m pip install -r requirements.txt</code>, igual en todos. 4, trabajar: <code>python -m registro total</code>, igual en todos. 5, desactivar: <code>deactivate</code>.</figcaption></figure><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Dos proyectos, dos entornos: instala versiones distintas de un paquete en cada uno y mira qué ve cada programa</h3></div><p class="hint">El laboratorio simula <code>pip</code> y <code>venv</code>, sin instalar nada de verdad: los mensajes son los que imprime <code>pip</code>. Cada proyecto pide su versión de pytest en su lista. Con el interruptor en «Sin entorno virtual», los dos proyectos comparten un solo Python: instala el de <code>proyecto-a</code>, instala el de <code>proyecto-b</code> y corre <code>python -m pytest --version</code> en cada uno. Después cambia a «Un entorno virtual por proyecto» y repite. Mira las cajas de <code>site-packages</code> y la lectura de abajo: quién instaló qué, y qué versión encuentra cada programa.</p><style>
+[id="08-lab-1"] .p08a-modos button{flex:1 1 14em}
+[id="08-lab-1"] .p08a-proys{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+[id="08-lab-1"] .p08a-proy{border:1.5px solid var(--c-red);background:var(--c-red-s);border-radius:10px;padding:10px 12px;display:grid;gap:8px;min-width:0}
+[id="08-lab-1"] .p08a-proy h4{margin:0;font:700 .9rem var(--f-mono);color:var(--c-red)}
+[id="08-lab-1"] .p08a-proy label{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 .82rem var(--f-display);color:var(--ink)}
+[id="08-lab-1"] .p08a-proy select{font:500 .9rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="08-lab-1"] .p08a-res{margin:0;font:600 .82rem/1.45 var(--f-display);min-height:2.6em}
+[id="08-lab-1"] .p08a-res.p08a-ok{color:var(--good)}
+[id="08-lab-1"] .p08a-res.p08a-mal{color:var(--warm)}
+[id="08-lab-1"] .p08a-sps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+[id="08-lab-1"] .p08a-sp{border:1.5px solid var(--c-tra);background:var(--c-tra-s);border-radius:10px;padding:8px 12px;display:grid;gap:4px;min-width:0;transition:box-shadow .2s}
+[id="08-lab-1"] .p08a-sp.p08a-apagado{opacity:.5;border-style:dashed}
+[id="08-lab-1"] .p08a-sp.p08a-nuevo{box-shadow:0 0 0 2px var(--accent)}
+[id="08-lab-1"] .p08a-sp h4{margin:0;font:700 .78rem var(--f-display);color:var(--c-tra);overflow-wrap:anywhere}
+[id="08-lab-1"] .p08a-sp .p08a-v{font:700 1rem var(--f-mono);color:var(--ink)}
+[id="08-lab-1"] .p08a-sp .p08a-v.p08a-vacio{font-weight:500;color:var(--muted)}
+[id="08-lab-1"] .p08a-sp small{font:500 .74rem var(--f-display);color:var(--muted)}
+[id="08-lab-1"] .p08a-log{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:500 .78rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:16em;overflow:auto;min-height:4em}
+[id="08-lab-1"] .p08a-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
+</style>
+<p class="hint">Simula <code>pip</code> y <code>venv</code> sin instalar nada: los mensajes son los que imprime <code>pip</code>. Cada proyecto pide su versión de pytest y la instala en su entorno.</p>
+<div class="btns p08a-modos" role="group" aria-label="Cómo se instalan los paquetes">
+  <button type="button" class="p08a-modo" data-modo="global" aria-pressed="true">Sin entorno virtual: un solo Python</button>
+  <button type="button" class="p08a-modo" data-modo="venv" aria-pressed="false">Un entorno virtual por proyecto</button>
+</div>
+<div class="p08a-proys">
+  <section class="p08a-proy" aria-label="proyecto-a">
+    <h4>proyecto-a</h4>
+    <label>Pide <code>pytest==</code>
+      <select class="p08a-ver" data-p="a" aria-label="Versión de pytest que pide proyecto-a">
+        <option>8.3.5</option><option selected>8.4.2</option><option>9.2.0</option>
+      </select></label>
+    <div class="btns">
+      <button type="button" class="primary p08a-inst" data-p="a">Instalar en proyecto-a</button>
+      <button type="button" class="p08a-corre" data-p="a">Correr pytest --version</button>
+    </div>
+    <p class="p08a-res" data-p="a" aria-live="polite"></p>
+  </section>
+  <section class="p08a-proy" aria-label="proyecto-b">
+    <h4>proyecto-b</h4>
+    <label>Pide <code>pytest==</code>
+      <select class="p08a-ver" data-p="b" aria-label="Versión de pytest que pide proyecto-b">
+        <option>8.3.5</option><option>8.4.2</option><option selected>9.2.0</option>
+      </select></label>
+    <div class="btns">
+      <button type="button" class="primary p08a-inst" data-p="b">Instalar en proyecto-b</button>
+      <button type="button" class="p08a-corre" data-p="b">Correr pytest --version</button>
+    </div>
+    <p class="p08a-res" data-p="b" aria-live="polite"></p>
+  </section>
+</div>
+<p class="p08a-t">Las carpetas site-packages: dónde queda instalado cada paquete</p>
+<div class="p08a-sps"></div>
+<p class="p08a-t">Lo que imprimiría la terminal</p>
+<pre class="p08a-log" aria-label="Registro de la terminal" aria-live="polite"></pre>
+<div class="btns"><button type="button" class="p08a-reset">Empezar de nuevo</button></div>
+<div class="readout texto" aria-live="polite"><span class="p08a-lectura"></span></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Dos proyectos, dos entornos, dos versiones de pytest</h3></div><p>Vas a repetir el laboratorio con pip de verdad. Abre una terminal en una carpeta vacía, fuera de <code>gastos</code> (por ejemplo, una carpeta nueva en tu escritorio). Necesitas conexión a Internet; los paquetes quedan dentro de cada <code>.venv</code>, no en tu Python.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir proyecto-a</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir proyecto-b</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd proyecto-a</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install pytest==8.4.2</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest --version</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>deactivate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ..\proyecto-b</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install pytest==9.2.0</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest --version</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>deactivate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ..\proyecto-a</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\python -m pytest --version</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir proyecto-a</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir proyecto-b</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd proyecto-a</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install pytest==8.4.2</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest --version</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>deactivate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ../proyecto-b</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install pytest==9.2.0</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest --version</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>deactivate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ../proyecto-a</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv/bin/python -m pytest --version</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Ejecuta los comandos de tu sistema en orden. Mira que el indicador de la terminal cambie a <code>(.venv)</code> al activar y vuelva a la normalidad al desactivar.</span></li><li><span>Anota lo que imprime cada <code>python -m pytest --version</code>.</span></li><li><span>Al terminar, borra las carpetas <code>proyecto-a</code> y <code>proyecto-b</code> cuando quieras: no dejaron nada fuera de ellas.</span></li></ol><p><b>Qué observar:</b> el primer <code>pytest --version</code> dice <code>pytest 8.4.2</code> y el segundo, <code>pytest 9.2.0</code>. El último comando, ya fuera del entorno y de vuelta en <code>proyecto-a</code>, dice otra vez <code>pytest 8.4.2</code>: la instalación de <code>proyecto-b</code> no tocó la de <code>proyecto-a</code>, porque cada proyecto tiene su carpeta <code>site-packages</code>. Al final de cada instalación, <code>pip</code> puede avisar de que hay una versión nueva de <code>pip</code>; es un aviso, no un error.</p></div></section>
+<section><h2><code>requirements.txt</code> y versiones fijas para que el proyecto se instale igual en otra máquina</h2><div class="prose"><p>Los entornos son desechables, y eso exige una forma de reconstruirlos: una lista de qué necesita el proyecto.</p></div><div class="analogia"><b>Imagínalo así</b><p>La lista de compras de una receta, con la marca y el tamaño exactos: «harina de trigo, 1 kg» no es lo mismo que «harina, la que haya». Quien tenga la lista compra lo mismo, en su casa o en la de otro, y la receta sale igual. Sin lista, cada uno improvisa.</p></div><div class="prose"><p>Un archivo <code>requirements.txt</code> es esa lista: un paquete por línea, con la versión. El del proyecto <code>gastos</code> tiene una sola línea:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">pytest==9.2.0</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El <code>==</code> <b>fija</b> la versión (<i>pin</i>): exactamente la 9.2.0, no otra. Se puede ser más flexible con operadores como <code>&gt;=9,&lt;10</code> («la 9 o más nueva, pero menor que la 10»), pero con la versión fija el proyecto se instala igual en tu computador, en el de un compañero y en un servidor, hoy y dentro de un año. Los números de una versión como <code>9.2.0</code> siguen el esquema de <b>versiones semánticas</b> (<i>semantic versioning</i>): mayor, menor y parche; las convenciones están en el <a href="https://aaramirez.github.io/devops/02-git.html" target="_blank" rel="noopener">curso de DevOps</a>. Para instalar todo lo que dice el archivo:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La opción <code>-r</code> (<i>requirements</i>) lee el archivo. Hay un detalle que sorprende: el archivo tiene una línea y se instalan seis paquetes, como en la sección de <code>pip show</code>. El archivo anota <b>lo que tú pides</b> (pytest), y <code>pip</code> trae además lo que pytest necesita. La figura lo muestra, y el programa <code>03_arbol_de_dependencias.py</code> lo dibuja en tu terminal con lo que tienes instalado.</p></div><figure class="fig fig-esquema" id="08-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 360" style="min-width:720px" role="img" aria-label="Lo que pides, lo que pip resuelve y lo que queda instalado. A la izquierda, requirements.txt con una sola línea: pytest igual a 9.2.0. En el centro, el árbol de dependencias que pip resuelve: pytest 9.2.0 necesita iniconfig 2.3.1, packaging 26.4, pluggy 1.7.0 y pygments 2.21.0, y en Windows también colorama 0.4.6. A la derecha, lo que muestra pip freeze después de instalar: seis líneas, una por cada paquete, cada una con su versión exacta. Pediste un paquete y quedaron instalados seis.">
+<defs><marker id="f08d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">PEDISTE UN PAQUETE, QUEDARON INSTALADOS SEIS</text>
+<text x="20" y="56" class="t t-s t-b">lo que pides</text>
+<text x="20" y="70" class="t t-s t-m">requirements.txt · 1 línea</text>
+<rect x="20" y="82" width="200" height="46" rx="8" class="c-red"/>
+<text x="34" y="111" class="t t-s t-mono t-b">pytest==9.2.0</text>
+<path d="M222 105H278" class="ln" marker-end="url(#f08d5-a)"/>
+<text x="250" y="96" class="t t-s t-m" text-anchor="middle">pip</text>
+<text x="290" y="56" class="t t-s t-b">lo que pip resuelve</text>
+<text x="290" y="70" class="t t-s t-m">el árbol de dependencias</text>
+<rect x="290" y="82" width="190" height="46" rx="8" class="c-tra"/>
+<text x="304" y="102" class="t t-s t-mono t-b">pytest 9.2.0</text>
+<text x="304" y="118" class="t t-s t-m">el que pediste</text>
+<path d="M310 130V318" class="ln"/>
+<path d="M310 160H340" class="ln" marker-end="url(#f08d5-a)"/>
+<path d="M310 200H340" class="ln" marker-end="url(#f08d5-a)"/>
+<path d="M310 240H340" class="ln" marker-end="url(#f08d5-a)"/>
+<path d="M310 280H340" class="ln" marker-end="url(#f08d5-a)"/>
+<path d="M310 318H340" class="ln ln-d" marker-end="url(#f08d5-a)"/>
+<rect x="342" y="144" width="170" height="32" rx="6" class="c-enl"/><text x="356" y="165" class="t t-s t-mono">iniconfig 2.3.1</text>
+<rect x="342" y="184" width="170" height="32" rx="6" class="c-enl"/><text x="356" y="205" class="t t-s t-mono">packaging 26.4</text>
+<rect x="342" y="224" width="170" height="32" rx="6" class="c-enl"/><text x="356" y="245" class="t t-s t-mono">pluggy 1.7.0</text>
+<rect x="342" y="264" width="170" height="32" rx="6" class="c-enl"/><text x="356" y="285" class="t t-s t-mono">pygments 2.21.0</text>
+<rect x="342" y="302" width="170" height="32" rx="6" style="fill:var(--paper);stroke:var(--muted);stroke-dasharray:5 4"/><text x="356" y="323" class="t t-s t-mono">colorama 0.4.6</text>
+<text x="524" y="323" class="t t-s t-m">solo en Windows</text>
+<path d="M500 105H696" class="ln" marker-end="url(#f08d5-a)"/>
+<text x="598" y="96" class="t t-s t-m" text-anchor="middle">pip instala y pip freeze lista</text>
+<text x="700" y="56" class="t t-s t-b">lo que queda</text>
+<text x="700" y="70" class="t t-s t-m">pip freeze · 6 líneas</text>
+<rect x="700" y="82" width="160" height="150" rx="8" class="caja"/>
+<text x="714" y="104" class="t t-s t-mono">colorama==0.4.6</text>
+<text x="714" y="124" class="t t-s t-mono">iniconfig==2.3.1</text>
+<text x="714" y="144" class="t t-s t-mono">packaging==26.4</text>
+<text x="714" y="164" class="t t-s t-mono">pluggy==1.7.0</text>
+<text x="714" y="184" class="t t-s t-mono">Pygments==2.21.0</text>
+<text x="714" y="204" class="t t-s t-mono t-b">pytest==9.2.0</text>
+<text x="714" y="224" class="t t-s t-m">(en Windows)</text>
+</svg></div><figcaption><b>Pediste un paquete, quedaron instalados seis.</b> A la izquierda, <code>requirements.txt</code> con una línea: <code>pytest==9.2.0</code>. En el centro, el árbol que <code>pip</code> resuelve: pytest 9.2.0 necesita iniconfig 2.3.1, packaging 26.4, pluggy 1.7.0 y pygments 2.21.0, y en Windows también colorama 0.4.6. A la derecha, lo que muestra <code>pip freeze</code> al terminar: seis líneas, cada una con su versión exacta.</figcaption></figure><div class="prose"><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">pytest 9.2.0</span>
+<span class="ln">  colorama 0.4.6</span>
+<span class="ln">  iniconfig 2.3.1</span>
+<span class="ln">  packaging 26.4</span>
+<span class="ln">  pluggy 1.7.0</span>
+<span class="ln">  pygments 2.21.0</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa es la salida de <code>python cap08_entornos_virtuales/03_arbol_de_dependencias.py</code> en Windows. En macOS y Linux no aparece <code>colorama</code>: pytest lo pide solo cuando el sistema es Windows, y quedan cinco paquetes. El mismo comando con otro nombre (<code>python cap08_entornos_virtuales/03_arbol_de_dependencias.py pluggy</code>) dibuja el árbol de ese paquete.</p><p>El comando <code>python -m pip freeze</code> (<i>freeze</i>, «congelar») muestra todo lo instalado en el entorno, con versión exacta, en el mismo formato de <code>requirements.txt</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">colorama==0.4.6</span>
+<span class="ln">iniconfig==2.3.1</span>
+<span class="ln">packaging==26.4</span>
+<span class="ln">pluggy==1.7.0</span>
+<span class="ln">Pygments==2.21.0</span>
+<span class="ln">pytest==9.2.0</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay dos estilos. El <b>mínimo</b>, como el del proyecto, escribe solo lo que pides y deja que <code>pip</code> resuelva el resto: se lee fácil, pero con el tiempo las dependencias de pytest pueden cambiar de versión. El <b>congelado</b> escribe todo, con <code>python -m pip freeze &gt; congelado.txt</code>: se instala idéntico siempre, a costa de un archivo largo que nadie escribió a mano. Los proyectos serios suelen guardar los dos: lo que piden y, aparte, el resultado exacto. (<code>pip list --outdated</code> dice qué paquetes tienen versiones más nuevas; un proyecto con todo fijado necesita esa revisión de vez en cuando, para no quedarse con versiones con fallos de seguridad.)</p></div><div class="lab" id="08-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Árbol de dependencias: agrega un paquete y mira qué otros paquetes arrastra</h3></div><p class="hint">Elige uno o más paquetes de PyPI (pytest, requests, flask, rich, pandas): son los que pides en tu <code>requirements.txt</code>. Al centro se arma el árbol de lo que cada uno necesita, con las versiones que <code>pip</code> instaló al medir; a la derecha, lo que queda instalado, como lo mostraría <code>pip freeze</code>. Abajo, el recuento: cuántas líneas escribiste y cuántos paquetes llegaron. Combina <code>pytest</code> con <code>rich</code> y mira cómo se comparte <code>pygments</code>. Cambia entre Windows y macOS o Linux y mira qué paquete desaparece.</p><style>
+[id="08-lab-2"] .p08b-fila{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+[id="08-lab-2"] .p08b-et{font:700 .8rem var(--f-display);color:var(--muted)}
+[id="08-lab-2"] .p08b-tres{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:start}
+[id="08-lab-2"] .p08b-tres>div{min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}
+[id="08-lab-2"] .p08b-tres h4{margin:0 0 6px;font:700 .8rem var(--f-display);color:var(--ink)}
+[id="08-lab-2"] .p08b-tres h4 small{font:500 .74rem var(--f-display);color:var(--muted)}
+[id="08-lab-2"] .p08b-pre{margin:0;font:500 .8rem/1.6 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="08-lab-2"] .p08b-ul{list-style:none;margin:0;padding:0;font:500 .8rem/1.7 var(--f-mono)}
+[id="08-lab-2"] .p08b-ul ul{list-style:none;margin:0 0 0 .4em;padding:0 0 0 1em;border-left:1.5px solid var(--line)}
+[id="08-lab-2"] .p08b-raiz>li>span{font-weight:700;color:var(--c-red);background:var(--c-red-s);border-radius:5px;padding:1px 6px}
+[id="08-lab-2"] .p08b-ul span.p08b-dep{color:var(--ink)}
+[id="08-lab-2"] .p08b-ul span.p08b-rep{color:var(--muted);font-style:italic}
+[id="08-lab-2"] .p08b-ul span.p08b-comp{background:var(--mark);border-radius:5px;padding:0 5px}
+[id="08-lab-2"] .p08b-ul small{font:500 .7rem var(--f-display);color:var(--muted)}
+[id="08-lab-2"] .p08b-frz .p08b-pedido{font-weight:700;color:var(--c-red)}
+[id="08-lab-2"] .p08b-num{font:700 1.05rem var(--f-display);color:var(--accent)}
+</style>
+<p class="hint">Versiones medidas el 12 de diciembre de 2026 con <code>pip</code> en Python 3.12. Con otra fecha u otro Python pueden cambiar; la forma del árbol, no.</p>
+<div class="p08b-fila"><span class="p08b-et">Lo que pides:</span>
+  <div class="btns p08b-pk" role="group" aria-label="Paquetes que pides"></div></div>
+<div class="p08b-fila"><span class="p08b-et">Sistema:</span>
+  <div class="btns" role="group" aria-label="Sistema operativo">
+    <button type="button" class="p08b-so" data-so="win32" aria-pressed="true">Windows</button>
+    <button type="button" class="p08b-so" data-so="linux" aria-pressed="false">macOS y Linux</button>
+  </div></div>
+<div class="p08b-tres">
+  <div><h4>requirements.txt <small>lo que pides</small></h4><pre class="p08b-pre p08b-req"></pre></div>
+  <div><h4>El árbol <small>lo que pip resuelve</small></h4><div class="p08b-arbol" aria-live="polite"></div></div>
+  <div class="p08b-frz"><h4>pip freeze <small>lo que queda</small></h4><pre class="p08b-pre p08b-lista"></pre></div>
+</div>
+<div class="readout texto" aria-live="polite"><span class="p08b-lectura"></span></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Instala el proyecto desde su <code>requirements.txt</code></h3></div><p>Vas a armar el entorno del proyecto <code>gastos</code>, instalar sus dependencias y correr las pruebas. Necesitas conexión a Internet y una terminal en la carpeta raíz de <code>gastos</code>. El último comando desactiva el entorno.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>py -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip freeze</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cap08_entornos_virtuales/03_arbol_de_dependencias.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>deactivate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip freeze</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cap08_entornos_virtuales/03_arbol_de_dependencias.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>deactivate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Ejecuta los comandos de tu sistema en orden.</span></li><li><span>Cuenta las líneas que imprime <code>pip freeze</code> y compáralas con las del archivo <code>requirements.txt</code>.</span></li><li><span>Lee la última línea de <code>pytest</code> y los paquetes del árbol.</span></li><li><span>Después de <code>deactivate</code>, intenta <code>python -m pytest</code> y lee el mensaje (en macOS y Linux, <code>python3 -m pytest</code>).</span></li></ol><p><b>Qué observar:</b> la instalación imprime <code>Successfully installed</code> con seis paquetes en Windows (cinco en macOS y Linux) y <code>pip freeze</code> los lista con sus versiones: una línea pedida, seis instaladas. <code>pytest</code> termina con una línea como <code>N passed in 0.13s</code>: la <code>N</code> cuenta todas las pruebas del proyecto completo y no debe haber ninguna <code>failed</code>; el tiempo cambia en cada computador. El árbol de <code>pytest</code> coincide con la figura. Tras <code>deactivate</code>, el último comando falla con <code>No module named pytest</code>, o usa otro pytest si tienes uno instalado fuera: en tu Python global no quedó nada. El entorno quedó en la carpeta <code>.venv</code>; no se sube a ningún repositorio.</p></div></section>
+<section><h2><code>pyproject.toml</code> y herramientas más nuevas como uv</h2><div class="analogia"><b>Imagínalo así</b><p>Si <code>requirements.txt</code> es la lista de compras, <code>pyproject.toml</code> es la ficha técnica del proyecto: su nombre, su versión, qué Python necesita y qué paquetes usa, cada cosa en su lugar. La lista de compras sirve para ir al almacén; la ficha sirve para describir el proyecto completo a cualquier herramienta que lo lea.</p></div><div class="prose"><p><code>pyproject.toml</code> es un archivo en formato <b>TOML</b> (<i>Tom's Obvious, Minimal Language</i>, un formato de configuración fácil de leer) que fijan varios estándares de Python: la PEP 518 define cómo se declara con qué se construye un proyecto, la PEP 621 define la tabla <code>[project]</code> con el nombre, la versión y las dependencias, y la PEP 735 define los <b>grupos de dependencias</b> (<i>dependency groups</i>), como uno para desarrollo. Así se vería el del registro de gastos (está en <code>cap08_entornos_virtuales/ejemplo_pyproject/pyproject.toml</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">[project]</span>
+<span class="ln">name = "gastos"</span>
+<span class="ln">version = "0.1.0"</span>
+<span class="ln">description = "El registro de gastos personales del curso Programación en Python"</span>
+<span class="ln">requires-python = "&gt;=3.11"</span>
+<span class="ln">dependencies = []</span>
+<span class="ln"></span>
+<span class="ln">[dependency-groups]</span>
+<span class="ln">dev = ["pytest==9.2.0"]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El registro no depende de ningún paquete de terceros (<code>dependencies = []</code>); pytest solo se necesita para desarrollar, y por eso va en el grupo <code>dev</code>. Con <code>pip</code> se instala con <code>python -m pip install --group dev</code> (desde <code>pip</code> 25.1). Este archivo es el que leen las herramientas modernas, y la más conocida hoy es <b>uv</b>: un administrador de paquetes y proyectos escrito en Rust, muy rápido, que hace el trabajo de <code>venv</code>, <code>pip</code> y varias herramientas más con una sola. Se instala con <code>pip</code>, dentro de un entorno virtual como todo lo de este capítulo, o con el instalador que documenta su sitio:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m pip install uv</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Con él, los mismos pasos se escriben así (los comandos son de la documentación de uv, y esta guía los corrió con la versión 0.13.15):</p><div class="tbl"><table><thead><tr><th>Tarea</th><th><code>venv</code> y <code>pip</code></th><th>uv</th></tr></thead><tbody><tr><td>Crear el entorno</td><td><code>python -m venv .venv</code></td><td><code>uv venv</code></td></tr><tr><td>Instalar de <code>requirements.txt</code></td><td><code>python -m pip install -r requirements.txt</code></td><td><code>uv pip install -r requirements.txt</code></td></tr><tr><td>Instalar según <code>pyproject.toml</code></td><td><code>python -m pip install --group dev</code></td><td><code>uv sync</code></td></tr><tr><td>Agregar una dependencia</td><td>escribir la línea en el archivo y <code>pip install</code></td><td><code>uv add pytest==9.2.0</code></td></tr><tr><td>Correr un programa en el entorno</td><td>activar y <code>python programa.py</code></td><td><code>uv run pytest</code></td></tr></tbody></table></div><p><code>uv add</code> edita por ti la lista de dependencias de <code>pyproject.toml</code>, y <code>uv sync</code> crea el entorno <code>.venv</code> si no existe, instala lo que dice el archivo y escribe un archivo <code>uv.lock</code>, que guarda la versión exacta de cada paquete, incluidos los que pytest arrastra, igual que un <code>freeze</code> pero válido para todos los sistemas. <code>uv run</code> ejecuta un programa dentro del entorno sin activarlo. Hay más herramientas con el mismo objetivo (Poetry, Hatch y, para ciencia de datos, conda), y todas leen o escriben un <code>pyproject.toml</code>. Cambian rápido: si un comando de uv no responde como aquí, manda <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">su documentación</a>.</p><p>Este curso usa <code>venv</code>, <code>pip</code> y <code>requirements.txt</code>. Vienen con Python, sirven en cualquier computador y lo que se aprende con ellos (el entorno, la versión fijada, el árbol de dependencias) se traduce tal cual a uv, a Poetry y al resto. Elegir otra herramienta más adelante es cambiar de comandos, no de ideas.</p><h3>En otros lenguajes</h3><p>En JavaScript, <code>npm</code> resuelve el mismo problema con otro reparto. Las dependencias se anotan en <code>package.json</code>, la lista exacta de lo instalado en <code>package-lock.json</code>, y por omisión <code>npm install</code> pone los paquetes dentro de una carpeta <code>node_modules</code> del propio proyecto: ya hay un aislamiento por proyecto, sin pedir nada. La comparación completa está en el <a href="https://aaramirez.github.io/javascript/09-npm.html" target="_blank" rel="noopener">capítulo de npm</a> del curso de JavaScript. En Python el aislamiento hay que crearlo (con <code>venv</code>), pero el resultado es el mismo: cada proyecto con sus versiones.</p></div></section>
+<section><h2>La terminal a fondo está en Línea de comandos y PowerShell</h2><div class="prose"><p>Este capítulo usó la terminal con soltura: entrar a una carpeta con <code>cd</code>, listar, activar un entorno, correr programas. Si algo de eso te costó, el curso <a href="https://aaramirez.github.io/linea-de-comandos/" target="_blank" rel="noopener">Línea de comandos y PowerShell</a> lo explica desde cero: qué es una terminal en <a href="https://aaramirez.github.io/linea-de-comandos/01-que-es-la-terminal.html" target="_blank" rel="noopener">su primer capítulo</a>, cómo moverse por las carpetas en <a href="https://aaramirez.github.io/linea-de-comandos/02-moverse-por-las-carpetas.html" target="_blank" rel="noopener">el segundo</a> y qué es el <code>PATH</code> y por qué activar un entorno lo cambia en <a href="https://aaramirez.github.io/linea-de-comandos/10-entorno-y-programas.html" target="_blank" rel="noopener">«Entorno y programas»</a>. Con el entorno virtual listo, el siguiente capítulo, <a href="https://aaramirez.github.io/programacion-python/09-archivos.html" target="_blank" rel="noopener">archivos</a>, enseña a guardar los gastos para que sobrevivan al cierre del programa.</p></div><div class="ml"><b>En la práctica</b><p><b>Qué va al repositorio y qué no.</b> En un equipo de software, el proyecto se guarda en un repositorio, y la regla de las dependencias es siempre la misma. Va el archivo que dice qué se necesita (<code>requirements.txt</code> o <code>pyproject.toml</code>, y el archivo de versiones exactas si lo hay). <b>No</b> va la carpeta <code>.venv</code>: pesa mucho, no es portable (sus programas guardan rutas absolutas de tu computador) y se reconstruye en segundos. Quien se une al proyecto clona el repositorio, crea su entorno e instala desde el archivo. Y el servidor de <b>integración continua</b> (<i>continuous integration</i>, que corre las pruebas con cada cambio) hace exactamente lo mismo, en una máquina limpia: por eso una dependencia que solo existe en tu computador, pero no está en el archivo, hace que tus pruebas pasen en tu equipo y fallen en el servidor. La integración continua está en el <a href="https://aaramirez.github.io/devops/03-integracion-continua.html" target="_blank" rel="noopener">curso de DevOps</a>.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Las dependencias de cada proyecto, aisladas y escritas.</b> Python se instala una vez en el computador, y los paquetes de terceros se traen de PyPI con <code>python -m pip install</code>. Si todos los proyectos instalan en el mismo Python, el último <code>pip install</code> gana y los demás se rompen sin aviso. El <b>entorno virtual</b> da a cada proyecto su propia carpeta <code>site-packages</code>: se crea con <code>python -m venv .venv</code>, se activa para que <code>python</code> y <code>pip</code> sean los suyos, y se desactiva con <code>deactivate</code>. Como el entorno se puede borrar y volver a crear, lo que el proyecto necesita se escribe en un archivo: <code>requirements.txt</code> con las versiones fijas (<code>==</code>), o <code>pyproject.toml</code> si usas uv u otra herramienta moderna. Lo que pides es corto y lo que se instala es largo, porque cada paquete arrastra sus dependencias, y <code>pip freeze</code> muestra todo. Y la carpeta <code>.venv</code> nunca va al repositorio: lo que va es el archivo que permite reconstruirla.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué se escribe <code>python -m pip install …</code> y no solo <code>pip install …</code>?</summary><p>Porque así se usa el <code>pip</code> que pertenece al mismo Python con el que correrás tus programas. Con varios Pythons instalados, un <code>pip</code> suelto puede instalar el paquete en otro y el <code>import</code> fallaría.</p></details><details><summary>Instalas pytest 8.4.2 para un proyecto y después pytest 9.2.0 para otro, ambos en el Python del computador. ¿Qué pasa con el primero?</summary><p><code>pip</code> desinstala la 8.4.2 al instalar la 9.2.0, porque <code>site-packages</code> guarda una sola versión de cada paquete. El primer proyecto pasa a usar la 9.2.0 sin aviso.</p></details><details><summary>¿Qué contiene una carpeta <code>.venv</code> y qué no contiene?</summary><p>Contiene <code>pyvenv.cfg</code> (que apunta al Python instalado), los programas <code>python</code> y <code>pip</code> del entorno y su propia <code>site-packages</code>. No contiene una copia del intérprete ni de la biblioteca estándar: usa los del Python instalado.</p></details><details><summary>¿Para qué sirve activar el entorno, y es obligatorio?</summary><p>Activar pone la carpeta del entorno al principio del <code>PATH</code>, y así <code>python</code> y <code>pip</code> son los del entorno. No es obligatorio: llamar al <code>python</code> del entorno por su ruta, como <code>.venv/bin/python</code>, da el mismo resultado.</p></details><details><summary>El <code>requirements.txt</code> del proyecto tiene una línea y se instalan seis paquetes. ¿Cómo se explica?</summary><p>El archivo anota lo que tú pides (<code>pytest==9.2.0</code>). <code>pip</code> instala además las dependencias de pytest y las de ellas: colorama (en Windows), iniconfig, packaging, pluggy y pygments. <code>pip freeze</code> muestra todo lo instalado.</p></details><details><summary>¿Por qué la carpeta <code>.venv</code> no se sube al repositorio, y qué se sube en su lugar?</summary><p>Porque es pesada, no es portable (guarda rutas absolutas de tu computador) y se puede reconstruir. Se sube el archivo con las dependencias (<code>requirements.txt</code> o <code>pyproject.toml</code>), con el que cualquiera crea su propio entorno.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>Un <code>.whl</code> es en realidad un archivo zip. ¿Qué trae dentro (por ejemplo la carpeta <code>.dist-info</code>) y qué significan las partes del nombre <code>pytest-9.2.0-py3-none-any.whl</code>?<small>Pista: busca «Python wheel file name convention» en packaging.python.org.</small></li><li>¿Qué significan los símbolos <code>~=</code>, <code>&gt;=</code> y <code>!=</code> en un <code>requirements.txt</code>, y cuándo conviene una versión fija en lugar de un rango?<small>Pista: busca «version specifiers» en packaging.python.org.</small></li><li>¿Cómo sabe <code>pip</code> qué versión de cada dependencia instalar cuando dos paquetes piden versiones distintas de un tercero?<small>Pista: busca «pip dependency resolver» y «resolución de dependencias».</small></li><li>¿Qué es <code>pip-tools</code> (el comando <code>pip-compile</code>) y en qué se diferencia de <code>pip freeze</code> para fijar versiones?<small>Pista: busca «pip-tools pip-compile».</small></li><li>¿Qué diferencia hay entre <code>pip</code>, <code>pipx</code> y <code>conda</code>, y cuándo se usa cada uno?<small>Pista: busca «pipx install» y «conda frente a pip».</small></li><li>¿Qué es la capa de «Python de usuario» y por qué <code>pip install --user</code> ya no basta en muchos sistemas?<small>Pista: busca «pip install --user» y «PEP 668».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/tutorial/venv.html" target="_blank" rel="noopener">Entornos virtuales y paquetes (tutorial oficial) <small>cómo crear, activar y usar entornos con <code>venv</code> y <code>pip</code>, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/venv.html" target="_blank" rel="noopener">El módulo venv <small>la referencia completa, con la tabla de activación de cada terminal, en español</small></a><a class="vid" href="https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/" target="_blank" rel="noopener">Instalar paquetes con pip y entornos virtuales <small>la guía de la comunidad de empaquetado, en inglés</small></a><a class="vid" href="https://pip.pypa.io/en/stable/reference/requirements-file-format/" target="_blank" rel="noopener">Formato de <code>requirements.txt</code> <small>todo lo que cabe en el archivo, en inglés</small></a><a class="vid" href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/" target="_blank" rel="noopener">Cómo escribir un <code>pyproject.toml</code> <small>las tablas <code>[project]</code> y <code>[dependency-groups]</code>, en inglés</small></a><a class="vid" href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">Documentación de uv <small>instalación, proyectos y la interfaz compatible con <code>pip</code>, en inglés</small></a><a class="vid" href="https://pypi.org/" target="_blank" rel="noopener">PyPI <small>el índice de paquetes, con buscador, historial de versiones y descripción de cada proyecto, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="08-lab-1"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s),$$=s=>Array.from(raiz.querySelectorAll(s));
+  let modo='global',sp={global:null,a:null,b:null},creado={a:false,b:false},nuevo=null,log=[];
+  const NOMBRE={global:'Python del computador',a:'proyecto-a/.venv',b:'proyecto-b/.venv'};
+  const need=p=>$('.p08a-ver[data-p="'+p+'"]').value;
+  const dest=p=>modo==='venv'?p:'global';
+  function pintar(){
+    const caja=$('.p08a-sps');
+    const cajas=['global','a','b'].map(k=>{
+      const apagado=modo==='venv'?k==='global':k!=='global';
+      const v=sp[k];
+      const ruta=k==='global'?'site-packages del Python global':NOMBRE[k]+'/…/site-packages';
+      const nota=apagado?(k==='global'?'no se usa: cada proyecto tiene su entorno':'no existe: no hay entorno virtual'):(v?'pytest está instalado':'todavía no hay nada');
+      return '<div class="p08a-sp'+(apagado?' p08a-apagado':'')+(nuevo===k?' p08a-nuevo':'')+'"><h4>'+ruta+'</h4><span class="p08a-v'+(v?'':' p08a-vacio')+'">'+(v?'pytest '+v:'(vacía)')+'</span><small>'+nota+'</small></div>';
+    });
+    caja.innerHTML=cajas.join('');
+    $('.p08a-log').textContent=log.join('\n');
+    $('.p08a-log').scrollTop=1e6;
+    $$('.p08a-modo').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===modo)));
+  }
+  function ptc(p){return modo==='venv'?'(.venv) proyecto-'+p+'> ':'proyecto-'+p+'> ';}
+  function lectura(h){$('.p08a-lectura').innerHTML=h;}
+  function resultado(p,h,cl){const e=$('.p08a-res[data-p="'+p+'"]');e.className='p08a-res'+(cl?' '+cl:'');e.innerHTML=h;}
+  function instalar(p){
+    const v=need(p),t=dest(p),cur=sp[t];
+    if(modo==='venv'&&!creado[p]){
+      creado[p]=true;
+      log.push('proyecto-'+p+'> py -m venv .venv','proyecto-'+p+'> .venv\\Scripts\\Activate.ps1');
+    }
+    log.push(ptc(p)+'python -m pip install pytest=='+v);
+    if(cur===v){
+      log.push('Requirement already satisfied: pytest=='+v+' in …\\site-packages ('+v+')');
+      lectura('<span class="ok">Ya estaba.</span> <code>pip</code> no hace nada: esa versión ya está en esa carpeta.');
+    }else if(cur){
+      log.push('Attempting uninstall: pytest','  Found existing installation: pytest '+cur,'  Uninstalling pytest-'+cur+':','    Successfully uninstalled pytest-'+cur,'Successfully installed pytest-'+v);
+      const otro=p==='a'?'b':'a';
+      lectura(modo==='venv'
+        ?'<span class="ok">Reemplazó la versión de esta misma carpeta.</span> Solo cambió el entorno de proyecto-'+p+'; el de proyecto-'+otro+' no se tocó.'
+        :'<span class="warn"><code>pip</code> desinstaló pytest '+cur+' para poner la '+v+'.</span> Es el único Python: el proyecto que necesitaba la '+cur+' perdió su versión. Pulsa «Correr» en cada proyecto y compara.');
+    }else{
+      log.push('Collecting pytest=='+v,'  Downloading pytest-'+v+'-py3-none-any.whl','Installing collected packages: … pytest','Successfully installed … pytest-'+v);
+      lectura('<span class="ok">Instalado en '+esc(NOMBRE[t])+'.</span> Mira la carpeta que se iluminó: ahí quedó pytest '+v+'.');
+    }
+    sp[t]=v;nuevo=t;pintar();
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function correr(p){
+    const v=need(p),t=dest(p),cur=sp[t];
+    log.push(ptc(p)+'python -m pytest --version');
+    nuevo=null;
+    if(!cur){
+      log.push('…\\python.exe: No module named pytest');
+      resultado(p,'✗ no encuentra pytest','p08a-mal');
+      lectura('<span class="warn">proyecto-'+p+' no encuentra pytest</span> en '+esc(NOMBRE[t])+'. Instálalo primero con el botón de ese proyecto.');
+    }else{
+      log.push('pytest '+cur);
+      if(cur===v){
+        resultado(p,'✓ ve pytest '+cur+', la que pide','p08a-ok');
+        lectura('<span class="ok">proyecto-'+p+' funciona:</span> pide la '+v+' y encuentra la '+cur+'.');
+      }else{
+        resultado(p,'✗ pide '+v+' y encuentra '+cur,'p08a-mal');
+        lectura('<span class="warn">proyecto-'+p+' se rompió sin avisar:</span> pide la '+v+' y encuentra la '+cur+'. Nadie cambió su código; cambió lo que hay instalado. Con un entorno por proyecto esto no pasa.');
+      }
+    }
+    pintar();
+  }
+  function reiniciar(m){
+    modo=m;sp={global:null,a:null,b:null};creado={a:false,b:false};nuevo=null;log=[];
+    resultado('a','');resultado('b','');pintar();
+  }
+  $$('.p08a-inst').forEach(b=>b.addEventListener('click',()=>instalar(b.dataset.p)));
+  $$('.p08a-corre').forEach(b=>b.addEventListener('click',()=>correr(b.dataset.p)));
+  $$('.p08a-modo').forEach(b=>b.addEventListener('click',()=>{
+    reiniciar(b.dataset.modo);
+    lectura(b.dataset.modo==='venv'
+      ?'Cada proyecto tiene su propio <code>.venv</code> con su propia <code>site-packages</code>. Instala el de cada uno y corre los dos.'
+      :'Un solo Python para todo. Instala la versión de <code>proyecto-a</code>, después la de <code>proyecto-b</code>, y corre los dos.');
+  }));
+  $$('.p08a-ver').forEach(s=>s.addEventListener('change',()=>{resultado(s.dataset.p,'');}));
+  $('.p08a-reset').addEventListener('click',()=>{reiniciar(modo);lectura('Todo en cero. Instala y corre otra vez.');});
+  pintar();
+  lectura('Un solo Python para todo. Instala la versión de <code>proyecto-a</code>, después la de <code>proyecto-b</code>, y corre los dos.');
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="08-lab-2"]');
+  if(!raiz)return;
+  const $=s=>raiz.querySelector(s),$$=s=>Array.from(raiz.querySelectorAll(s));
+  const D={"pytest": {"version": "9.2.0", "arbol": {"win32": {"pytest": ["colorama", "iniconfig", "packaging", "pluggy", "pygments"], "colorama": [], "iniconfig": [], "packaging": [], "pluggy": [], "pygments": []}, "linux": {"pytest": ["iniconfig", "packaging", "pluggy", "pygments"], "iniconfig": [], "packaging": [], "pluggy": [], "pygments": []}}, "freeze": {"win32": ["colorama==0.4.6", "iniconfig==2.3.1", "packaging==26.4", "pluggy==1.7.0", "Pygments==2.21.0", "pytest==9.2.0"], "linux": ["iniconfig==2.3.1", "packaging==26.4", "pluggy==1.7.0", "Pygments==2.21.0", "pytest==9.2.0"]}, "nombres": {"colorama": "colorama", "iniconfig": "iniconfig", "packaging": "packaging", "pluggy": "pluggy", "pygments": "Pygments", "pytest": "pytest"}, "versiones": {"colorama": "0.4.6", "iniconfig": "2.3.1", "packaging": "26.4", "pluggy": "1.7.0", "pygments": "2.21.0", "pytest": "9.2.0"}}, "requests": {"version": "2.34.2", "arbol": {"win32": {"requests": ["charset-normalizer", "idna", "urllib3", "certifi"], "charset-normalizer": [], "idna": [], "urllib3": [], "certifi": []}, "linux": {"requests": ["charset-normalizer", "idna", "urllib3", "certifi"], "charset-normalizer": [], "idna": [], "urllib3": [], "certifi": []}}, "freeze": {"win32": ["certifi==2026.11.20", "charset-normalizer==3.5.3", "idna==3.22", "requests==2.34.2", "urllib3==2.8.0"], "linux": ["certifi==2026.11.20", "charset-normalizer==3.5.3", "idna==3.22", "requests==2.34.2", "urllib3==2.8.0"]}, "nombres": {"certifi": "certifi", "charset-normalizer": "charset-normalizer", "idna": "idna", "requests": "requests", "urllib3": "urllib3"}, "versiones": {"certifi": "2026.11.20", "charset-normalizer": "3.5.3", "idna": "3.22", "requests": "2.34.2", "urllib3": "2.8.0"}}, "flask": {"version": "3.1.3", "arbol": {"win32": {"flask": ["blinker", "click", "itsdangerous", "jinja2", "markupsafe", "werkzeug"], "blinker": [], "click": [], "itsdangerous": [], "jinja2": ["markupsafe"], "markupsafe": [], "werkzeug": ["markupsafe"]}, "linux": {"flask": ["blinker", "click", "itsdangerous", "jinja2", "markupsafe", "werkzeug"], "blinker": [], "click": [], "itsdangerous": [], "jinja2": ["markupsafe"], "markupsafe": [], "werkzeug": ["markupsafe"]}}, "freeze": {"win32": ["blinker==1.9.0", "click==8.5.1", "Flask==3.1.3", "itsdangerous==2.2.0", "Jinja2==3.1.6", "MarkupSafe==3.0.4", "Werkzeug==3.1.9"], "linux": ["blinker==1.9.0", "click==8.5.1", "Flask==3.1.3", "itsdangerous==2.2.0", "Jinja2==3.1.6", "MarkupSafe==3.0.4", "Werkzeug==3.1.9"]}, "nombres": {"blinker": "blinker", "click": "click", "flask": "Flask", "itsdangerous": "itsdangerous", "jinja2": "Jinja2", "markupsafe": "MarkupSafe", "werkzeug": "Werkzeug"}, "versiones": {"blinker": "1.9.0", "click": "8.5.1", "flask": "3.1.3", "itsdangerous": "2.2.0", "jinja2": "3.1.6", "markupsafe": "3.0.4", "werkzeug": "3.1.9"}}, "rich": {"version": "15.0.0", "arbol": {"win32": {"rich": ["markdown-it-py", "pygments"], "markdown-it-py": ["mdurl"], "mdurl": [], "pygments": []}, "linux": {"rich": ["markdown-it-py", "pygments"], "markdown-it-py": ["mdurl"], "mdurl": [], "pygments": []}}, "freeze": {"win32": ["markdown-it-py==4.3.0", "mdurl==0.1.2", "Pygments==2.21.0", "rich==15.0.0"], "linux": ["markdown-it-py==4.3.0", "mdurl==0.1.2", "Pygments==2.21.0", "rich==15.0.0"]}, "nombres": {"markdown-it-py": "markdown-it-py", "mdurl": "mdurl", "pygments": "Pygments", "rich": "rich"}, "versiones": {"markdown-it-py": "4.3.0", "mdurl": "0.1.2", "pygments": "2.21.0", "rich": "15.0.0"}}, "pandas": {"version": "3.1.2", "arbol": {"win32": {"pandas": ["numpy", "python-dateutil", "tzdata"], "numpy": [], "python-dateutil": ["tzdata"], "tzdata": []}, "linux": {"pandas": ["numpy", "python-dateutil"], "numpy": [], "python-dateutil": ["tzdata"], "tzdata": []}}, "freeze": {"win32": ["numpy==2.5.5", "pandas==3.1.2", "python-dateutil==4.0.0", "tzdata==2026.6"], "linux": ["numpy==2.5.5", "pandas==3.1.2", "python-dateutil==4.0.0", "tzdata==2026.6"]}, "nombres": {"numpy": "numpy", "pandas": "pandas", "python-dateutil": "python-dateutil", "tzdata": "tzdata"}, "versiones": {"numpy": "2.5.5", "pandas": "3.1.2", "python-dateutil": "4.0.0", "tzdata": "2026.6"}}};
+  const NOMBRES=Object.keys(D);
+  let elegidos=['pytest'],so='win32';
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  $('.p08b-pk').innerHTML=NOMBRES.map(n=>'<button type="button" class="p08b-b" data-n="'+n+'" aria-pressed="false">'+n+' '+D[n].version+'</button>').join('');
+  const nombreDe=k=>{for(const n of NOMBRES){if(D[n].nombres[k])return D[n].nombres[k];}return k;};
+  const versionDe=k=>{for(const n of NOMBRES){if(D[n].versiones[k])return D[n].versiones[k];}return '?';};
+  function pintar(){
+    $$('.p08b-b').forEach(b=>b.setAttribute('aria-pressed',String(elegidos.indexOf(b.dataset.n)>=0)));
+    $$('.p08b-so').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.so===so)));
+    if(!elegidos.length){
+      $('.p08b-req').textContent='(vacío)';$('.p08b-arbol').innerHTML='<p class="hint">Elige al menos un paquete.</p>';$('.p08b-lista').textContent='(vacío)';
+      $('.p08b-lectura').innerHTML='Un <code>requirements.txt</code> vacío no instala nada. Elige un paquete.';return;
+    }
+    $('.p08b-req').textContent=elegidos.map(n=>n+'=='+D[n].version).join('\n');
+    // unión de los árboles
+    const hijos={};
+    elegidos.forEach(n=>{const a=D[n].arbol[so];Object.keys(a).forEach(k=>{hijos[k]=a[k];});});
+    const padres={};
+    Object.keys(hijos).forEach(k=>hijos[k].forEach(h=>{(padres[h]=padres[h]||[]).push(k);}));
+    const visto={};
+    function nodo(k,nivel){
+      const rep=visto[k];visto[k]=true;
+      const comp=padres[k]&&padres[k].length>1;
+      let t='<li><span class="'+(nivel===0?'':rep?'p08b-rep':comp?'p08b-dep p08b-comp':'p08b-dep')+'">'+esc(nombreDe(k))+' '+esc(versionDe(k))+'</span>';
+      if(rep&&nivel>0)t+=' <small>(ya instalado arriba)</small>';
+      else if(comp&&nivel>0)t+=' <small>lo piden '+padres[k].map(esc).join(' y ')+'</small>';
+      if(!rep&&hijos[k]&&hijos[k].length)t+='<ul>'+hijos[k].map(h=>nodo(h,nivel+1)).join('')+'</ul>';
+      return t+'</li>';
+    }
+    $('.p08b-arbol').innerHTML=elegidos.map(n=>'<ul class="p08b-ul p08b-raiz">'+nodo(n,0)+'</ul>').join('');
+    // lo que queda: unión de los freeze
+    const fr={};
+    elegidos.forEach(n=>D[n].freeze[so].forEach(l=>{fr[l.toLowerCase()]=l;}));
+    const lineas=Object.keys(fr).sort().map(k=>fr[k]);
+    $('.p08b-lista').innerHTML=lineas.map(l=>{
+      const nom=l.split('==')[0].toLowerCase().replace(/[-_.]+/g,'-');
+      return elegidos.indexOf(nom)>=0?'<span class="p08b-pedido">'+esc(l)+'</span>':esc(l);
+    }).join('\n');
+    const total=lineas.length,pedidos=elegidos.length,arrastrados=total-pedidos;
+    const comp=Object.keys(padres).filter(k=>padres[k].length>1);
+    let t='Pediste <span class="p08b-num">'+pedidos+'</span> '+(pedidos===1?'línea':'líneas')+' y se instalaron <span class="p08b-num">'+total+'</span> paquetes: '+pedidos+(pedidos===1?' tuyo':' tuyos')+' y '+arrastrados+' que llegaron por dependencias.';
+    if(comp.length)t+=' <span class="ok">Compartido:</span> '+comp.map(k=>'<code>'+esc(nombreDe(k))+'</code> (lo piden '+padres[k].map(esc).join(' y ')+')').join(', ')+'; se instala una sola vez.';
+    if(so==='win32'&&elegidos.indexOf('pytest')>=0)t+=' En Windows pytest trae además <code>colorama</code>; cambia a macOS y Linux y mira cómo desaparece.';
+    $('.p08b-lectura').innerHTML=t;
+  }
+  $$('.p08b-b').forEach(b=>b.addEventListener('click',()=>{
+    const i=elegidos.indexOf(b.dataset.n);
+    if(i>=0)elegidos.splice(i,1);else elegidos.push(b.dataset.n);
+    elegidos.sort((x,y)=>NOMBRES.indexOf(x)-NOMBRES.indexOf(y));
+    pintar();
+  }));
+  $$('.p08b-so').forEach(b=>b.addEventListener('click',()=>{so=b.dataset.so;pintar();}));
+  pintar();
+})();
+</script>
+</body>
+</html>

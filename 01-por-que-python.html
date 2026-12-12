@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Por qué Python · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="por-que-python">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 11</span><h1>Por qué Python y cómo se escribe</h1><p class="lede">Tus gastos de diciembre caben en una lista de cinco números, y Python los suma, los cuenta y los resume en tres líneas. Este capítulo empieza por ese registro de gastos: de dónde viene el lenguaje, dónde corre (en esta página, en tu computador y en un cuaderno de Jupyter) y cómo se escriben en él las condiciones, los bucles y las funciones que ya conoces. Verás lo que hace distinto a Python: los bloques se marcan con sangría y no con llaves, casi todo valor cuenta como verdadero o falso, y una función puede recibir sus argumentos por posición o por nombre.</p><p class="descargas"><a href="01-por-que-python.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Este curso resuelve un problema pequeño y cotidiano: llevar el registro de <b>tus</b> gastos. Empieza con lo mínimo, cinco montos de diciembre en una lista, y termina con un programa de varios archivos que lee y guarda datos, avisa de los errores y tiene sus pruebas. En este primer capítulo hace falta solo una cosa: poder escribir esos cinco montos y sumarlos. Para eso necesitas conocer el lenguaje en el que lo harás.</p><p>Si ya hiciste <a href="https://aaramirez.github.io/fundamentos-programacion/" target="_blank" rel="noopener">Fundamentos de programación</a>, conoces las ideas: variable, condición, bucle, función. Aquí no se explican otra vez. Se muestran <b>a la manera de Python</b>, y eso es lo que cambia de un lenguaje a otro.</p></div></section>
+<section><h2>Python (1991, Guido van Rossum): un lenguaje pensado para leerse</h2><div class="prose"><p>En diciembre de 1989, un programador neerlandés llamado Guido van Rossum, que trabajaba en el CWI (<i>Centrum Wiskunde &amp; Informatica</i>, el instituto nacional de matemática e informática de los Países Bajos), empezó a escribir un lenguaje nuevo. Venía de trabajar con un lenguaje de enseñanza llamado ABC (no es una sigla: es el nombre del lenguaje), y de ahí tomó ideas que siguen en Python: la sangría para agrupar las instrucciones y los tipos de datos de alto nivel, como las listas. El nombre no viene de la serpiente: Van Rossum leía por entonces los guiones de <i>Monty Python's Flying Circus</i>, una serie cómica de la BBC (<i>British Broadcasting Corporation</i>, la televisión pública británica), y quería un nombre corto, único y un poco misterioso.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una receta bien escrita se lee de corrido: «bate los huevos, agrega la harina, hornea». Otra puede estar llena de abreviaturas y paréntesis que solo entiende quien la escribió. Python intenta ser la primera: un programa que se pueda leer casi como se lee una receta, para que la persona que lo abre dentro de seis meses (a veces, tú) entienda qué hace sin descifrarlo.</p></div><div class="prose"><p>La primera versión pública, la 0.9.0, salió en febrero de 1991. Python 2.0 llegó en octubre de 2000. Python 3.0, en diciembre de 2008, corrigió decisiones de diseño viejas y por eso <b>no era compatible</b> con los programas de Python 2: pasó más de una década antes de que la comunidad completara el cambio. El 1 de enero de 2020 se cerró la rama 2.7 y Python 2 dejó de recibir arreglos. En este curso, Python significa Python 3.</p></div><figure class="fig fig-esquema" id="01-diagrama-1"><div class="lienzo"><svg viewBox="0 0 920 330" style="min-width:760px" role="img" aria-label="Línea de tiempo de Python, de 1989 a 2026. Diciembre de 1989: Guido van Rossum empieza Python en el CWI, en los Países Bajos. Febrero de 1991: se publica la versión 0.9.0. Octubre de 2000: Python 2.0. Diciembre de 2008: Python 3.0, que no es compatible con Python 2. 1 de enero de 2020: fin de Python 2. Octubre de 2025: Python 3.14. Octubre de 2026: Python 3.15, según el calendario oficial. La escala es lineal y marca 2000, 2010 y 2020.">
+<text x="20" y="26" class="t t-xs t-m">PYTHON EN EL TIEMPO (ESCALA LINEAL)</text>
+<path d="M40 165H890" class="ln" style="stroke-width:3"/>
+<g class="t t-xs t-m" text-anchor="middle">
+<path d="M299 160v10M515 160v10M731 160v10" class="ln"/>
+<text x="299" y="186">2000</text><text x="515" y="186">2010</text><text x="731" y="186">2020</text>
+</g>
+<g>
+<circle cx="62" cy="165" r="6" class="c-apl"/>
+<path d="M62 159V108" class="ln"/>
+<text x="40" y="58" class="t t-b k-apl">dic. 1989</text>
+<text x="40" y="78" class="t t-s">Guido van Rossum empieza</text>
+<text x="40" y="94" class="t t-s">Python en el CWI (Países Bajos)</text>
+</g>
+<g>
+<circle cx="86" cy="165" r="6" class="c-apl"/>
+<path d="M86 171V222" class="ln"/>
+<text x="60" y="244" class="t t-b k-apl">feb. 1991</text>
+<text x="60" y="262" class="t t-s">versión 0.9.0:</text>
+<text x="60" y="278" class="t t-s">la primera publicada</text>
+</g>
+<g>
+<circle cx="296" cy="165" r="6" class="c-tra"/>
+<path d="M296 159V108" class="ln"/>
+<text x="296" y="78" class="t t-b k-tra" text-anchor="middle">oct. 2000</text>
+<text x="296" y="94" class="t t-s" text-anchor="middle">Python 2.0</text>
+</g>
+<g>
+<circle cx="471" cy="165" r="6" class="c-red"/>
+<path d="M471 171V222" class="ln"/>
+<text x="471" y="244" class="t t-b k-red" text-anchor="middle">dic. 2008</text>
+<text x="471" y="262" class="t t-s" text-anchor="middle">Python 3.0: no es compatible</text>
+<text x="471" y="278" class="t t-s" text-anchor="middle">con los programas de Python 2</text>
+</g>
+<g>
+<circle cx="711" cy="165" r="6" class="c-fis"/>
+<path d="M711 159V108" class="ln"/>
+<text x="711" y="58" class="t t-b k-fis" text-anchor="middle">1 ene. 2020</text>
+<text x="711" y="78" class="t t-s" text-anchor="middle">fin de Python 2</text>
+<text x="711" y="94" class="t t-s" text-anchor="middle">(la rama 2.7 deja de recibir arreglos)</text>
+</g>
+<g>
+<circle cx="836" cy="165" r="6" class="c-enl"/>
+<path d="M836 171V222" class="ln"/>
+<text x="836" y="244" class="t t-b k-enl" text-anchor="middle">oct. 2025</text>
+<text x="836" y="262" class="t t-s" text-anchor="middle">Python 3.14</text>
+</g>
+<g>
+<circle cx="858" cy="165" r="6" class="c-enl"/>
+<path d="M858 159V128" class="ln ln-d"/>
+<text x="880" y="118" class="t t-b k-enl" text-anchor="end">oct. 2026</text>
+<text x="880" y="134" class="t t-s" text-anchor="end">3.15 (calendario)</text>
+</g>
+</svg></div><figcaption><b>Python en el tiempo.</b> Una línea de tiempo con escala lineal, de 1989 a 2026. Arriba y abajo de la línea, los hitos: diciembre de 1989, Van Rossum empieza Python en el CWI; febrero de 1991, la versión 0.9.0; octubre de 2000, Python 2.0; diciembre de 2008, Python 3.0, que no es compatible con Python 2; 1 de enero de 2020, el fin de Python 2; octubre de 2025, Python 3.14; y octubre de 2026, Python 3.15 según el calendario oficial. Los hitos de 2025 y 2026 quedan casi juntos: la escala los pega.</figcaption></figure><div class="prose"><p>Hoy, en diciembre de 2026, Python sale en una versión nueva cada año, en octubre. Según el calendario oficial de desarrollo, la 3.14 salió en octubre de 2025 y la 3.15, en octubre de 2026, y cada versión tiene cinco años de soporte: dos de correcciones y tres solo de seguridad. Todo el código de este curso corre en <b>Python 3.11 o más nuevo</b>, y en esta página corre con Python 3.14.</p><p>¿Por qué importa que un lenguaje sea legible? Porque un programa se escribe una vez y se lee muchas veces. Esa idea está en el centro de Python y se nota en detalles que verás enseguida: las palabras <code>and</code>, <code>or</code> y <code>not</code> en lugar de símbolos, las listas con corchetes, los dos puntos que abren un bloque. Y por eso, como lenguaje, Python se volvió la puerta de entrada de la programación para muchas personas y la lengua común de la ciencia de datos, la automatización y buena parte de la inteligencia artificial. Cada curso de esos temas, <a href="https://aaramirez.github.io/ciencia-de-datos/temario.html" target="_blank" rel="noopener">Ciencia de datos</a> por ejemplo, empieza donde termina este.</p></div></section>
+<section><h2>Dónde corre Python: en esta página (Pyodide), en tu computador y en un cuaderno de Jupyter</h2><div class="prose"><p>Un programa en Python es un archivo de texto. Para que haga algo, un programa llamado <b>intérprete</b> (<i>interpreter</i>) lo lee, lo traduce a instrucciones internas y las ejecuta una por una. El intérprete que casi todo el mundo usa se llama <b>CPython</b>, porque está escrito en C, y es el que descargas de python.org.</p><p>Hay tres lugares donde vas a ver correr Python, y en el curso usarás los tres.</p><p><b>En esta página.</b> Los editores de los capítulos usan <b>Pyodide</b>, que es CPython compilado a <b>WebAssembly</b> (en español, «ensamblador web»), un formato que los navegadores ejecutan casi a la velocidad de un programa normal. No instalas nada: la primera vez que pulsas «Ejecutar», el navegador descarga Pyodide (unos segundos) y desde ahí el código corre dentro de tu pestaña. Nada de lo que escribes sale de tu computador. La versión de Pyodide de esta página trae Python 3.14.</p><p><b>En tu computador.</b> Escribes un archivo <code>.py</code> y, en una terminal, le dices al intérprete que lo corra. Cambia el nombre del comando según el sistema: en Windows el lanzador se llama <code>py</code>, y en macOS y Linux, <code>python3</code>. Es la forma normal de usar Python en el trabajo, y desde el capítulo 8 la usarás todo el tiempo; el capítulo 8 explica cómo instalarlo.</p><p><b>En un cuaderno de Jupyter.</b> Un <b>cuaderno</b> (<i>notebook</i>) mezcla texto y <b>celdas</b> (<i>cells</i>) de código; cada celda se envía a un <b>núcleo</b> (<i>kernel</i>) de Python que sigue vivo, y el resultado aparece debajo de la celda. Es la herramienta típica para explorar datos, y el proyecto se llama <a href="https://jupyter.org/" target="_blank" rel="noopener">Jupyter</a>. Un cuaderno sirve para probar y explicar; un programa organizado en archivos, como el que construirás aquí, sirve para entregar y mantener.</p></div><figure class="fig fig-esquema" id="01-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:720px" role="img" aria-label="Tres lugares donde corre Python. En esta página: el navegador carga Pyodide, que es Python compilado a WebAssembly, y ejecuta el código del editor sin instalar nada. En tu computador: escribes un archivo .py, la terminal llama al intérprete con el comando py o python3 y el resultado sale en la terminal. En un cuaderno de Jupyter: el cuaderno tiene celdas de código; cada celda se envía a un núcleo de Python y el resultado aparece debajo de la celda. En los tres casos, el mismo lenguaje: el intérprete lee el código, lo traduce a instrucciones internas y las ejecuta.">
+<text x="20" y="26" class="t t-xs t-m">UN LENGUAJE, TRES LUGARES DONDE CORRE</text>
+<g>
+<rect x="20" y="44" width="270" height="230" rx="10" class="d-inet"/>
+<text x="155" y="68" class="t t-b k-inet" text-anchor="middle">En esta página</text>
+<rect x="40" y="84" width="230" height="42" rx="6" class="caja"/>
+<text x="155" y="110" class="t t-s" text-anchor="middle">editor del capítulo</text>
+<path d="M155 126V146" class="ln" marker-end="url(#f01d2-a)"/>
+<rect x="40" y="148" width="230" height="58" rx="6" class="c-tra"/>
+<text x="155" y="171" class="t t-b" text-anchor="middle">Pyodide</text>
+<text x="155" y="190" class="t t-s" text-anchor="middle">Python compilado a WebAssembly</text>
+<path d="M155 206V226" class="ln" marker-end="url(#f01d2-a)"/>
+<rect x="40" y="228" width="230" height="32" rx="6" class="caja"/>
+<text x="155" y="249" class="t t-s" text-anchor="middle">la salida, en la misma página</text>
+</g>
+<g>
+<rect x="315" y="44" width="270" height="230" rx="10" class="d-casa"/>
+<text x="450" y="68" class="t t-b k-casa" text-anchor="middle">En tu computador</text>
+<rect x="335" y="84" width="230" height="42" rx="6" class="caja"/>
+<text x="450" y="110" class="t t-s t-mono" text-anchor="middle">resumen.py</text>
+<path d="M450 126V146" class="ln" marker-end="url(#f01d2-a)"/>
+<rect x="335" y="148" width="230" height="58" rx="6" class="c-tra"/>
+<text x="450" y="171" class="t t-b" text-anchor="middle">el intérprete</text>
+<text x="450" y="190" class="t t-s t-mono" text-anchor="middle">py   /   python3</text>
+<path d="M450 206V226" class="ln" marker-end="url(#f01d2-a)"/>
+<rect x="335" y="228" width="230" height="32" rx="6" class="caja"/>
+<text x="450" y="249" class="t t-s" text-anchor="middle">la salida, en la terminal</text>
+</g>
+<g>
+<rect x="610" y="44" width="270" height="230" rx="10" class="d-sis"/>
+<text x="745" y="68" class="t t-b k-sis" text-anchor="middle">En un cuaderno de Jupyter</text>
+<rect x="630" y="84" width="230" height="42" rx="6" class="caja"/>
+<text x="745" y="110" class="t t-s" text-anchor="middle">celda de código</text>
+<path d="M745 126V146" class="ln" marker-end="url(#f01d2-a)"/>
+<rect x="630" y="148" width="230" height="58" rx="6" class="c-tra"/>
+<text x="745" y="171" class="t t-b" text-anchor="middle">el núcleo (kernel)</text>
+<text x="745" y="190" class="t t-s" text-anchor="middle">un Python que espera celdas</text>
+<path d="M745 206V226" class="ln" marker-end="url(#f01d2-a)"/>
+<rect x="630" y="228" width="230" height="32" rx="6" class="caja"/>
+<text x="745" y="249" class="t t-s" text-anchor="middle">la salida, debajo de la celda</text>
+</g>
+<rect x="20" y="300" width="860" height="56" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="450" y="324" class="t t-b" text-anchor="middle">Lo que se ejecuta en los tres es el mismo lenguaje</text>
+<text x="450" y="344" class="t t-s t-m" text-anchor="middle">el intérprete lee tu código, lo traduce a instrucciones internas y las ejecuta una por una</text>
+<defs><marker id="f01d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+</svg></div><figcaption><b>Un lenguaje, tres lugares donde corre.</b> Tres columnas. En esta página: el editor del capítulo envía el código a Pyodide (Python compilado a WebAssembly) y la salida aparece en la misma página. En tu computador: un archivo <code>resumen.py</code> pasa al intérprete, que se llama con <code>py</code> o <code>python3</code>, y la salida sale en la terminal. En un cuaderno de Jupyter: una celda de código pasa al núcleo, un Python que espera celdas, y la salida aparece debajo de ella. Abajo, una franja común: en los tres casos el intérprete lee el código, lo traduce a instrucciones internas y las ejecuta.</figcaption></figure><div class="prose"><p>Los tres aceptan también una forma más corta de probar: el <b>intérprete interactivo</b> (<i>REPL</i>, de <i>read-eval-print loop</i>, «leer, evaluar, imprimir y repetir»), donde escribes una línea y Python responde de inmediato. En el texto lo verás escrito con <code>&gt;&gt;&gt;</code>, que es el símbolo con el que Python invita a escribir:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&gt;&gt;&gt; 45.10 + 6.40</span>
+<span class="ln">51.5</span>
+<span class="ln">&gt;&gt;&gt; len("Café")</span>
+<span class="ln">4</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Eso es solo para leer: en los editores de la página se escribe el programa y se pulsa «Ejecutar», y se usa <code>print()</code> para ver un valor. Ahora, el primer programa del registro, con los cinco gastos de diciembre:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos = [45.10, 6.40, 14.20, 18.50, 3.20]</span>
+<span class="ln">print("cuántos:", len(gastos))</span>
+<span class="ln">print("total:", sum(gastos))</span>
+<span class="ln">print("mayor:", max(gastos), "menor:", min(gastos))</span>
+<span class="ln">print("promedio:", sum(gastos) / len(gastos))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">cuántos: 5</span>
+<span class="ln">total: 87.4</span>
+<span class="ln">mayor: 45.1 menor: 3.2</span>
+<span class="ln">promedio: 17.48</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las funciones <code>len</code>, <code>sum</code>, <code>max</code> y <code>min</code> ya vienen con Python, y trabajan sobre la lista completa. No hay un <code>import</code> ni una declaración del tipo de <code>gastos</code>. En el texto, como en el resto del curso, los montos se escriben a la española, «45,10 USD», y en el código, con punto: <code>45.10</code>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre tu primer programa en Python desde la terminal</h3></div><p>Necesitas Python 3.11 o más nuevo instalado (si no lo tienes, salta a la práctica del navegador, más abajo, y vuelve cuando termines el capítulo 8) y el proyecto del curso: descarga <a href="gastos.zip">gastos.zip</a>, descomprímelo y abre una terminal en la carpeta <code>gastos</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py --version</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py cap01_por_que_python/01_lista_de_montos.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 --version</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 cap01_por_que_python/01_lista_de_montos.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Ejecuta la primera línea de tu sistema y anota la versión que imprime.</span></li><li><span>Ejecuta la segunda: corre el programa del texto.</span></li><li><span>Abre <code>cap01_por_que_python/01_lista_de_montos.py</code> en un editor de texto, cambia <code>3.20</code> por <code>103.20</code>, guarda y vuelve a correrlo.</span></li></ol><p><b>Qué observar:</b> la versión debe ser 3.11 o más nueva. El programa imprime las cuatro líneas del texto, con total 87.4. Después del cambio, el total sube a 187.4 y el mayor pasa a 103.2: el programa no cambió, cambió la lista. Si el comando no se reconoce, Python no está instalado todavía o la terminal no lo encuentra: el capítulo 8 lo resuelve.</p></div></section>
+<section><h2>La sangría como sintaxis: bloques sin llaves</h2><div class="prose"><p>Casi todos los lenguajes agrupan las instrucciones con algún marcador: llaves en C, Java y JavaScript, <code>begin</code> y <code>end</code> en Pascal. Python agrupa con la <b>sangría</b> (<i>indentation</i>), los espacios al principio de la línea.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un índice de libro: el capítulo está en el margen izquierdo y sus secciones, un poco más adentro. Nadie dibuja llaves alrededor de «Sección 2.1»: se ve por dónde empieza cada línea. En Python, lo que está más adentro pertenece a la línea que tiene arriba, un nivel antes.</p></div><div class="prose"><p>La regla es corta. Una línea que termina en <b>dos puntos</b> (<code>:</code>) abre un <b>bloque</b> (<i>block</i>): las líneas siguientes que llevan más sangría que ella son su cuerpo, y el bloque termina en la primera línea que vuelve a la sangría anterior. La guía de estilo de Python (el <b>PEP 8</b>, una propuesta de mejora de Python que verás más abajo) pide <b>cuatro espacios</b> por nivel. Mira el mismo programa con llaves y con sangría:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">for (const monto of gastos) {</span>
+<span class="ln">    if (monto &gt; 20) {</span>
+<span class="ln">        console.log("grande");</span>
+<span class="ln">    }</span>
+<span class="ln">    console.log("fin de vuelta");</span>
+<span class="ln">}</span>
+<span class="ln">console.log("listo");</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">for monto in gastos:</span>
+<span class="ln">    if monto &gt; 20:</span>
+<span class="ln">        print("grande")</span>
+<span class="ln">    print("fin de vuelta")</span>
+<span class="ln">print("listo")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En JavaScript, las llaves marcan la estructura y la sangría es un adorno que ayuda a leer. En Python, la sangría <b>es</b> la estructura: si la cambias, cambias lo que hace el programa. Aquí <code>print("fin de vuelta")</code> está al nivel del <code>if</code>, así que corre en cada vuelta, grande o no, y <code>print("listo")</code> no tiene sangría: queda fuera del <code>for</code> y corre una vez, al final.</p></div><figure class="fig fig-esquema" id="01-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 350" style="min-width:720px" role="img" aria-label="La sangría marca los bloques. A la izquierda, el mismo programa con llaves, como en JavaScript: las llaves dicen dónde empieza y termina cada bloque y la sangría es solo para que lo lea una persona. A la derecha, el programa en Python: la línea for monto in gastos termina en dos puntos y abre un bloque de un nivel; dentro, if monto mayor que 20 también termina en dos puntos y abre un bloque de segundo nivel con print de grande; después print de fin de vuelta vuelve al primer nivel y print de listo, sin sangría, queda fuera del for y corre una sola vez. Cada nivel de sangría tiene su color.">
+<defs><marker id="f01d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">LLAVES FRENTE A SANGRÍA</text>
+<text x="20" y="58" class="t t-b">Con llaves (JavaScript)</text>
+<rect x="20" y="70" width="390" height="172" rx="8" class="caja"/>
+<g class="t t-s t-mono">
+<text x="36" y="96">for (const monto of gastos) {</text>
+<text x="62" y="118">if (monto &gt; 20) {</text>
+<text x="88" y="140">console.log("grande");</text>
+<text x="62" y="162">}</text>
+<text x="62" y="184">console.log("fin de vuelta");</text>
+<text x="36" y="206">}</text>
+<text x="36" y="228">console.log("listo");</text>
+</g>
+<text x="20" y="268" class="t t-s t-m">Las llaves dicen dónde empieza y termina cada bloque.</text>
+<text x="20" y="286" class="t t-s t-m">La sangría es solo para que lo lea una persona.</text>
+<text x="460" y="58" class="t t-b">Con sangría (Python)</text>
+<rect x="460" y="70" width="420" height="172" rx="8" class="caja"/>
+<rect x="472" y="104" width="396" height="86" rx="5" class="c-red" style="fill-opacity:.7"/>
+<rect x="498" y="126" width="364" height="24" rx="5" class="c-apl" style="fill-opacity:.8"/>
+<g class="t t-s t-mono">
+<text x="488" y="96">for monto in gastos:</text>
+<text x="514" y="118">if monto &gt; 20:</text>
+<text x="540" y="140">print("grande")</text>
+<text x="514" y="162">print("fin de vuelta")</text>
+<text x="488" y="206">print("listo")</text>
+</g>
+<text x="720" y="96" class="t t-s k-tra t-b">: abre un bloque</text>
+<text x="660" y="118" class="t t-s k-tra t-b">: abre otro</text>
+<path d="M640 228V210" class="ln" marker-end="url(#f01d3-a)"/>
+<text x="640" y="262" class="t t-s" text-anchor="middle">sin sangría: ya salió del for y corre una sola vez</text>
+<rect x="460" y="282" width="14" height="14" rx="3" class="caja"/><text x="480" y="294" class="t t-s">nivel 0</text>
+<rect x="550" y="282" width="14" height="14" rx="3" class="c-red"/><text x="570" y="294" class="t t-s">nivel 1: cuerpo del for</text>
+<rect x="730" y="282" width="14" height="14" rx="3" class="c-apl"/><text x="750" y="294" class="t t-s">nivel 2: cuerpo del if</text>
+<text x="20" y="330" class="t t-s t-m">Cada nivel son 4 espacios más. Todas las líneas de un mismo bloque llevan la misma sangría.</text>
+</svg></div><figcaption><b>Llaves frente a sangría.</b> A la izquierda, el programa con llaves, como en JavaScript: las llaves dicen dónde empieza y termina cada bloque, y la sangría es solo para la persona. A la derecha, el mismo programa en Python con cada nivel de sangría pintado de un color: <code>for monto in gastos:</code> abre un bloque de nivel 1 (su cuerpo), <code>if monto &gt; 20:</code> abre dentro un bloque de nivel 2 con <code>print("grande")</code>, <code>print("fin de vuelta")</code> vuelve al nivel 1 y <code>print("listo")</code>, sin sangría, queda fuera del <code>for</code>. Los dos puntos abren cada bloque.</figcaption></figure><div class="prose"><p>Hay un costo, y conviene verlo desde ahora. Python se detiene si la sangría no tiene sentido:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">for monto in gastos:</span>
+<span class="ln">print(monto)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">IndentationError: expected an indented block after 'for' statement on line 1</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es un <b>error de sangría</b> (<i>IndentationError</i>): después de los dos puntos, Python esperaba un bloque más adentro y no lo encontró. Otro caso común: mezclar tabuladores con espacios en el mismo archivo, que Python rechaza con <code>TabError</code>. Por eso los editores de código suelen convertir la tecla Tab en cuatro espacios, y el editor de esta página lo hace también. Cómo leer un error en general está en <a href="https://aaramirez.github.io/fundamentos-programacion/12-errores.html" target="_blank" rel="noopener">Fundamentos de programación</a>, y el capítulo 10 de este curso estudia los de Python.</p></div></section>
+<section><h2><code>if</code>, <code>while</code> y <code>for</code> a la manera de Python: recorrer elementos, no índices</h2><div class="prose"><p>Las condiciones y los bucles en general, qué son y cuándo usarlos, están en <a href="https://aaramirez.github.io/fundamentos-programacion/04-condiciones.html" target="_blank" rel="noopener">Fundamentos de programación (condiciones)</a> y en <a href="https://aaramirez.github.io/fundamentos-programacion/05-bucles.html" target="_blank" rel="noopener">bucles</a>. Aquí solo hace falta ver cómo los escribe Python. Una condición con varios casos se escribe con <code>if</code>, <code>elif</code> (contracción de «else if») y <code>else</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">monto = 45.10</span>
+<span class="ln">if monto &gt; 100:</span>
+<span class="ln">    categoria = "caro"</span>
+<span class="ln">elif monto &gt; 20:</span>
+<span class="ln">    categoria = "medio"</span>
+<span class="ln">else:</span>
+<span class="ln">    categoria = "barato"</span>
+<span class="ln">print(categoria)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">medio</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Sin paréntesis alrededor de la condición ni llaves. Las comparaciones se combinan con las palabras <code>and</code>, <code>or</code> y <code>not</code>, y Python admite escribirlas encadenadas, como en matemática: <code>0 &lt; monto &lt;= 100</code> significa «el monto es mayor que 0 y menor o igual que 100». La pertenencia se pregunta con <code>in</code>: <code>"comida" in categorias</code>.</p><p>El bucle <code>while</code> repite mientras una condición sea verdadera, igual que en cualquier lenguaje. Lo propio de Python está en <code>for</code>: <b>recorre los elementos de una colección</b>, no una cuenta de índices. Compara las dos formas de sumar los gastos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos = [45.10, 6.40, 14.20, 18.50, 3.20]</span>
+<span class="ln"></span>
+<span class="ln">total = 0</span>
+<span class="ln">for monto in gastos:</span>
+<span class="ln">    total += monto</span>
+<span class="ln">print(round(total, 2))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">total = 0</span>
+<span class="ln">i = 0</span>
+<span class="ln">while i &lt; len(gastos):</span>
+<span class="ln">    total += gastos[i]</span>
+<span class="ln">    i += 1</span>
+<span class="ln">print(round(total, 2))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">87.4</span>
+<span class="ln">87.4</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El primero dice qué quieres: para cada monto de los gastos, súmalo. El segundo se encarga de la contabilidad: abrir un contador, compararlo con el largo, sumarle uno, no olvidarlo. Los dos dan 87,40 USD, pero el primero no tiene manera de equivocarse con un índice. Python dedica su <code>for</code> a la primera forma, y por eso la usarás casi siempre; cuando de verdad necesitas el número de posición, existe <code>enumerate</code>, del <a href="https://aaramirez.github.io/programacion-python/03-listas-y-tuplas.html" target="_blank" rel="noopener">capítulo 3</a>. La función <code>round(total, 2)</code> redondea a dos decimales, y el operador <code>+=</code> es la forma corta de <code>total = total + monto</code>.</p><h3>En otros lenguajes</h3><p>En JavaScript existe una forma parecida, <code>for (const monto of gastos)</code>, pero el estilo clásico, con índices, sigue siendo común:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">let total = 0;</span>
+<span class="ln">for (let i = 0; i &lt; gastos.length; i++) {</span>
+<span class="ln">  total += gastos[i];</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Python tiene un <code>for</code> con índices solo de forma indirecta, con <code>range(len(gastos))</code>, y casi nunca hace falta.</p></div><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mismo programa en pseudocódigo y en Python, lado a lado: cambia una línea y mira su pareja</h3></div><p class="hint">A la izquierda, el programa escrito en pseudocódigo (como el de Fundamentos de programación); a la derecha, el mismo en Python. Cada fila de la izquierda tiene su pareja en la de la derecha: toca una fila y se resalta con su pareja, y debajo se explica qué cambia entre un lenguaje y otro. Con los tres controles cambias el programa: recorrer con <code>for</code> o con <code>while</code>, el umbral de «gasto grande» y si el <code>print</code> va dentro o fuera del bucle (en Python, eso es solo cuánta sangría lleva la línea). Pulsa «Ejecutar» para correr ese programa en Python de verdad y compara con lo que el laboratorio esperaba.</p><style>
+[id="01-lab-1"] .p01a-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 0 4px}
+[id="01-lab-1"] .p01a-prog{display:grid;gap:3px}
+[id="01-lab-1"] .p01a-fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;text-align:left;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--card);cursor:pointer;font:inherit;color:var(--ink);overflow:hidden}
+[id="01-lab-1"] .p01a-fila:hover{border-color:var(--accent)}
+[id="01-lab-1"] .p01a-fila.p01a-sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);background:var(--accent-soft)}
+[id="01-lab-1"] .p01a-p,[id="01-lab-1"] .p01a-y{display:block;padding:5px 8px;font:500 .8rem/1.45 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+[id="01-lab-1"] .p01a-p{color:var(--muted);font-style:italic}
+[id="01-lab-1"] .p01a-y{border-left:3px solid var(--c-apl)}
+[id="01-lab-1"] .p01a-n1 .p01a-y{border-left-color:var(--c-red)}
+[id="01-lab-1"] .p01a-n2 .p01a-y{border-left-color:var(--c-enl)}
+[id="01-lab-1"] .p01a-sel .p01a-p{color:var(--ink)}
+[id="01-lab-1"] .p01a-ctl select,[id="01-lab-1"] .p01a-ctls select{font:500 .9rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="01-lab-1"] .p01a-esp{font:500 .85rem var(--f-display);color:var(--muted);margin:6px 0 0}
+[id="01-lab-1"] .p01a-esp b{color:var(--c-red)}
+[id="01-lab-1"] .p01a-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
+[id="01-lab-1"] .p01a-esp-sal{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);font:500 .82rem/1.5 var(--f-mono);white-space:pre-wrap}
+@media (max-width:620px){
+  [id="01-lab-1"] .p01a-fila{grid-template-columns:minmax(0,1fr)}
+  [id="01-lab-1"] .p01a-cols{display:none}
+  [id="01-lab-1"] .p01a-p::before{content:"pseudocódigo  ";font:700 .66rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-style:normal}
+}
+</style>
+<div class="ctls p01a-ctls">
+  <label class="ctl">Recorrer con <select class="p01a-rec" aria-label="Cómo recorrer los gastos"><option value="for">for</option><option value="while">while</option></select></label>
+  <label class="ctl">Gasto grande si es mayor que <output class="p01a-out">20</output><input type="range" class="p01a-umbral" min="5" max="50" value="20" step="1" aria-label="Umbral de gasto grande"></label>
+  <label class="ctl">Los print van <select class="p01a-donde" aria-label="Dónde van los print"><option value="fuera">fuera del bucle</option><option value="dentro">dentro del bucle</option></select></label>
+</div>
+<div class="p01a-cols"><span>Pseudocódigo</span><span>Python</span></div>
+<div class="p01a-prog" role="group" aria-label="El programa, fila por fila: pseudocódigo y Python"></div>
+<div class="readout texto" aria-live="polite"><span class="p01a-lectura"></span></div>
+<p class="p01a-t">Lo que el laboratorio espera que imprima</p>
+<pre class="p01a-esp-sal" aria-label="La salida esperada"></pre>
+<p class="p01a-t">Python de verdad</p>
+<div class="p01a-ed"></div>
+<div class="readout texto" aria-live="polite"><span class="p01a-lectura2">Pulsa «Ejecutar» para correr en Python el programa de arriba.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Rompe la sangría y mira qué cambia</h3></div><p>Vas a usar el editor del laboratorio «El mismo programa en pseudocódigo y en Python», en esta misma página, con el programa en su forma original (pulsa «Restaurar» si ya lo cambiaste).</p><ol class="steps"><li><span>Pulsa «Ejecutar» y anota las dos líneas que imprime.</span></li><li><span>En el control del laboratorio, elige «dentro del bucle» y vuelve a ejecutar. Mira la sangría de las dos últimas líneas del programa.</span></li><li><span>Vuelve a elegir «fuera del bucle». En el editor, borra los cuatro espacios del principio de la línea <code>total += monto</code> y ejecuta otra vez.</span></li><li><span>Devuelve los cuatro espacios y cambia <code>grandes += 1</code> por <code>grandes = grandes + 1</code> sin tocar la sangría.</span></li></ol><p><b>Qué observar:</b> en el paso 1 salen <code>total: 87.4</code> y <code>grandes: 1</code>. En el paso 2, las mismas dos líneas se repiten cinco veces, una por vuelta, con un total que va creciendo: el <code>print</code> quedó dentro del bloque del <code>for</code>, y la única diferencia es la sangría. En el paso 3 aparece un <code>IndentationError</code> en la línea que perdió los espacios. En el paso 4 el resultado no cambia: <code>+=</code> y <code>= … +</code> hacen lo mismo con un número.</p></div></section>
+<section><h2>Valores que cuentan como falsos: <code>0</code>, <code>""</code>, <code>None</code> y las colecciones vacías</h2><div class="prose"><p>En Python, un <code>if</code> no necesita una comparación: acepta cualquier valor y decide si lo trata como verdadero o falso. Python llama a esto el <b>valor de verdad</b> (<i>truthiness</i>) del valor. La regla es corta: <b>lo vacío y lo cero cuentan como falsos, y todo lo demás cuenta como verdadero</b>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un buzón: si está vacío, no hay nada que revisar; si tiene algo, aunque sea un papel con un cero escrito, sí hay algo. El buzón no pregunta qué dice el papel, solo si hay papel. Python trata las colecciones igual.</p></div><div class="prose"><p>Los valores falsos son <code>False</code>, el número cero (<code>0</code> y <code>0.0</code>), la cadena vacía <code>""</code>, la lista vacía <code>[]</code>, la tupla vacía <code>()</code>, el diccionario vacío <code>{}</code>, el conjunto vacío <code>set()</code> y <code>None</code>, un valor especial que significa «aquí no hay nada». Todo lo demás es verdadero, incluida la cadena <code>"0"</code> y la lista <code>[0]</code>: no están vacías.</p></div><figure class="fig fig-comparacion" id="01-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:720px" role="img" aria-label="Qué cuenta como falso en un if de Python. A la izquierda, los valores falsos: 0, 0.0, la cadena vacía, None, la lista vacía, la tupla vacía, el diccionario vacío y False. A la derecha, todo lo demás es verdadero: 45.10, la cadena con un cero, la cadena hola, la lista que contiene un cero, el número menos uno y True. Regla de la figura: lo vacío o lo cero es falso; lo que tiene algo es verdadero. Ojo: la cadena 0 y la lista con un 0 son verdaderas porque no están vacías.">
+<text x="20" y="26" class="t t-xs t-m">if valor:  ¿CUÁNDO ENTRA?</text>
+<rect x="20" y="44" width="400" height="206" rx="10" class="c-red" style="fill-opacity:.5"/>
+<text x="220" y="70" class="t t-b k-red" text-anchor="middle">Cuenta como falso: el if no entra</text>
+<g class="t t-mono t-s" text-anchor="middle">
+<rect x="40" y="86" width="80" height="34" rx="17" class="caja"/><text x="80" y="108">0</text>
+<rect x="130" y="86" width="80" height="34" rx="17" class="caja"/><text x="170" y="108">0.0</text>
+<rect x="220" y="86" width="80" height="34" rx="17" class="caja"/><text x="260" y="108">""</text>
+<rect x="310" y="86" width="90" height="34" rx="17" class="caja"/><text x="355" y="108">None</text>
+<rect x="40" y="134" width="80" height="34" rx="17" class="caja"/><text x="80" y="156">[]</text>
+<rect x="130" y="134" width="80" height="34" rx="17" class="caja"/><text x="170" y="156">()</text>
+<rect x="220" y="134" width="80" height="34" rx="17" class="caja"/><text x="260" y="156">{}</text>
+<rect x="310" y="134" width="90" height="34" rx="17" class="caja"/><text x="355" y="156">False</text>
+</g>
+<text x="220" y="204" class="t t-s" text-anchor="middle">el cero, la nada y las colecciones vacías</text>
+<text x="220" y="226" class="t t-s t-m" text-anchor="middle">también Decimal("0") y set()</text>
+<rect x="480" y="44" width="400" height="206" rx="10" class="c-enl" style="fill-opacity:.5"/>
+<text x="680" y="70" class="t t-b k-enl" text-anchor="middle">Todo lo demás: el if entra</text>
+<g class="t t-mono t-s" text-anchor="middle">
+<rect x="500" y="86" width="80" height="34" rx="17" class="caja"/><text x="540" y="108">45.10</text>
+<rect x="590" y="86" width="80" height="34" rx="17" class="caja"/><text x="630" y="108">-1</text>
+<rect x="680" y="86" width="90" height="34" rx="17" class="caja"/><text x="725" y="108">"hola"</text>
+<rect x="780" y="86" width="80" height="34" rx="17" class="caja"/><text x="820" y="108">True</text>
+<rect x="500" y="134" width="80" height="34" rx="17" class="caja"/><text x="540" y="156">"0"</text>
+<rect x="590" y="134" width="80" height="34" rx="17" class="caja"/><text x="630" y="156">[0]</text>
+<rect x="680" y="134" width="90" height="34" rx="17" class="caja"/><text x="725" y="156">"False"</text>
+</g>
+<text x="680" y="204" class="t t-s" text-anchor="middle">cualquier valor que tenga algo adentro</text>
+<text x="680" y="226" class="t t-s t-m" text-anchor="middle">"0" y [0] no están vacíos: son verdaderos</text>
+<rect x="20" y="272" width="860" height="48" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="36" y="293" class="t t-s"><tspan class="t-mono t-b">if not gastos:</tspan>  sirve para «¿la lista está vacía?»</text>
+<text x="36" y="311" class="t t-s"><tspan class="t-mono t-b">if monto is None:</tspan>  sirve para «¿no se escribió el monto?». El 0 es un monto escrito.</text>
+</svg></div><figcaption><b>Qué cuenta como falso.</b> A la izquierda, en rojo, los valores que no hacen entrar un <code>if</code>: <code>0</code>, <code>0.0</code>, <code>""</code>, <code>None</code>, <code>[]</code>, <code>()</code>, <code>{}</code> y <code>False</code> (también <code>Decimal("0")</code> y <code>set()</code>). A la derecha, en verde, los que sí entran: <code>45.10</code>, <code>-1</code>, <code>"hola"</code>, <code>True</code>, y las trampas <code>"0"</code>, <code>[0]</code> y <code>"False"</code>, que no están vacíos. Abajo, dos preguntas distintas con dos formas distintas: <code>if not gastos:</code> pregunta si la lista está vacía, e <code>if monto is None:</code> pregunta si no se escribió el monto.</figcaption></figure><div class="prose"><p>Esto permite escribir cosas que se leen casi en español:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos = []</span>
+<span class="ln">if not gastos:</span>
+<span class="ln">    print("Todavía no hay gastos")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Todavía no hay gastos</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se lee «si no hay gastos». (La lista completa de valores falsos y verdaderos está en <code>cap01_por_que_python/03_valores_falsos.py</code>.) El nombre <code>gastos</code> solo, sin comparar con nada, ya es una pregunta: ¿tiene algo? Y hay una trampa que conviene conocer. El número <code>0</code> es falso, así que <code>if monto:</code> trata un gasto de 0 USD igual que un gasto sin monto. Cuando la diferencia importa, se pregunta lo que de verdad se quiere saber: <code>if monto is None:</code> es verdadero solo para <code>None</code>. El operador <code>is</code> compara si es <i>el mismo objeto</i>, y para <code>None</code> es la forma preferida; el capítulo 2 lo explica. Un detalle de comparación con otros lenguajes: <code>None</code> es el «nada» de Python, el equivalente de <code>null</code> en JavaScript, y Python no tiene un segundo valor parecido a <code>undefined</code>.</p></div></section>
+<section><h2><code>def</code>: argumentos por posición y por nombre, valores por defecto, <code>*args</code> y <code>**kwargs</code></h2><div class="prose"><p>Qué es una función y por qué se usan está en <a href="https://aaramirez.github.io/fundamentos-programacion/07-funciones.html" target="_blank" rel="noopener">Fundamentos de programación (funciones)</a>. Python las define con <code>def</code>, los dos puntos y el cuerpo con sangría. Lo propio de Python es la libertad con que se pasan los <b>argumentos</b> (<i>arguments</i>, los valores que llegan) a los <b>parámetros</b> (<i>parameters</i>, los nombres con que la función los recibe).</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def describir(monto, descripcion="gasto", categoria="comida"):</span>
+<span class="ln">    return f"{descripcion} ({categoria}): {monto}"</span>
+<span class="ln"></span>
+<span class="ln">print(describir(45.10))</span>
+<span class="ln">print(describir(45.10, "Mercado"))</span>
+<span class="ln">print(describir(6.40, categoria="transporte", descripcion="Taxi"))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gasto (comida): 45.1</span>
+<span class="ln">Mercado (comida): 45.1</span>
+<span class="ln">Taxi (transporte): 6.4</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Tres formas de llamar a la misma función. En la primera solo llega el monto, y la función usa los <b>valores por defecto</b> (<i>default values</i>) de los otros dos parámetros. En la segunda, los argumentos van <b>por posición</b> (<i>positional</i>): el primero al primer parámetro, el segundo al segundo. En la tercera van <b>por nombre</b> (<i>keyword</i>): <code>categoria="transporte"</code>, y el orden ya no importa. Mezclar vale mientras los de posición vayan primero. La cadena que empieza con <code>f</code> es una f-string, que el capítulo 2 explica.</p></div><figure class="fig fig-esquema" id="01-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:720px" role="img" aria-label="Cómo reparte Python los argumentos de una llamada. La definición es def describir(monto, descripcion igual a gasto, categoria igual a comida). En la llamada describir(6.40, categoria igual a transporte), el 6.40 va a monto por su posición, categoria igual a transporte va a categoria por su nombre, y descripcion no recibe nada, así que usa su valor por defecto, gasto. Abajo, dos casos más: def sumar(*montos) junta los argumentos de posición en una tupla, y def detalle(**campos) junta los argumentos con nombre en un diccionario.">
+<defs><marker id="f01d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f01d5-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">LA LLAMADA Y LOS PARÁMETROS</text>
+<text x="20" y="56" class="t t-s t-m">la definición</text>
+<rect x="20" y="66" width="860" height="40" rx="8" class="caja"/>
+<g class="t t-mono t-s">
+<text x="36" y="91">def describir(</text>
+</g>
+<rect x="150" y="74" width="84" height="24" rx="5" class="c-red"/><text x="192" y="91" class="t t-mono t-s" text-anchor="middle">monto</text>
+<text x="240" y="91" class="t t-mono t-s">,</text>
+<rect x="256" y="74" width="190" height="24" rx="5" class="c-tra"/><text x="351" y="91" class="t t-mono t-s" text-anchor="middle">descripcion="gasto"</text>
+<text x="452" y="91" class="t t-mono t-s">,</text>
+<rect x="468" y="74" width="190" height="24" rx="5" class="c-apl"/><text x="563" y="91" class="t t-mono t-s" text-anchor="middle">categoria="comida"</text>
+<text x="664" y="91" class="t t-mono t-s">):</text>
+<text x="20" y="196" class="t t-s t-m">la llamada</text>
+<rect x="20" y="206" width="860" height="40" rx="8" class="caja"/>
+<text x="36" y="231" class="t t-mono t-s">describir(</text>
+<rect x="124" y="214" width="56" height="24" rx="5" class="c-red"/><text x="152" y="231" class="t t-mono t-s" text-anchor="middle">6.40</text>
+<text x="186" y="231" class="t t-mono t-s">,</text>
+<rect x="202" y="214" width="214" height="24" rx="5" class="c-apl"/><text x="309" y="231" class="t t-mono t-s" text-anchor="middle">categoria="transporte"</text>
+<text x="422" y="231" class="t t-mono t-s">)</text>
+<path d="M152 212C152 170 192 150 192 112" class="ln s-red" style="stroke-width:2" marker-end="url(#f01d5-a)"/>
+<text x="64" y="160" class="t t-s k-red t-b" text-anchor="start">por posición</text>
+<path d="M309 212C330 170 540 160 563 112" class="ln s-apl" style="stroke-width:2" marker-end="url(#f01d5-b)"/>
+<text x="470" y="170" class="t t-s k-apl t-b">por nombre</text>
+<text x="351" y="126" class="t t-s k-tra t-b" text-anchor="middle">sin argumento: usa "gasto"</text>
+<text x="640" y="231" class="t t-s">→ "gasto (transporte): 6.4"</text>
+<rect x="20" y="278" width="420" height="84" rx="8" class="caja"/>
+<text x="36" y="302" class="t t-mono t-s t-b">def sumar(*montos):</text>
+<text x="36" y="324" class="t t-s">sumar(45.10, 6.40, 14.20)</text>
+<text x="36" y="344" class="t t-s">montos  →  (45.1, 6.4, 14.2)   una tupla</text>
+<rect x="460" y="278" width="420" height="84" rx="8" class="caja"/>
+<text x="476" y="302" class="t t-mono t-s t-b">def detalle(**campos):</text>
+<text x="476" y="324" class="t t-s">detalle(fecha="2026-12-07", monto=3.20)</text>
+<text x="476" y="344" class="t t-s">campos  →  {"fecha": …, "monto": 3.2}   un diccionario</text>
+</svg></div><figcaption><b>Cómo reparte Python los argumentos.</b> Arriba, la definición <code>def describir(monto, descripcion="gasto", categoria="comida")</code>, con cada parámetro pintado de un color. En medio, la llamada <code>describir(6.40, categoria="transporte")</code>: el <code>6.40</code> llega a <code>monto</code> por su posición, <code>categoria="transporte"</code> llega a <code>categoria</code> por su nombre, y <code>descripcion</code>, sin argumento, usa su valor por defecto, <code>"gasto"</code>. Abajo, dos casos más: <code>def sumar(*montos)</code> junta los argumentos de posición en una tupla y <code>def detalle(**campos)</code> junta los argumentos con nombre en un diccionario.</figcaption></figure><div class="prose"><p>A veces no sabes cuántos argumentos llegarán. Un parámetro con <b>un asterisco</b>, por convención <code>*args</code>, junta todos los argumentos de posición que sobran en una <b>tupla</b> (<i>tuple</i>, una colección que no cambia, del capítulo 3). Uno con <b>dos asteriscos</b>, <code>**kwargs</code> (del inglés <i>keyword arguments</i>), junta los de nombre en un <b>diccionario</b> (<i>dictionary</i>, del capítulo 4):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def sumar(*montos):</span>
+<span class="ln">    return sum(montos)</span>
+<span class="ln"></span>
+<span class="ln">def detalle(**campos):</span>
+<span class="ln">    for nombre, valor in campos.items():</span>
+<span class="ln">        print(nombre, "=", valor)</span>
+<span class="ln"></span>
+<span class="ln">print(sumar(45.10, 6.40, 14.20))</span>
+<span class="ln">detalle(fecha="2026-12-07", monto=3.20)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">65.7</span>
+<span class="ln">fecha = 2026-12-07</span>
+<span class="ln">monto = 3.2</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>sumar</code> acepta dos montos o veinte; <code>detalle</code> acepta los campos que quieras. Los nombres <code>args</code> y <code>kwargs</code> son costumbre, no regla: lo que cuenta son los asteriscos. En una llamada, el asterisco hace lo contrario: <code>sumar(*montos)</code> reparte una lista en argumentos sueltos. Los ejemplos de esta sección están en <code>cap01_por_que_python/04_argumentos.py</code>.</p><h3>Todo junto: la función <code>resumen</code></h3><p>El registro necesita una función que cuente los gastos, los sume y avise cuántos pasan de un umbral. Reúne un <code>for</code>, un <code>if</code> y un valor por defecto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def resumen(gastos, umbral=20):</span>
+<span class="ln">    total = 0</span>
+<span class="ln">    grandes = 0</span>
+<span class="ln">    for monto in gastos:</span>
+<span class="ln">        total += monto</span>
+<span class="ln">        if monto &gt; umbral:</span>
+<span class="ln">            grandes += 1</span>
+<span class="ln">    print("gastos:", len(gastos))</span>
+<span class="ln">    print("total:", round(total, 2))</span>
+<span class="ln">    print("mayores que", umbral, ":", grandes)</span>
+<span class="ln"></span>
+<span class="ln">resumen([45.10, 6.40, 14.20, 18.50, 3.20])</span>
+<span class="ln">resumen([45.10, 6.40, 14.20, 18.50, 3.20], umbral=10)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">gastos: 5</span>
+<span class="ln">total: 87.4</span>
+<span class="ln">mayores que 20 : 1</span>
+<span class="ln">gastos: 5</span>
+<span class="ln">total: 87.4</span>
+<span class="ln">mayores que 10 : 3</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es el programa <code>cap01_por_que_python/02_resumen.py</code> del proyecto.</p><h3>La trampa del valor por defecto mutable</h3><p>Los valores por defecto tienen una trampa famosa. Imagina una función que agrega un monto a una lista y devuelve la lista:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def agregar(monto, lista=[]):</span>
+<span class="ln">    lista.append(monto)</span>
+<span class="ln">    return lista</span>
+<span class="ln"></span>
+<span class="ln">print(agregar(45.10))</span>
+<span class="ln">print(agregar(6.40))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">[45.1]</span>
+<span class="ln">[45.1, 6.4]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>¿Por qué la segunda llamada trae el 45,10 de la primera? Python crea el valor por defecto <b>una sola vez</b>, cuando lee la línea del <code>def</code>, y lo guarda dentro de la función. Si ese valor es una lista, que se puede cambiar (un objeto <b>mutable</b>, <i>mutable</i>), todas las llamadas sin lista usan la misma, y cada una la deja con lo que le agregó. Puedes verla con <code>agregar.__defaults__</code>. La corrección es un patrón que verás en todo el código Python: el valor por defecto es <code>None</code>, que no se cambia, y la lista se crea dentro:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def agregar(monto, lista=None):</span>
+<span class="ln">    if lista is None:</span>
+<span class="ln">        lista = []</span>
+<span class="ln">    lista.append(monto)</span>
+<span class="ln">    return lista</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ahora cada llamada sin lista crea la suya y las dos respuestas son <code>[45.1]</code> y <code>[6.4]</code>. Con números, cadenas y <code>None</code> como valor por defecto no hay problema: no se pueden cambiar por dentro. La trampa existe con cualquier objeto que se pueda cambiar, como listas, diccionarios y conjuntos. El programa <code>cap01_por_que_python/05_trampa_valor_por_defecto.py</code> la muestra y la arregla. La documentación oficial la recoge entre sus <a href="https://docs.python.org/es/3/faq/programming.html#why-are-default-values-shared-between-objects" target="_blank" rel="noopener">preguntas frecuentes</a>.</p></div><figure class="fig fig-esquema" id="01-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:740px" role="img" aria-label="La trampa del valor por defecto mutable. A la izquierda, def agregar(monto, lista igual a corchetes vacíos): Python crea la lista una sola vez, cuando lee el def, y la guarda dentro de la función. La primera llamada agregar de 45.10 mete el monto en esa lista, que queda con 45.1. La segunda llamada agregar de 6.40 usa la misma lista y queda con 45.1 y 6.4: el resultado arrastra lo de la llamada anterior. A la derecha, def agregar_bien(monto, lista igual a None): cada llamada crea una lista nueva dentro del if lista is None, así que la primera da 45.1 y la segunda da solo 6.4.">
+<defs><marker id="f01d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-m">EL VALOR POR DEFECTO SE CREA UNA VEZ</text>
+<rect x="20" y="44" width="420" height="340" rx="10" class="c-red" style="fill-opacity:.35"/>
+<text x="36" y="70" class="t t-b k-red">Con lista=[]: una sola lista para todas las llamadas</text>
+<rect x="36" y="84" width="388" height="30" rx="6" class="caja"/>
+<text x="48" y="104" class="t t-mono t-s">def agregar(monto, lista=[]):</text>
+<rect x="150" y="136" width="160" height="40" rx="6" class="c-apl"/>
+<text x="230" y="160" class="t t-mono t-s t-b" text-anchor="middle">lista (nace aquí)</text>
+<path d="M230 116V134" class="ln" marker-end="url(#f01d6-a)"/>
+<text x="36" y="208" class="t t-mono t-s">agregar(45.10)</text>
+<path d="M150 204H214" class="ln" marker-end="url(#f01d6-a)"/>
+<rect x="226" y="190" width="190" height="30" rx="6" class="c-apl"/>
+<text x="321" y="210" class="t t-mono t-s" text-anchor="middle">[45.1]</text>
+<text x="36" y="268" class="t t-mono t-s">agregar(6.40)</text>
+<path d="M150 264H214" class="ln" marker-end="url(#f01d6-a)"/>
+<rect x="226" y="250" width="190" height="30" rx="6" class="c-apl"/>
+<text x="321" y="270" class="t t-mono t-s" text-anchor="middle">[45.1, 6.4]</text>
+<text x="36" y="316" class="t t-s">La segunda llamada usa la misma lista de la primera:</text>
+<text x="36" y="334" class="t t-s">todavía tiene el 45.1 adentro.</text>
+<text x="36" y="362" class="t t-s k-red t-b">Es la trampa: el resultado depende de las llamadas anteriores.</text>
+<rect x="460" y="44" width="420" height="340" rx="10" class="c-enl" style="fill-opacity:.35"/>
+<text x="476" y="70" class="t t-b k-enl">Con lista=None: una lista nueva en cada llamada</text>
+<rect x="476" y="84" width="388" height="30" rx="6" class="caja"/>
+<text x="488" y="104" class="t t-mono t-s">def agregar_bien(monto, lista=None):</text>
+<rect x="590" y="136" width="160" height="40" rx="6" class="caja"/>
+<text x="670" y="160" class="t t-mono t-s" text-anchor="middle">None (no se muta)</text>
+<path d="M670 116V134" class="ln" marker-end="url(#f01d6-a)"/>
+<text x="476" y="208" class="t t-mono t-s">agregar_bien(45.10)</text>
+<path d="M622 204H654" class="ln" marker-end="url(#f01d6-a)"/>
+<rect x="666" y="190" width="190" height="30" rx="6" class="c-enl"/>
+<text x="761" y="210" class="t t-mono t-s" text-anchor="middle">[45.1]  (nueva)</text>
+<text x="476" y="268" class="t t-mono t-s">agregar_bien(6.40)</text>
+<path d="M622 264H654" class="ln" marker-end="url(#f01d6-a)"/>
+<rect x="666" y="250" width="190" height="30" rx="6" class="c-enl"/>
+<text x="761" y="270" class="t t-mono t-s" text-anchor="middle">[6.4]  (otra nueva)</text>
+<text x="476" y="316" class="t t-s">if lista is None: lista = []  crea la lista dentro,</text>
+<text x="476" y="334" class="t t-s">cada vez que se llama.</text>
+<text x="476" y="362" class="t t-s k-enl t-b">Cada llamada parte de cero.</text>
+</svg></div><figcaption><b>El valor por defecto se crea una vez.</b> A la izquierda, <code>def agregar(monto, lista=[])</code>: la lista nace al leer el <code>def</code>; <code>agregar(45.10)</code> la deja en <code>[45.1]</code> y <code>agregar(6.40)</code> usa la misma y la deja en <code>[45.1, 6.4]</code>, con lo de la llamada anterior. A la derecha, <code>def agregar_bien(monto, lista=None)</code>: en cada llamada, <code>if lista is None: lista = []</code> crea una lista nueva, y las respuestas son <code>[45.1]</code> y <code>[6.4]</code>.</figcaption></figure><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La trampa del valor por defecto mutable: llama dos veces a la función y mira qué guarda la lista</h3></div><p class="hint">Elige cómo se escribe el valor por defecto, <code>lista=[]</code> o <code>lista=None</code>, y pulsa los botones para llamar a la función. A la izquierda ves lo que la función guarda dentro; a la derecha, el registro de llamadas con lo que devolvió cada una. Prueba con <code>lista=[]</code>: llama dos veces seguidas y mira qué pasa con la lista guardada; después pasa una lista propia, y por último cambia a <code>lista=None</code> y repite. Abajo, el mismo programa en un editor, para que lo corras en Python de verdad.</p><style>
+[id="01-lab-2"] .p01b-ctls select{font:500 .9rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="01-lab-2"] .p01b-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:start}
+[id="01-lab-2"] .p01b-panel{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="01-lab-2"] .p01b-panel h4{margin:0 0 6px;font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="01-lab-2"] .p01b-panel h4 code{text-transform:none;letter-spacing:0;font:600 .75rem var(--f-mono)}
+[id="01-lab-2"] .p01b-def{margin:0 0 8px;font:500 .8rem/1.45 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="01-lab-2"] .p01b-cajas{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:2.2em}
+[id="01-lab-2"] .p01b-c{border:1.5px solid var(--c-apl);background:var(--c-apl-s);border-radius:6px;padding:4px 9px;font:600 .82rem var(--f-mono);color:var(--ink)}
+[id="01-lab-2"] .p01b-c.p01b-nueva{border-color:var(--c-enl);background:var(--c-enl-s)}
+[id="01-lab-2"] .p01b-vacia{font:500 .8rem var(--f-mono);color:var(--muted);border:1.5px dashed var(--line);border-radius:6px;padding:4px 9px}
+[id="01-lab-2"] .p01b-guardada{border-color:var(--warm);box-shadow:0 0 0 2px var(--warm)}
+[id="01-lab-2"] .p01b-llam{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+[id="01-lab-2"] .p01b-llam li{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:6px 10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
+[id="01-lab-2"] .p01b-llam li:first-child{border-top:0}
+[id="01-lab-2"] .p01b-llam code{font:600 .8rem var(--f-mono);overflow-wrap:anywhere}
+[id="01-lab-2"] .p01b-nota{display:block;font:500 .72rem var(--f-display);color:var(--muted)}
+[id="01-lab-2"] .p01b-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
+@media (max-width:620px){
+  [id="01-lab-2"] .p01b-grid{grid-template-columns:minmax(0,1fr)}
+  [id="01-lab-2"] .p01b-llam li{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<div class="ctls p01b-ctls">
+  <label class="ctl">Valor por defecto <select class="p01b-modo" aria-label="Cómo se escribe el valor por defecto"><option value="lista">lista=[]</option><option value="none">lista=None</option></select></label>
+</div>
+<div class="btns">
+  <button type="button" class="primary p01b-b1">Llamar agregar(45.10)</button>
+  <button type="button" class="p01b-b2">Llamar agregar(6.40)</button>
+  <button type="button" class="p01b-b3">Llamar agregar(3.20, [18.50])</button>
+  <button type="button" class="p01b-reset">Empezar de nuevo</button>
+</div>
+<div class="p01b-grid">
+  <div class="p01b-panel">
+    <h4>La función, como la leyó Python</h4>
+    <pre class="p01b-def" aria-label="La definición de la función"></pre>
+    <h4>Lo que guarda dentro (<code>agregar.__defaults__</code>)</h4>
+    <div class="p01b-cajas p01b-guarda" aria-label="El valor por defecto guardado"></div>
+  </div>
+  <div class="p01b-panel">
+    <h4>Las llamadas, en orden</h4>
+    <ol class="p01b-llam" aria-label="Registro de llamadas"></ol>
+  </div>
+</div>
+<div class="readout texto" aria-live="polite"><span class="p01b-lectura"></span></div>
+<p class="p01b-t">El mismo programa, en Python de verdad</p>
+<div class="p01b-ed"></div>
+<div class="readout texto" aria-live="polite"><span class="p01b-lectura2">Pulsa «Ejecutar» para correr el programa en Python.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Encuentra la lista escondida dentro de la función</h3></div><p>Vas a usar el editor del laboratorio «La trampa del valor por defecto mutable», en esta misma página.</p><ol class="steps"><li><span>En el laboratorio elige <code>lista=[]</code> y pulsa «Empezar de nuevo». Ejecuta el programa del editor y mira las tres líneas que imprime.</span></li><li><span>Agrega al final la línea <code>print(agregar(3.20, []))</code> y ejecuta.</span></li><li><span>Cambia la definición a <code>def agregar(monto, lista=None):</code>, agrega dentro las dos líneas <code>    if lista is None:</code> y <code>        lista = []</code> antes de <code>lista.append(monto)</code>, y ejecuta otra vez.</span></li></ol><p><b>Qué observar:</b> en el paso 1 salen <code>[45.1]</code>, <code>[45.1, 6.4]</code> y <code>([45.1, 6.4],)</code>: la tupla de <code>__defaults__</code> guarda la lista que ya tiene los dos montos. En el paso 2 aparece una cuarta línea, <code>[3.2]</code>: la llamada con una lista propia no toca la guardada, y la tercera línea sigue igual. En el paso 3, la tercera línea cambia a <code>(None,)</code> y las dos primeras dan <code>[45.1]</code> y <code>[6.4]</code>: el valor por defecto ya no puede arrastrar nada.</p></div></section>
+<section><h2>El estilo de Python: PEP 8 y «el Zen de Python»</h2><div class="prose"><p>Python tiene una manera de proponer cambios y de acordar costumbres: los <b>PEP</b> (<i>Python Enhancement Proposals</i>, propuestas de mejora de Python), documentos numerados que están en <a href="https://peps.python.org/" target="_blank" rel="noopener">peps.python.org</a>. Dos se leen mucho. El <b>PEP 8</b> es la guía de estilo: cuatro espacios por nivel, líneas de hasta 79 caracteres, nombres de variables y funciones en minúsculas con guiones bajos (<code>total_del_mes</code>, no <code>totalDelMes</code>), nombres de clases con mayúscula inicial en cada palabra (<code>Gasto</code>) y constantes en mayúsculas (<code>CATEGORIAS</code>). No es una regla del lenguaje: Python corre el programa aunque no la sigas. Es un acuerdo, que hace que casi todo el código Python que encuentres se vea igual y se lea fácil.</p><p>Existen herramientas que la revisan o la aplican por ti, como <a href="https://docs.astral.sh/ruff/" target="_blank" rel="noopener">Ruff</a> o <a href="https://black.readthedocs.io/" target="_blank" rel="noopener">Black</a>. Las usarás cuando el proyecto crezca; por ahora basta con escribir como en los ejemplos.</p><p>El <b>PEP 20</b>, «el Zen de Python», es una lista de diecinueve aforismos de Tim Peters sobre cómo se escribe bien en Python. Python los imprime si escribes <code>import this</code>. Algunos, traducidos:</p><ul><li>«Bello es mejor que feo.»</li><li>«Explícito es mejor que implícito.»</li><li>«Simple es mejor que complejo.»</li><li>«La legibilidad cuenta.»</li><li>«Debería haber una, y preferiblemente solo una, manera obvia de hacerlo.»</li></ul><p>No son reglas que se apliquen a la letra: son criterios para decidir entre dos formas de escribir lo mismo. Cuando dudes entre una línea ingeniosa y dos líneas claras, el Zen dice cuál.</p><p>Si tienes Python instalado, puedes leer el poema completo desde cualquier terminal. La opción <code>-c</code> de Python significa «corre este texto como programa», y <code>import this</code> trae un módulo que, al importarse, imprime el título y los diecinueve aforismos, entre ellos las cinco frases de arriba, en inglés:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py -c "import this"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -c "import this"</code><button type="button" class="copiar">Copiar</button></div></div></div></div></section>
+<section><h2>El registro de gastos: el ejemplo que crece en todo el curso</h2><div class="prose"><p>El resto del curso recorre un solo ejemplo: <b>tu registro de gastos personales</b>. No hay personajes ni tiendas: los datos son inventados y la moneda, USD. Empezaste con una lista de cinco montos, los de diciembre de 2026, y una función <code>resumen</code>. El proyecto completo es el código de <a href="gastos.zip">gastos.zip</a>, con la carpeta de cada capítulo (<code>cap01_por_que_python/</code>, <code>cap02_valores_tipos_y_cadenas/</code>, y así) y, aparte, el programa terminado en la carpeta <code>registro/</code>. Cada capítulo agrega una pieza:</p><div class="tbl"><table><thead><tr><th>Capítulo</th><th>El registro de gastos pasa a ser…</th></tr></thead><tbody><tr><td>1</td><td>una lista de montos, una función <code>resumen</code> y la trampa del valor por defecto</td></tr><tr><td>2</td><td>líneas de texto partidas con <code>split</code>, montos con <code>Decimal</code> y reportes con f-strings</td></tr><tr><td>3</td><td>una lista de tuplas, ordenada por monto</td></tr><tr><td>4</td><td>una lista de diccionarios, con totales por categoría</td></tr><tr><td>5</td><td>generadores que leen y suman sin listas intermedias</td></tr><tr><td>6</td><td>la clase <code>Gasto</code> y su versión con <code>dataclass</code></td></tr><tr><td>7</td><td>un paquete: <code>modelo.py</code>, <code>almacen.py</code> y <code>reportes.py</code></td></tr><tr><td>8</td><td>un proyecto con su entorno virtual y su <code>requirements.txt</code></td></tr><tr><td>9</td><td>archivos CSV (<i>comma-separated values</i>, valores separados por comas) y JSON (<i>JavaScript Object Notation</i>, texto estructurado)</td></tr><tr><td>10</td><td>excepciones propias: <code>MontoInvalido</code>, <code>CategoriaDesconocida</code>, <code>FechaInvalida</code></td></tr><tr><td>11</td><td>el programa completo, con <code>python -m registro total</code>, y sus pruebas</td></tr></tbody></table></div><p>Con el proyecto terminado, <code>python -m registro total</code> imprime <code>12 gastos, total 275,99 USD</code>. Hoy tienes una lista de cinco montos, 87,40 USD en total. En cada capítulo, ese número se calculará de una forma más completa.</p></div><div class="ml"><b>En la práctica</b><p><b>Un script en lugar de una hoja de cálculo repetida.</b> Mucho trabajo de oficina es repetir una tarea sobre datos: sumar columnas, buscar filas, armar un resumen cada mes. Python es el lenguaje habitual para sacar esa tarea de la hoja y dejarla escrita: un archivo corto que se corre cada vez, da el mismo resultado y se puede revisar. La biblioteca estándar trae lo básico (lo verás en el capítulo 7) y paquetes públicos como <a href="https://pandas.pydata.org/" target="_blank" rel="noopener">pandas</a> para tablas, <a href="https://www.djangoproject.com/" target="_blank" rel="noopener">Django</a> o <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener">FastAPI</a> para servicios web y <a href="https://pytorch.org/" target="_blank" rel="noopener">PyTorch</a> para aprendizaje automático usan el mismo lenguaje que este curso. Lo que aprendes aquí sirve en todos.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Escribir Python como se lee: corto, claro y con sangría que muestra la estructura.</b> Python nació en 1989 y se publicó en 1991 con una idea: que el código se lea. Corre en esta página con Pyodide, en tu computador con <code>py</code> o <code>python3</code> y en un cuaderno de Jupyter, y en los tres es el mismo lenguaje. Los bloques se abren con dos puntos y se marcan con cuatro espacios de sangría, no con llaves. <code>for</code> recorre los elementos de una colección, y un <code>if</code> acepta cualquier valor: lo vacío y el cero son falsos, y todo lo demás es verdadero. Una función recibe argumentos por posición o por nombre, con valores por defecto, <code>*args</code> y <code>**kwargs</code>; y un valor por defecto que se puede cambiar, como <code>[]</code>, se crea una sola vez, así que se reemplaza por <code>None</code>. El PEP 8 y el Zen de Python ponen el criterio: nombres con guiones bajos, líneas cortas y la legibilidad primero.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué marca dónde empieza y termina un bloque en Python?</summary><p>Los dos puntos al final de la línea que lo abre y la sangría de las líneas que le siguen, de cuatro espacios por nivel. El bloque termina en la primera línea que vuelve a la sangría anterior.</p></details><details><summary>¿Qué imprime <code>print("listo")</code> sin sangría después de un <code>for</code>: una vez por vuelta o una sola vez?</summary><p>Una sola vez, cuando el <code>for</code> termina: sin sangría no pertenece al bloque del bucle. Con cuatro espacios, correría en cada vuelta.</p></details><details><summary>Di cuáles de estos valores cuentan como falsos: <code>0</code>, <code>"0"</code>, <code>[]</code>, <code>[0]</code>, <code>None</code>, <code>0.0</code>.</summary><p>Son falsos <code>0</code>, <code>[]</code>, <code>None</code> y <code>0.0</code>. <code>"0"</code> y <code>[0]</code> son verdaderos porque no están vacíos.</p></details><details><summary>¿Por qué <code>if monto:</code> puede ser un error si un gasto puede valer 0?</summary><p>Porque el 0 cuenta como falso y el programa trataría un gasto de cero igual que un monto que no se escribió. Para preguntar si falta el monto se usa <code>if monto is None:</code>.</p></details><details><summary><code>def f(a, b=2, *args, **kwargs)</code>: ¿qué llega a <code>args</code> y qué a <code>kwargs</code> en <code>f(1, 5, 6, 7, x=8)</code>?</summary><p><code>a</code> vale 1 y <code>b</code> vale 5; <code>args</code> es <code>(6, 7)</code>, la tupla de los de posición que sobran, y <code>kwargs</code> es <code>{"x": 8}</code>, el diccionario de los de nombre.</p></details><details><summary>¿Por qué <code>def agregar(monto, lista=[])</code> guarda montos entre llamadas?</summary><p>Porque Python crea el valor por defecto una sola vez, al leer el <code>def</code>, y todas las llamadas sin lista usan esa misma lista, que se puede cambiar. La corrección es <code>lista=None</code> y crear la lista dentro de la función.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué otros lenguajes influyeron en el diseño de Python además de ABC?<small>Pista: busca «Python history Modula-3 C» en las propias palabras de Guido van Rossum sobre el origen de Python.</small></li><li>¿Qué cambió en Python 3 que rompió la compatibilidad con Python 2?<small>Pista: busca «What's New In Python 3.0» y mira el cambio de <code>print</code> y el de la división entre enteros.</small></li><li>¿Qué es un byte code y dónde guarda CPython los archivos <code>.pyc</code>?<small>Pista: busca «CPython bytecode» y la carpeta <code>__pycache__</code>.</small></li><li>¿Cómo se compila un programa en C a WebAssembly para que corra en el navegador?<small>Pista: busca «Emscripten» y «Pyodide how it works».</small></li><li>¿Qué proponía el PEP 8 sobre el largo de línea y por qué son 79 caracteres?<small>Pista: lee la sección «Maximum Line Length» de peps.python.org/pep-0008.</small></li><li>¿Quién es Tim Peters y qué más hizo por Python, además del Zen?<small>Pista: busca «Timsort» y «Tim Peters Python».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/tutorial/index.html" target="_blank" rel="noopener">El tutorial de Python <small>la guía oficial para quien ya programa, en español</small></a><a class="vid" href="https://peps.python.org/pep-0008/" target="_blank" rel="noopener">PEP 8: guía de estilo <small>las costumbres de estilo del código Python, en inglés</small></a><a class="vid" href="https://peps.python.org/pep-0020/" target="_blank" rel="noopener">PEP 20: el Zen de Python <small>los diecinueve aforismos, en inglés</small></a><a class="vid" href="https://devguide.python.org/versions/" target="_blank" rel="noopener">Versiones de Python y su calendario <small>qué versión recibe qué tipo de arreglos y hasta cuándo, en inglés</small></a><a class="vid" href="https://pythontutor.com/" target="_blank" rel="noopener">Python Tutor <small>el visualizador gratuito y sin registro que ejecuta un programa línea por línea y dibuja las variables, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="01-lab-1"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const GASTOS=[45.10,6.40,14.20,18.50,3.20];
+  const TXT_P='gastos ← [45,10; 6,40; 14,20; 18,50; 3,20]';
+  const sp=n=>'    '.repeat(n);
+  let codigo='',esperado='',sel=-1,filas=[];
+  const pyf=x=>Number.isInteger(x)?x.toFixed(1):String(x);
+  const red2=x=>Math.round(x*100)/100;
+  function armar(){
+    const rec=$('.p01a-rec').value,u=+$('.p01a-umbral').value,donde=$('.p01a-donde').value;
+    const dn=donde==='dentro'?1:0;
+    const f=[];
+    f.push({n:0,p:TXT_P,y:'gastos = [45.10, 6.40, 14.20, 18.50, 3.20]',w:'La flecha ← del pseudocódigo se vuelve el signo =. La lista lleva corchetes y comas, y los decimales llevan punto, no coma. Python no pide declarar de qué tipo es `gastos`.'});
+    f.push({n:0,p:'total ← 0',y:'total = 0',w:'Igual en los dos: guardar un valor bajo un nombre. En Python el nombre se escribe en minúsculas, con guiones bajos si tiene varias palabras (PEP 8).'});
+    f.push({n:0,p:'grandes ← 0',y:'grandes = 0',w:'Un segundo acumulador, para contar los gastos grandes.'});
+    let base=0;
+    if(rec==='for'){
+      f.push({n:0,p:'para cada monto en gastos:',y:'for monto in gastos:',w:'Mismo significado: en cada vuelta, `monto` toma el siguiente elemento de la lista. En Python se escribe `for … in …` y los dos puntos abren el bloque.'});
+      base=1;
+    }else{
+      f.push({n:0,p:'i ← 0',y:'i = 0',w:'Con `while` el contador lo llevas tú: empieza en 0, la primera posición de una lista de Python.'});
+      f.push({n:0,p:'mientras i < largo(gastos):',y:'while i < len(gastos):',w:'`largo(gastos)` se escribe `len(gastos)`. `while` repite mientras la condición sea verdadera. Los dos puntos abren el bloque.'});
+      f.push({n:1,p:'monto ← gastos[i]',y:'monto = gastos[i]',w:'Leer la posición `i` de la lista. Es el trabajo que el `for` hace solo.'});
+      base=1;
+    }
+    f.push({n:base,p:'total ← total + monto',y:'total += monto',w:'`+=` es la forma corta de `total = total + monto`. Hace lo mismo.'});
+    f.push({n:base,p:'si monto > '+u+' entonces',y:'if monto > '+u+':',w:'Sin paréntesis y sin `entonces`: los dos puntos abren el bloque. La condición se escribe igual.'});
+    f.push({n:base+1,p:'grandes ← grandes + 1',y:'grandes += 1',w:'Esta línea tiene un nivel más de sangría (8 espacios): solo corre cuando el `if` es verdadero. La sangría es lo que la mete en el `if`.'});
+    if(rec==='while')f.push({n:base,p:'i ← i + 1',y:'i += 1',w:'Sin esta línea el `while` no terminaría nunca: `i` no cambiaría. Con `for` no hace falta.'});
+    const np=dn?base:0;
+    f.push({n:np,p:'mostrar "total:", redondear(total, 2)',y:'print("total:", round(total, 2))',w:dn?'Tiene la misma sangría que el cuerpo del bucle: corre en cada vuelta. Es la única diferencia con la versión de «fuera»: los espacios del principio.':'Sin sangría: ya salió del bucle y corre una sola vez, al final. `mostrar` se escribe `print`, y `redondear` se escribe `round`.'});
+    f.push({n:np,p:'mostrar "grandes:", grandes',y:'print("grandes:", grandes)',w:dn?'Dentro del bucle: se repite en cada vuelta, con la cuenta parcial.':'Fuera del bucle: se escribe una sola vez, con la cuenta final.'});
+    filas=f;
+    codigo=f.map(r=>sp(r.n)+r.y).join('\n')+'\n';
+    // salida esperada
+    let tot=0,gr=0;const sal=[];
+    GASTOS.forEach(m=>{tot+=m;if(m>u)gr++;if(dn){sal.push('total: '+pyf(red2(tot)));sal.push('grandes: '+gr);}});
+    if(!dn){sal.push('total: '+pyf(red2(tot)));sal.push('grandes: '+gr);}
+    esperado=sal.join('\n');
+  }
+  function pintar(){
+    const cont=$('.p01a-prog');
+    cont.innerHTML=filas.map((r,k)=>'<button type="button" class="p01a-fila p01a-n'+r.n+(k===sel?' p01a-sel':'')+'" data-k="'+k+'" aria-pressed="'+(k===sel)+'"><span class="p01a-p">'+FP.esc(sp(r.n)+r.p)+'</span><span class="p01a-y">'+FP.esc(sp(r.n)+r.y)+'</span></button>').join('');
+    cont.querySelectorAll('.p01a-fila').forEach(b=>b.addEventListener('click',()=>{sel=+b.dataset.k;pintar();lectura();}));
+    $('.p01a-esp-sal').textContent=esperado;
+  }
+  function lectura(){
+    const l=$('.p01a-lectura');
+    if(sel>=0&&filas[sel]){
+      const r=filas[sel];
+      l.innerHTML='<b>'+FP.esc(r.y.trim())+'</b> es la pareja de <i>'+FP.esc(r.p.trim())+'</i>. '+FP.esc(r.w).replace(/`([^`]+)`/g,'<code>$1</code>');
+    }else{
+      const rec=$('.p01a-rec').value,dn=$('.p01a-donde').value==='dentro';
+      l.innerHTML='Toca una fila para ver qué cambia entre el pseudocódigo y Python. Ahora el programa recorre con <b>'+rec+'</b> y los <code>print</code> van <b>'+(dn?'dentro':'fuera')+'</b> del bucle'+(dn?': mira que sus líneas tienen la misma sangría que el cuerpo del bucle.':': sin sangría, corren una sola vez.');
+    }
+  }
+  const ed=FP.editor($('.p01a-ed'),{
+    codigo:'',filas:12,
+    alCorrer(r,cod){
+      const l=$('.p01a-lectura2');
+      if(r.error){l.innerHTML='<span class="warn">'+FP.esc(r.error.tipo)+(r.error.linea?' en la línea '+r.error.linea:'')+'.</span> Lee la última línea del mensaje: dice qué pasó.';return;}
+      if(cod===codigo){
+        const igual=r.salida.replace(/\n$/,'')===esperado;
+        l.innerHTML=igual?'<span class="ok">Python imprimió exactamente lo que el laboratorio esperaba.</span> Ejecutó '+r.pasos+' líneas.':'<span class="warn">La salida de Python no coincide con la esperada.</span>';
+      }else l.innerHTML='<span class="ok">El programa corrió</span> con tus cambios y mostró '+FP.lineas(r.salida).length+' líneas.';
+    },
+    alRestaurar(){ed.poner(codigo);$('.p01a-lectura2').textContent='Pulsa «Ejecutar» para correr en Python el programa de arriba.';}
+  });
+  function actualizar(){
+    armar();sel=-1;pintar();lectura();
+    ed.poner(codigo);
+    raiz.querySelector('.fp-ed-salida').hidden=true;
+    $('.p01a-lectura2').textContent='Pulsa «Ejecutar» para correr en Python el programa de arriba.';
+  }
+  const rango=$('.p01a-umbral');
+  rango.addEventListener('input',()=>{$('.p01a-out').textContent=rango.value;actualizar();});
+  $('.p01a-rec').addEventListener('change',actualizar);
+  $('.p01a-donde').addEventListener('change',actualizar);
+  actualizar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="01-lab-2"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const pf=x=>Number.isInteger(x)?x.toFixed(1):String(x);
+  const txt=c=>'agregar('+c.m.toFixed(2)+(c.p?', ['+c.p.map(v=>v.toFixed(2)).join(', ')+']':'')+')';
+  const lis=l=>'['+l.map(pf).join(', ')+']';
+  const INICIAL=[{m:45.10},{m:6.40}];
+  let modo='lista',guardada=[],llamadas=[],programa='';
+  const LLAM={1:{m:45.10},2:{m:6.40},3:{m:3.20,p:[18.50]}};
+  function llamar(c){
+    let lista,usoGuardada=false;
+    if(c.p)lista=c.p.slice();
+    else if(modo==='lista'){lista=guardada;usoGuardada=true;}
+    else lista=[];
+    lista.push(c.m);
+    llamadas.push({c,res:lista.slice(),usoGuardada});
+  }
+  function reiniciar(){
+    guardada=[];llamadas=[];INICIAL.forEach(llamar);
+  }
+  function codigo(){
+    const def=modo==='lista'
+      ?'def agregar(monto, lista=[]):\n    lista.append(monto)\n    return lista\n'
+      :'def agregar(monto, lista=None):\n    if lista is None:\n        lista = []\n    lista.append(monto)\n    return lista\n';
+    const calls=llamadas.map(x=>'print('+txt(x.c)+')').join('\n');
+    return def+'\n\n'+calls+'\nprint(agregar.__defaults__)\n';
+  }
+  function pintar(){
+    $('.p01b-def').textContent=modo==='lista'?'def agregar(monto, lista=[]):\n    lista.append(monto)\n    return lista':'def agregar(monto, lista=None):\n    if lista is None:\n        lista = []\n    lista.append(monto)\n    return lista';
+    const g=$('.p01b-guarda');
+    if(modo==='lista'){g.innerHTML=guardada.length?'<span class="p01b-c p01b-guardada">'+guardada.map(pf).join('</span><span class="p01b-c p01b-guardada">')+'</span>':'<span class="p01b-vacia">lista vacía</span>';}
+    else g.innerHTML='<span class="p01b-c" style="border-color:var(--line);background:var(--paper)">None</span><span class="p01b-nota" style="font:500 .75rem var(--f-display);color:var(--muted)">no se puede cambiar: no arrastra nada</span>';
+    $('.p01b-llam').innerHTML=llamadas.length?llamadas.map((x,k)=>'<li><code>'+(k+1)+'. '+FP.esc(txt(x.c))+'</code><span class="p01b-cajas">'+x.res.map(v=>'<span class="p01b-c'+(x.usoGuardada?'':' p01b-nueva')+'">'+pf(v)+'</span>').join('')+'<span class="p01b-nota">'+(x.c.p?'lista propia':x.usoGuardada?'la lista guardada':'una lista nueva')+'</span></span></li>').join(''):'<li><span class="p01b-vacia">todavía no hay llamadas</span></li>';
+    programa=codigo();
+  }
+  function lectura(){
+    const l=$('.p01b-lectura'),n=llamadas.length,ult=llamadas[n-1];
+    if(!ult){l.textContent='Pulsa un botón para llamar a la función.';return;}
+    if(modo==='lista'){
+      if(ult.c.p)l.innerHTML='La última llamada trajo <b>su propia lista</b>, y la función no tocó la guardada, que sigue con '+lis(guardada)+'.';
+      else l.innerHTML='Con <code>lista=[]</code> hay <b>una sola lista</b>, que Python creó al leer el <code>def</code>. Cada llamada sin lista la usa y le agrega su monto: ahora guarda '+lis(guardada)+', y la última llamada devolvió esa misma lista.';
+    }else{
+      l.innerHTML='Con <code>lista=None</code>, cada llamada sin lista crea <b>una lista nueva</b> adentro, así que cada respuesta tiene solo el monto de esa llamada. Lo que la función guarda es <code>None</code>, y nadie lo cambia.';
+    }
+  }
+  function todo(){
+    pintar();lectura();ed.poner(programa);
+    raiz.querySelector('.fp-ed-salida').hidden=true;
+    $('.p01b-lectura2').textContent='Pulsa «Ejecutar» para correr el programa en Python.';
+  }
+  const ed=FP.editor($('.p01b-ed'),{
+    codigo:'',filas:12,
+    alCorrer(r,cod){
+      const l=$('.p01b-lectura2');
+      if(r.error){l.innerHTML='<span class="warn">'+FP.esc(r.error.tipo)+(r.error.linea?' en la línea '+r.error.linea:'')+'.</span>';return;}
+      if(cod===programa){
+        const esp=llamadas.map(x=>lis(x.res)).concat([modo==='lista'?'('+lis(guardada)+',)':'(None,)']).join('\n');
+        l.innerHTML=r.salida.replace(/\n$/,'')===esp?'<span class="ok">Python imprimió lo mismo que el laboratorio:</span> '+llamadas.length+' respuestas y, al final, lo que la función guarda.':'<span class="warn">La salida de Python no coincide con la del laboratorio.</span>';
+      }else l.innerHTML='<span class="ok">El programa corrió</span> con tus cambios y mostró '+FP.lineas(r.salida).length+' líneas.';
+    },
+    alRestaurar(){ed.poner(programa);$('.p01b-lectura2').textContent='Pulsa «Ejecutar» para correr el programa en Python.';}
+  });
+  $('.p01b-modo').addEventListener('change',()=>{modo=$('.p01b-modo').value;reiniciar();todo();});
+  [1,2,3].forEach(k=>$('.p01b-b'+k).addEventListener('click',()=>{llamar(LLAM[k]);todo();}));
+  $('.p01b-reset').addEventListener('click',()=>{reiniciar();todo();});
+  reiniciar();todo();
+})();
+</script>
+</body>
+</html>

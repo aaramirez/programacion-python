@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Archivos · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="archivos">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 11</span><h1>Leer y guardar archivos</h1><p class="lede">Hasta aquí tus gastos viven en la memoria del programa: cierras la terminal y desaparecen. En este capítulo el registro aprende a guardarlos y a recuperarlos. Vas a encontrar archivos con rutas que no se rompen cuando cambias de sistema operativo, a abrirlos con with para que se cierren solos, a entender por qué una tilde puede salir convertida en dos símbolos raros, y a guardar los 12 gastos en dos formatos de texto, CSV (*comma-separated values*, valores separados por comas) y JSON (*JavaScript Object Notation*, notación de objetos de JavaScript), que cualquier otro programa puede leer.</p><p class="descargas"><a href="09-archivos.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Rutas: absolutas, relativas y <code>pathlib</code></h2><div class="prose"><p>Un programa que no guarda nada olvida todo al terminar. El registro de gastos necesita un lugar donde dejar sus 12 gastos entre una ejecución y otra, y ese lugar es un <b>archivo</b> (<i>file</i>): un contenido con nombre que vive en una carpeta del disco. Para pedirle a Python que abra uno, primero hay que decirle dónde está.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una dirección se puede dar de dos maneras. La completa dice país, ciudad, calle y número: sirve desde cualquier lugar del mundo. La corta dice «dos cuadras al norte y la puerta azul»: solo sirve si sabes desde dónde se cuenta. Las rutas de los archivos funcionan igual. La completa nunca se confunde; la corta es más cómoda, pero depende del punto de partida.</p></div><div class="prose"><p>La <b>ruta</b> (<i>path</i>) es esa dirección: la lista de carpetas que hay que cruzar hasta el archivo. La <b>ruta absoluta</b> (<i>absolute path</i>) empieza en la raíz del disco y funciona desde cualquier parte: <code>C:\Users\tu-usuario\gastos\datos\gastos.csv</code> en Windows, <code>/Users/tu-usuario/gastos/datos/gastos.csv</code> en macOS, <code>/home/tu-usuario/gastos/datos/gastos.csv</code> en Linux. La <b>ruta relativa</b> (<i>relative path</i>) empieza en el <b>directorio actual</b> (<i>current working directory</i>), la carpeta desde la que corriste el programa: <code>datos/gastos.csv</code>.</p><p>Ahí está la trampa de las rutas relativas: cuentan desde donde <b>corres</b> el programa, no desde donde el programa <b>está guardado</b>. Si corres <code>python cap09_archivos/02_leer_texto.py</code> desde la carpeta <code>gastos</code>, <code>datos/gastos.csv</code> existe. Si entras primero a <code>cap09_archivos</code> y corres <code>python 02_leer_texto.py</code>, Python busca <code>cap09_archivos/datos/gastos.csv</code>, que no existe. Por eso los programas de este curso se corren siempre desde la raíz del proyecto. Cómo moverte entre carpetas en la terminal está en <a href="https://aaramirez.github.io/linea-de-comandos/02-moverse-por-las-carpetas.html" target="_blank" rel="noopener">Línea de comandos y PowerShell</a>, y cómo organiza un sistema operativo sus carpetas, en <a href="https://aaramirez.github.io/sistemas-operativos/11-sistemas-de-archivos.html" target="_blank" rel="noopener">Sistemas operativos</a>.</p></div><figure class="fig fig-esquema" id="09-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:740px" role="img" aria-label="Una ruta, dos maneras de decirla. A la izquierda, el árbol de carpetas del proyecto: la raíz del disco, la carpeta del usuario, la carpeta gastos, marcada como directorio actual porque desde ahí se corrió el programa, y dentro de gastos la carpeta datos con el archivo gastos.csv, y la carpeta cap09_archivos. Un corchete azul abarca desde la raíz hasta gastos.csv y es la ruta absoluta, que en Windows es C:\Users\tu-usuario\gastos\datos\gastos.csv. Un corchete naranja abarca desde gastos hasta gastos.csv y es la ruta relativa datos/gastos.csv. A la derecha, el objeto Path de datos/gastos.csv con sus partes: parent es datos, name es gastos.csv, stem es gastos y suffix es .csv.">
+<defs>
+<marker id="f09d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="16" class="t t-xs t-m">EL ÁRBOL DE CARPETAS DEL PROYECTO</text>
+<path d="M34 48V278M60 94V278M86 140V230" class="ln"/>
+<rect x="20" y="26" width="170" height="28" rx="6" class="caja"/>
+<text x="105" y="45" class="t t-s t-mono" text-anchor="middle">raíz del disco (C:\ o /)</text>
+<rect x="46" y="72" width="150" height="28" rx="6" class="caja"/>
+<text x="121" y="91" class="t t-s t-mono" text-anchor="middle">…/tu-usuario</text>
+<rect x="72" y="118" width="130" height="28" rx="6" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="137" y="137" class="t t-s t-mono t-b" text-anchor="middle">gastos</text>
+<text x="214" y="137" class="t t-s t-b" style="fill:var(--accent)">◄ directorio actual</text>
+<rect x="98" y="164" width="110" height="28" rx="6" class="caja"/>
+<text x="153" y="183" class="t t-s t-mono" text-anchor="middle">datos</text>
+<rect x="124" y="210" width="130" height="28" rx="6" class="c-enl"/>
+<text x="189" y="229" class="t t-s t-mono t-b" text-anchor="middle">gastos.csv</text>
+<rect x="98" y="256" width="150" height="28" rx="6" class="caja"/>
+<text x="173" y="275" class="t t-s t-mono" text-anchor="middle">cap09_archivos</text>
+<path d="M372 40H382V224H372" style="fill:none;stroke:var(--accent);stroke-width:2"/>
+<text x="392" y="136" class="t t-s t-b" style="fill:var(--accent)">ruta</text>
+<text x="392" y="150" class="t t-s t-b" style="fill:var(--accent)">absoluta</text>
+<path d="M472 132H482V224H472" style="fill:none;stroke:var(--warm);stroke-width:2"/>
+<text x="492" y="172" class="t t-s t-b k-warm">ruta</text>
+<text x="492" y="186" class="t t-s t-b k-warm">relativa</text>
+<text x="620" y="16" class="t t-xs t-m">EL OBJETO PATH Y SUS PARTES</text>
+<rect x="620" y="30" width="250" height="34" rx="7" class="caja"/>
+<text x="745" y="52" class="t t-mono t-b" text-anchor="middle">Path("datos") / "gastos.csv"</text>
+<path d="M745 64V84" class="ln" marker-end="url(#f09d1-a)"/>
+<g class="t-mono">
+<text x="620" y="110" class="t t-s">.parent</text><rect x="720" y="94" width="150" height="24" rx="5" class="c-tra"/><text x="795" y="110" class="t t-s t-b" text-anchor="middle">datos</text>
+<text x="620" y="144" class="t t-s">.name</text><rect x="720" y="128" width="150" height="24" rx="5" class="c-tra"/><text x="795" y="144" class="t t-s t-b" text-anchor="middle">gastos.csv</text>
+<text x="620" y="178" class="t t-s">.stem</text><rect x="720" y="162" width="150" height="24" rx="5" class="c-tra"/><text x="795" y="178" class="t t-s t-b" text-anchor="middle">gastos</text>
+<text x="620" y="212" class="t t-s">.suffix</text><rect x="720" y="196" width="150" height="24" rx="5" class="c-tra"/><text x="795" y="212" class="t t-s t-b" text-anchor="middle">.csv</text>
+<text x="620" y="246" class="t t-s">.exists()</text><rect x="720" y="230" width="150" height="24" rx="5" class="c-enl"/><text x="795" y="246" class="t t-s t-b" text-anchor="middle">True</text>
+</g>
+<rect x="20" y="304" width="850" height="30" rx="7" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="34" y="324" class="t t-s"><tspan class="t-b" style="fill:var(--accent)">absoluta, Windows  </tspan><tspan class="t-mono">C:\Users\tu-usuario\gastos\datos\gastos.csv</tspan></text>
+<rect x="20" y="342" width="850" height="30" rx="7" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="34" y="362" class="t t-s"><tspan class="t-b k-warm">relativa, desde gastos  </tspan><tspan class="t-mono">datos/gastos.csv</tspan><tspan class="t-m">   (desde cap09_archivos no existe: ahí habría que escribir ../datos/gastos.csv)</tspan></text>
+</svg></div><figcaption><b>Una ruta, dos maneras de decirla.</b> A la izquierda, el árbol de carpetas del proyecto: <code>gastos</code> con <code>datos</code>, que contiene <code>gastos.csv</code>, y <code>cap09_archivos</code>, que contiene los programas del capítulo. La carpeta <code>gastos</code> está marcada como «directorio actual: desde aquí se corrió el programa». Una línea naranja baja por <code>datos</code> hasta <code>gastos.csv</code>: es la ruta relativa <code>datos/gastos.csv</code>. Una línea azul empieza en la raíz del disco y recorre todas las carpetas: es la ruta absoluta. A la derecha, la ruta dividida en sus partes con las propiedades de <code>pathlib</code>: <code>parent</code> es <code>datos</code>, <code>name</code> es <code>gastos.csv</code>, <code>stem</code> es <code>gastos</code> y <code>suffix</code> es <code>.csv</code>.</figcaption></figure><div class="prose"><p>Escribir rutas como texto pegado (<code>"datos" + "/" + "gastos.csv"</code>) tiene un problema: Windows separa las carpetas con <code>\</code> y macOS y Linux con <code>/</code>. El módulo <code>pathlib</code> de la biblioteca estándar resuelve eso. Un <b><code>Path</code></b> (<i>ruta</i>) es un objeto que representa una ruta y sabe cómo se escribe en tu sistema. Las carpetas se unen con el operador <code>/</code>, y el objeto ofrece propiedades para sus partes y preguntas sobre el disco. Este es el núcleo de <code>01_rutas.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from pathlib import Path</span>
+<span class="ln"></span>
+<span class="ln">ruta = Path("datos") / "gastos.csv"   # relativa: se cuenta desde donde corres el programa</span>
+<span class="ln"></span>
+<span class="ln">print("nombre:", ruta.name)</span>
+<span class="ln">print("sin extensión:", ruta.stem)</span>
+<span class="ln">print("extensión:", ruta.suffix)</span>
+<span class="ln">print("carpeta:", ruta.parent)</span>
+<span class="ln">print("existe:", ruta.exists())</span>
+<span class="ln">print("es absoluta:", ruta.is_absolute())</span>
+<span class="ln"></span>
+<span class="ln">absoluta = ruta.resolve()             # la misma ruta, completa desde la raíz del disco</span>
+<span class="ln">print("es absoluta:", absoluta.is_absolute())</span>
+<span class="ln">print("cambiar extensión:", ruta.with_suffix(".json"))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">nombre: gastos.csv</span>
+<span class="ln">sin extensión: gastos</span>
+<span class="ln">extensión: .csv</span>
+<span class="ln">carpeta: datos</span>
+<span class="ln">existe: True</span>
+<span class="ln">es absoluta: False</span>
+<span class="ln">es absoluta: True</span>
+<span class="ln">cambiar extensión: datos\gastos.json</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(La última línea sale con <code>\</code> en Windows y con <code>datos/gastos.json</code> en macOS y Linux: <code>pathlib</code> escribe la ruta como la escribe tu sistema.) Fíjate en que <code>with_suffix</code> no cambia ningún archivo del disco: solo calcula una ruta nueva. Y que <code>Path("datos") / "gastos.csv"</code> tampoco crea nada: un <code>Path</code> es una dirección, no el archivo. Puede apuntar a algo que no existe todavía, y para eso está <code>exists()</code>.</p><p>Dos recursos más de <code>pathlib</code> que vas a usar enseguida: <code>ruta.mkdir(parents=True, exist_ok=True)</code>, que crea una carpeta (y las que falten) sin quejarse si ya existe, y <code>Path.cwd()</code>, que dice cuál es el directorio actual. Y si algún día necesitas que el programa encuentre sus datos esté donde esté la terminal, <code>Path(__file__).parent</code> es la carpeta donde está guardado el programa, sin importar desde dónde lo corres.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La misma ruta relativa, desde dos carpetas</h3></div><p>Vas a correr <code>01_rutas.py</code> desde la raíz del proyecto y después desde dentro de <code>cap09_archivos</code>, y ver cómo una ruta relativa cambia de significado. Abre una terminal en la carpeta <code>gastos</code>, con el entorno virtual activo (capítulo 8).</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python cap09_archivos/01_rutas.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd cap09_archivos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python 01_rutas.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ..</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el primero y mira la línea <code>existe</code>.</span></li><li><span>Entra a <code>cap09_archivos</code>, corre el programa otra vez y compara <code>existe</code> y la línea que muestra el final de la ruta absoluta.</span></li><li><span>Vuelve a la raíz con <code>cd ..</code>.</span></li></ol><p><b>Qué observar:</b> la primera vez <code>existe: True</code>; la segunda, <code>existe: False</code>, aunque el programa y el archivo son los mismos. Ahora <code>datos/gastos.csv</code> se busca dentro de <code>cap09_archivos</code>, y la ruta absoluta lo muestra: termina en <code>cap09_archivos\datos\gastos.csv</code> (con <code>/</code> en macOS y Linux). Una ruta relativa depende de la carpeta donde estás, y la absoluta dice exactamente dónde busca.</p></div></section>
+<section><h2>Abrir, leer y escribir con <code>open</code> y <code>with</code></h2><div class="prose"><p>Con la ruta en la mano, falta abrir el archivo. La función <code>open</code> lo abre y devuelve un <b>objeto archivo</b> (<i>file object</i>): el objeto con el que se lee y se escribe.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un archivo es un cuaderno guardado en un estante. Para usarlo lo sacas (abrir), lees o escribes y lo devuelves (cerrar). Si lo dejas abierto sobre la mesa se puede perder una hoja, ensuciar o quedar tomado cuando otro lo necesita. Con <code>with</code> es como pedirlo prestado en una biblioteca: el préstamo dura mientras estás en la sala de lectura y se devuelve solo al salir, aunque salgas corriendo.</p></div><div class="prose"><p>Python no escribe en el disco cada vez que llamas a <code>write</code>: junta lo escrito en una memoria intermedia (un <b>búfer</b>, <i>buffer</i>) y lo manda al disco al cerrar. Cerrar el archivo no es una cortesía: es lo que garantiza que todo quedó guardado y que el sistema operativo libera el archivo. La forma de no olvidarlo es la sentencia <code>with</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">with open("datos/gastos.csv", encoding="utf-8") as f:</span>
+<span class="ln">    primera = f.readline()</span>
+<span class="ln">    resto = f.read()</span>
+<span class="ln">print(f.closed)    # True: al salir del bloque, el archivo se cerró solo</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>open(ruta, modo, encoding=...)</code> recibe tres cosas: la ruta (un texto o un <code>Path</code>), el <b>modo</b> (<i>mode</i>), que dice qué se va a hacer, y la codificación, de la que hablamos en la sección siguiente. El modo por defecto es <code>"r"</code>, leer. Los que vas a usar:</p><div class="tbl"><table><thead><tr><th>Modo</th><th>Qué hace</th><th>Si el archivo no existe</th><th>Si ya existe</th></tr></thead><tbody><tr><td><code>"r"</code></td><td>Lee</td><td>Error</td><td>Lo lee desde el principio</td></tr><tr><td><code>"w"</code></td><td>Escribe</td><td>Lo crea</td><td><b>Lo vacía</b> y escribe desde cero</td></tr><tr><td><code>"a"</code></td><td>Agrega (<i>append</i>)</td><td>Lo crea</td><td>Escribe al final, sin tocar lo que había</td></tr><tr><td><code>"x"</code></td><td>Crea y escribe</td><td>Lo crea</td><td>Error: no pisa un archivo existente</td></tr><tr><td><code>"r+"</code></td><td>Lee y escribe</td><td>Error</td><td>Lee y escribe desde el principio, sin vaciarlo</td></tr></tbody></table></div><p>(Agregar una <code>b</code> al modo, como en <code>"rb"</code>, abre el archivo como bytes crudos en lugar de texto, para imágenes o archivos comprimidos. Los gastos son texto, y no la necesitas.) La fila que hay que respetar es la de <code>"w"</code>: abrir un archivo existente para escribir <b>borra su contenido al instante</b>, antes de que escribas una sola línea. Para agregar un gasto sin perder los anteriores, el modo es <code>"a"</code>.</p></div><figure class="fig fig-comparacion" id="09-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:740px" role="img" aria-label="Qué le pasa al archivo con cada modo de apertura. El archivo de ejemplo, notas.txt, tiene dos líneas: Pagar la luz y Comprar pan. Se escribe la línea Solo esta con cada modo. Con r no se puede escribir y el archivo no cambia. Con w el archivo se vacía y queda solo con Solo esta. Con a se conservan las dos líneas y se agrega Solo esta abajo. Con x falla con FileExistsError porque el archivo ya existe, y no se toca. Con r más, lo nuevo pisa el texto desde el principio y queda Solo estaluz, seguido de Comprar pan. Las filas w y r más, que pueden destruir datos, van con borde naranja y la fila a, que agrega sin riesgo, en verde.">
+<text x="20" y="22" class="t t-xs t-m">ANTES: notas.txt TIENE DOS LÍNEAS, Y SE ESCRIBE «Solo esta»</text>
+<rect x="20" y="32" width="260" height="46" rx="7" class="caja"/>
+<text x="34" y="52" class="t t-s t-mono">Pagar la luz</text>
+<text x="34" y="69" class="t t-s t-mono">Comprar pan</text>
+<text x="300" y="60" class="t t-s t-m">lo que cada modo hace con él, al escribir «Solo esta»:</text>
+<text x="20" y="108" class="t t-xs t-m">MODO</text>
+<text x="110" y="108" class="t t-xs t-m">LA LÍNEA DE PYTHON</text>
+<text x="420" y="108" class="t t-xs t-m">EL ARCHIVO DESPUÉS</text>
+
+<rect x="20" y="118" width="860" height="50" rx="7" class="caja"/>
+<text x="34" y="148" class="t t-mono t-b">"r"</text>
+<text x="110" y="148" class="t t-s t-mono">open("notas.txt", "r")</text>
+<text x="420" y="140" class="t t-s t-mono">Pagar la luz · Comprar pan</text>
+<text x="420" y="156" class="t t-s t-m">igual; escribir da un error: solo se abre para leer</text>
+
+<rect x="20" y="176" width="860" height="50" rx="7" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="34" y="206" class="t t-mono t-b k-warm">"w"</text>
+<text x="110" y="206" class="t t-s t-mono">open("notas.txt", "w")</text>
+<text x="420" y="198" class="t t-s t-mono">Solo esta</text>
+<text x="420" y="214" class="t t-s k-warm">las dos líneas de antes se borraron al abrir</text>
+
+<rect x="20" y="234" width="860" height="50" rx="7" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="34" y="264" class="t t-mono t-b" style="fill:var(--good)">"a"</text>
+<text x="110" y="264" class="t t-s t-mono">open("notas.txt", "a")</text>
+<text x="420" y="256" class="t t-s t-mono">Pagar la luz · Comprar pan · Solo esta</text>
+<text x="420" y="272" class="t t-s" style="fill:var(--good)">conserva lo anterior y escribe al final</text>
+
+<rect x="20" y="292" width="860" height="50" rx="7" class="caja"/>
+<text x="34" y="322" class="t t-mono t-b">"x"</text>
+<text x="110" y="322" class="t t-s t-mono">open("notas.txt", "x")</text>
+<text x="420" y="314" class="t t-s t-mono">FileExistsError</text>
+<text x="420" y="330" class="t t-s t-m">se niega a pisar un archivo que ya existe; no lo toca</text>
+
+<rect x="20" y="350" width="860" height="50" rx="7" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="34" y="380" class="t t-mono t-b k-warm">"r+"</text>
+<text x="110" y="380" class="t t-s t-mono">open("notas.txt", "r+")</text>
+<text x="420" y="372" class="t t-s t-mono">Solo estaluz · Comprar pan</text>
+<text x="420" y="388" class="t t-s k-warm">lee y escribe: lo nuevo pisa desde el principio, sin vaciar</text>
+<text x="20" y="420" class="t t-s t-m">Si el archivo no existe: «r» y «r+» dan FileNotFoundError; «w», «a» y «x» lo crean.</text>
+</svg></div><figcaption><b>Qué le pasa al archivo con cada modo.</b> Una tabla con una fila por modo (<code>r</code>, <code>w</code>, <code>a</code>, <code>x</code>, <code>r+</code>) y tres columnas: el archivo antes de abrir, qué hace el programa y el archivo después. El archivo de ejemplo es <code>notas.txt</code> con dos líneas: «Pagar la luz» y «Comprar pan». Con <code>r</code> no cambia. Con <code>w</code> queda vacío y con lo nuevo. Con <code>a</code> conserva las dos líneas y suma una abajo. Con <code>x</code> falla si el archivo ya existe y no toca nada. Con <code>r+</code> conserva todo y lo nuevo pisa desde el principio. Las filas que destruyen o pueden destruir datos (<code>w</code> y <code>r+</code>) van con el borde naranja; la que agrega sin riesgo (<code>a</code>) va en verde.</figcaption></figure><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Modos de apertura: elige <code>r</code>, <code>w</code>, <code>a</code>, <code>x</code> o <code>r+</code>, y mira qué le pasa al archivo</h3></div><p class="hint">El laboratorio arma un programa de dos líneas con el modo y la acción que elijas y lo corre con Python de verdad dentro de la página. Tiene un archivo <code>notas.txt</code> con dos líneas, que puedes borrar con la casilla. Verás el archivo antes y después, el programa, lo que imprimió y el error si lo hubo: probar <code>"r"</code> para escribir, <code>"x"</code> sobre un archivo que ya existe o <code>"r"</code> sobre uno que borraste es la mejor manera de ver cada mensaje.</p><style>
+[id="09-lab-1"] *{font-variant-ligatures:none}
+[id="09-lab-1"] .p09a-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+[id="09-lab-1"] .p09a-cod{margin:0;padding:8px 12px;border-radius:8px;background:var(--paper);font:500 .84rem/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="09-lab-1"] .p09a-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+[id="09-lab-1"] .p09a-col{min-width:0}
+[id="09-lab-1"] .p09a-arch{margin:0;padding:8px 12px;min-height:4.8em;border:1px solid var(--line);border-radius:8px;background:var(--card);font:400 .84rem/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="09-lab-1"] .p09a-arch.p09a-cambio{border-color:var(--warm);background:var(--warm-soft)}
+[id="09-lab-1"] .p09a-arch.p09a-igual{border-color:var(--good);background:var(--good-soft)}
+[id="09-lab-1"] .p09a-arch.p09a-nada{color:var(--muted);font-style:italic}
+[id="09-lab-1"] .p09a-nl{color:var(--muted);font-size:.8em}
+[id="09-lab-1"] .p09a-sal{margin:0;padding:8px 12px;border-radius:8px;background:var(--paper);font:400 .84rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.4em}
+[id="09-lab-1"] .p09a-sal .p09a-err{color:var(--warm)}
+[id="09-lab-1"] .p09a-chk{display:flex;align-items:center;gap:6px;font:500 .86rem var(--f-display)}
+</style>
+<div class="opciones">
+  <label>Modo <select class="p09a-modo">
+    <option value="r">"r": leer</option>
+    <option value="w" selected>"w": escribir (vacía)</option>
+    <option value="a">"a": agregar al final</option>
+    <option value="x">"x": crear, sin pisar</option>
+    <option value="r+">"r+": leer y escribir</option>
+  </select></label>
+  <label>Acción <select class="p09a-accion">
+    <option value="escribir" selected>escribir una línea</option>
+    <option value="leer">leer todo</option>
+  </select></label>
+  <label class="p09a-chk"><input type="checkbox" class="p09a-existe" checked> el archivo ya existe</label>
+</div>
+<p class="p09a-t">El programa</p>
+<pre class="p09a-cod" aria-label="El programa que se va a ejecutar"></pre>
+<div class="btns">
+  <button type="button" class="primary p09a-ir">Ejecutar</button>
+  <span class="p09a-estado hint" aria-live="polite"></span>
+</div>
+<div class="p09a-cols">
+  <div class="p09a-col"><p class="p09a-t">notas.txt antes</p><pre class="p09a-arch p09a-antes"></pre></div>
+  <div class="p09a-col"><p class="p09a-t">notas.txt después</p><pre class="p09a-arch p09a-despues"></pre></div>
+</div>
+<p class="p09a-t">Lo que imprimió el programa</p>
+<pre class="p09a-sal" aria-live="polite"></pre>
+<div class="readout texto" aria-live="polite"><span class="p09a-lectura">Elige un modo y una acción y pulsa «Ejecutar». Python corre de verdad en esta página (la primera vez tarda unos segundos en cargar).</span></div></div><div class="prose"><p>Con esto se escriben los dos primeros programas. <code>02_leer_texto.py</code> lee <code>datos/gastos.csv</code> de tres maneras: una línea con <code>readline()</code>, todo el resto con <code>read()</code> y, la más usada, recorriendo el archivo con un <code>for</code>, que entrega una línea por vuelta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">with open("datos/gastos.csv", encoding="utf-8") as f:</span>
+<span class="ln">    for numero, linea in enumerate(f, start=1):</span>
+<span class="ln">        if numero &gt; 3:</span>
+<span class="ln">            break</span>
+<span class="ln">        print(numero, linea.rstrip("\n"))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">1 fecha,descripcion,categoria,monto</span>
+<span class="ln">2 2026-11-03,Mercado,comida,42.30</span>
+<span class="ln">3 2026-11-05,Pase de bus del mes,transporte,25.00</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada línea llega con su salto de línea (<code>"\n"</code>) al final, y por eso el <code>rstrip("\n")</code>: sin él, <code>print</code> agregaría su propio salto y verías una línea en blanco entre cada gasto. Para guardar, <code>03_escribir_y_agregar.py</code> escribe tres notas y deja el archivo así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">with open(notas, "w", encoding="utf-8") as f:   # "w": crea el archivo o lo vacía</span>
+<span class="ln">    f.write("Pagar la luz\n")</span>
+<span class="ln">    f.write("Comprar pan\n")</span>
+<span class="ln"></span>
+<span class="ln">with open(notas, "a", encoding="utf-8") as f:   # "a": agrega al final</span>
+<span class="ln">    f.write("Llamar al banco\n")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>write</code> escribe exactamente lo que le das: no agrega saltos de línea por su cuenta, y por eso cada texto lleva su <code>"\n"</code>. La salida del programa, que vuelve a leer el archivo después de cada paso:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">después de «w»: ['Pagar la luz', 'Comprar pan']</span>
+<span class="ln">después de «a»: ['Pagar la luz', 'Comprar pan', 'Llamar al banco']</span>
+<span class="ln">después de «w» otra vez: ['Solo esta nota']</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Para lo más sencillo, <code>pathlib</code> trae atajos que abren, leen o escriben y cierran en una sola llamada: <code>ruta.read_text(encoding="utf-8")</code> devuelve todo el contenido y <code>ruta.write_text(texto, encoding="utf-8")</code> lo reemplaza. Sirven para archivos pequeños; para recorrer uno grande, el <code>with</code> y el <code>for</code>.</p><p>¿Y si la ruta tiene un error? Mira <code>10_archivo_que_no_existe.py</code>, que pide <code>datos/gastoss.csv</code>, con una <code>s</code> de más:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Traceback (most recent call last):</span>
+<span class="ln">  File "…\cap09_archivos\10_archivo_que_no_existe.py", line 2, in &lt;module&gt;</span>
+<span class="ln">    with open("datos/gastoss.csv", encoding="utf-8") as f:</span>
+<span class="ln">         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
+<span class="ln">FileNotFoundError: [Errno 2] No such file or directory: 'datos/gastoss.csv'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Un archivo que falta, o que no se puede abrir, es el error más común al trabajar con archivos, y es una <b>excepción</b> (<i>exception</i>): un aviso que detiene el programa. Cómo atraparla para que el registro arranque vacío en lugar de caerse, el tema del <a href="https://aaramirez.github.io/programacion-python/10-excepciones.html" target="_blank" rel="noopener">capítulo 10</a>. Qué hace <code>with</code> por debajo (y qué pasa si el programa falla a la mitad) se explica ahí mismo, en la sección de los administradores de contexto.</p></div><figure class="fig fig-flujo" id="09-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:740px" role="img" aria-label="Qué pasa dentro de un with open. Un diagrama de flujo de arriba hacia abajo. Primero, open de la ruta en modo w abre el archivo y entrega el objeto f. Después, el cuerpo del bloque: f.write deja el texto en el búfer. Al llegar al final del bloque, el archivo se cierra: el búfer se vacía en el disco y el sistema libera el archivo. Una flecha naranja sale del cuerpo del bloque con la etiqueta si algo falla a la mitad y llega a la misma caja de cerrar: el archivo se cierra de todas formas. A la derecha, el programa sin with: si se olvida f.close, lo escrito puede quedarse en el búfer y nunca llegar al disco.">
+<defs>
+<marker id="f09d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f09d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-m">CON WITH</text>
+<rect x="70" y="36" width="300" height="50" rx="8" class="c-tra"/>
+<text x="220" y="58" class="t t-s t-mono t-b k-tra" text-anchor="middle">with open(ruta, "w") as f:</text>
+<text x="220" y="75" class="t t-s" text-anchor="middle">abre el archivo y entrega f</text>
+<path d="M220 86V112" class="ln" marker-end="url(#f09d3-a)"/>
+<rect x="70" y="114" width="300" height="60" rx="8" class="caja"/>
+<text x="220" y="136" class="t t-s t-mono t-b" text-anchor="middle">    f.write("Pagar la luz\n")</text>
+<text x="220" y="154" class="t t-s" text-anchor="middle">el cuerpo del bloque: lo escrito</text>
+<text x="220" y="168" class="t t-s" text-anchor="middle">espera en el búfer</text>
+<path d="M220 174V216" class="ln" marker-end="url(#f09d3-a)"/>
+<text x="232" y="200" class="t t-s t-m">termina bien</text>
+<rect x="70" y="218" width="300" height="64" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="220" y="240" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">se cierra el archivo, siempre</text>
+<text x="220" y="258" class="t t-s" text-anchor="middle">el búfer se vacía en el disco</text>
+<text x="220" y="273" class="t t-s" text-anchor="middle">y el sistema libera el archivo</text>
+<path d="M370 144H430V250H374" style="fill:none;stroke:var(--warm);stroke-width:1.6;stroke-dasharray:6 4" marker-end="url(#f09d3-w)"/>
+<text x="440" y="190" class="t t-s k-warm">si algo falla a la mitad</text>
+<text x="440" y="206" class="t t-s k-warm">(una excepción)</text>
+<text x="440" y="222" class="t t-s k-warm">el archivo se cierra igual</text>
+<path d="M220 282V310" class="ln" marker-end="url(#f09d3-a)"/>
+<rect x="70" y="312" width="300" height="38" rx="19" class="caja"/>
+<text x="220" y="336" class="t t-s t-b" text-anchor="middle">el programa sigue (o la excepción sigue)</text>
+<text x="660" y="22" class="t t-xs t-m">SIN WITH</text>
+<rect x="640" y="36" width="240" height="50" rx="8" class="caja"/>
+<text x="760" y="58" class="t t-s t-mono t-b" text-anchor="middle">f = open(ruta, "w")</text>
+<text x="760" y="75" class="t t-s t-m" text-anchor="middle">hay que acordarse de cerrar</text>
+<path d="M760 86V112" class="ln" marker-end="url(#f09d3-a)"/>
+<rect x="640" y="114" width="240" height="60" rx="8" class="caja"/>
+<text x="760" y="136" class="t t-s t-mono t-b" text-anchor="middle">f.write("...")</text>
+<text x="760" y="154" class="t t-s" text-anchor="middle">si aquí falla, la línea</text>
+<text x="760" y="168" class="t t-s" text-anchor="middle">f.close() no se ejecuta</text>
+<path d="M760 174V216" class="ln" marker-end="url(#f09d3-a)"/>
+<rect x="640" y="218" width="240" height="64" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="760" y="240" class="t t-s t-mono t-b k-warm" text-anchor="middle">f.close()</text>
+<text x="760" y="258" class="t t-s" text-anchor="middle">solo corre si nada falló antes;</text>
+<text x="760" y="273" class="t t-s" text-anchor="middle">si se olvida, el búfer se pierde</text>
+<text x="20" y="384" class="t t-s t-m">El with es la forma de no tener que acordarse: Python cierra el archivo por ti, falle o no el bloque.</text>
+</svg></div><figcaption><b>Qué pasa dentro de un <code>with open(...)</code>.</b> Un diagrama de flujo de arriba hacia abajo. Primero, <code>open(ruta, "w")</code> abre el archivo y entrega el objeto <code>f</code>. Después, el cuerpo del bloque: <code>f.write(...)</code>, que deja el texto en el búfer. Al llegar al final del bloque, se cierra el archivo (el búfer se vacía en el disco y el sistema libera el archivo). Una segunda flecha, naranja, sale del cuerpo del bloque con la etiqueta «si algo falla a la mitad» y llega a la misma caja de cerrar: el archivo se cierra de todas formas. Al costado, el programa sin <code>with</code>: si se olvida <code>f.close()</code>, lo escrito puede quedarse en el búfer.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Los modos <code>w</code>, <code>a</code> y <code>x</code> sobre un archivo real</h3></div><p>Vas a correr <code>03_escribir_y_agregar.py</code>, mirar el archivo que deja y después cambiarle el modo para ver el error de <code>"x"</code>. Abre una terminal en la carpeta <code>gastos</code>, con el entorno virtual activo.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python cap09_archivos/03_escribir_y_agregar.py</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>type cap09_archivos\salida\notas.txt</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cat cap09_archivos/salida/notas.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el programa y mira sus tres líneas de salida. Después muestra el archivo con el comando de tu sistema.</span></li><li><span>Abre <code>03_escribir_y_agregar.py</code> en tu editor y cambia el primer <code>"w"</code> por <code>"x"</code>, guarda y vuelve a correrlo.</span></li><li><span>Devuelve el <code>"x"</code> a <code>"w"</code> y corre una vez más para dejarlo como estaba.</span></li></ol><p><b>Qué observar:</b> el archivo termina con una sola línea, <code>Solo esta nota</code>: la segunda apertura con <code>"w"</code> borró las tres anteriores. Con <code>"x"</code> el programa se detiene en la primera apertura con <code>FileExistsError: [Errno 17] File exists</code>, porque <code>notas.txt</code> ya existía de la primera corrida: <code>"x"</code> se negó a pisarlo. Es el modo para cuando perder un archivo existente sería un error.</p></div></section>
+<section><h2>Codificación: por qué UTF-8 y qué pasa con las tildes</h2><div class="prose"><p>Hasta ahora escribimos «texto» sin preguntar cómo se guarda un texto. Un disco no guarda letras: guarda <b>bytes</b> (<i>bytes</i>), números del 0 al 255. Para guardar «Café» hay que decidir qué número representa cada letra, y esa tabla de equivalencias es la <b>codificación</b> (<i>encoding</i>).</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el código Morse. El mismo mensaje se puede transmitir con puntos y rayas, y quien lo recibe necesita el mismo cuaderno de equivalencias para leerlo. Si lo lee con otro cuaderno, no recibe un error: recibe letras equivocadas. Con los archivos de texto pasa lo mismo: el archivo no dice con qué «cuaderno» se escribió, y quien lo lee tiene que adivinarlo o que se lo digan.</p></div><div class="prose"><p>Hubo muchos cuadernos. <b>ASCII</b> (<i>American Standard Code for Information Interchange</i>, código estándar estadounidense para el intercambio de información, de la década de 1960) usa un byte por carácter pero solo tiene 128 y no trae la «é», ni tildes, ni «ñ». <b>Latin-1</b> (<code>latin-1</code>, el estándar <b>ISO 8859-1</b>, de la <i>International Organization for Standardization</i>, Organización Internacional de Normalización) añade las letras de Europa occidental: la «é» es el byte 233 (en <b>hexadecimal</b>, que cuenta de 16 en 16 con los dígitos 0-9 y A-F, es <code>E9</code>). <b>Windows-1252</b> (<code>cp1252</code>) es la variante que usó Windows durante décadas: coincide con latin-1 en la «é», pero usa los bytes 0x80 a 0x9F para símbolos como el euro «€». Ninguna alcanza para escribir en chino o en árabe. <b>Unicode</b> resolvió eso con un número único para cada carácter de cualquier idioma, y <b>UTF-8</b> (<i>Unicode Transformation Format</i>, formato de transformación de Unicode, de 8 bits) es la manera de guardar esos números como bytes: usa de uno a cuatro bytes por carácter, los caracteres de ASCII siguen ocupando un solo byte (por eso un archivo ASCII ya es UTF-8 válido) y las demás letras ocupan más. Es la codificación de casi toda la web y la que usa este curso.</p><p><code>04_codificacion.py</code> lo muestra con la palabra «Café»:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">texto = "Café"</span>
+<span class="ln">utf8 = texto.encode("utf-8")</span>
+<span class="ln">latin1 = texto.encode("latin-1")</span>
+<span class="ln">print("UTF-8:  ", list(utf8), "-&gt;", len(utf8), "bytes")</span>
+<span class="ln">print("latin-1:", list(latin1), "-&gt;", len(latin1), "bytes")</span>
+<span class="ln">print("leer UTF-8 como UTF-8:   ", utf8.decode("utf-8"))</span>
+<span class="ln">print("leer UTF-8 como latin-1: ", utf8.decode("latin-1"))</span>
+<span class="ln">print("leer latin-1 como cp1252:", latin1.decode("cp1252"))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">UTF-8:   [67, 97, 102, 195, 169] -&gt; 5 bytes</span>
+<span class="ln">latin-1: [67, 97, 102, 233] -&gt; 4 bytes</span>
+<span class="ln">leer UTF-8 como UTF-8:    Café</span>
+<span class="ln">leer UTF-8 como latin-1:  CafÃ©</span>
+<span class="ln">leer latin-1 como cp1252: Café</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>encode</code> convierte un <code>str</code> en bytes con la codificación que le digas, y <code>decode</code> hace el camino inverso. Las tres primeras letras son iguales en las dos codificaciones. La «é» es la que cambia: dos bytes (195 y 169) en UTF-8, uno solo (233) en latin-1. Y la tercera línea es el error clásico: los dos bytes de la «é» de UTF-8 leídos con el cuaderno de latin-1 se convierten en dos caracteres, <code>Ã</code> y <code>©</code>. Si alguna vez ves «CafÃ©» en una hoja de cálculo o en una página web, es exactamente esto: un texto guardado en UTF-8 y leído como si fuera otra codificación.</p></div><figure class="fig fig-esquema" id="09-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:740px" role="img" aria-label="El mismo texto, dos juegos de bytes. Arriba, la palabra Café con sus cuatro letras. Debajo, dos filas de bytes en hexadecimal. En UTF-8, Café son cinco bytes: 43, 61, 66, C3 y A9, y la é ocupa dos. En latin-1, Café son cuatro bytes: 43, 61, 66 y E9, y la é ocupa uno. A la derecha, qué pasa al leer los bytes de UTF-8: leídos con latin-1, el byte C3 es la letra Ã y el A9 es el símbolo ©, y sale CafÃ© con el rótulo leído con el cuaderno equivocado, en naranja. Leídos con UTF-8, los dos bytes son una é y sale Café, en verde. El consejo: escribe y lee siempre con encoding igual a utf-8.">
+<defs>
+<marker id="f09d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f09d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-m">EL TEXTO</text>
+<g class="t-mono">
+<rect x="40" y="32" width="60" height="40" rx="6" class="c-apl"/><text x="70" y="58" class="t t-b" text-anchor="middle">C</text>
+<rect x="110" y="32" width="60" height="40" rx="6" class="c-apl"/><text x="140" y="58" class="t t-b" text-anchor="middle">a</text>
+<rect x="180" y="32" width="60" height="40" rx="6" class="c-apl"/><text x="210" y="58" class="t t-b" text-anchor="middle">f</text>
+<rect x="250" y="32" width="60" height="40" rx="6" class="c-apl"/><text x="280" y="58" class="t t-b" text-anchor="middle">é</text>
+</g>
+<path d="M175 76V102" class="ln" marker-end="url(#f09d4-a)"/>
+<text x="188" y="94" class="t t-s t-mono">.encode("utf-8")</text>
+<text x="20" y="124" class="t t-xs t-m">UTF-8: 5 BYTES</text>
+<g class="t-mono">
+<rect x="40" y="132" width="60" height="40" rx="6" class="c-tra"/><text x="70" y="158" class="t t-b" text-anchor="middle">43</text>
+<rect x="110" y="132" width="60" height="40" rx="6" class="c-tra"/><text x="140" y="158" class="t t-b" text-anchor="middle">61</text>
+<rect x="180" y="132" width="60" height="40" rx="6" class="c-tra"/><text x="210" y="158" class="t t-b" text-anchor="middle">66</text>
+<rect x="250" y="132" width="60" height="40" rx="6" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/><text x="280" y="158" class="t t-b k-warm" text-anchor="middle">C3</text>
+<rect x="320" y="132" width="60" height="40" rx="6" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/><text x="350" y="158" class="t t-b k-warm" text-anchor="middle">A9</text>
+</g>
+<path d="M250 180H380" style="stroke:var(--warm);stroke-width:2;fill:none"/>
+<text x="315" y="196" class="t t-s k-warm" text-anchor="middle">la é: dos bytes</text>
+<path d="M175 214V240" class="ln" marker-end="url(#f09d4-a)"/>
+<text x="188" y="232" class="t t-s t-mono">.encode("latin-1")</text>
+<text x="20" y="262" class="t t-xs t-m">LATIN-1: 4 BYTES</text>
+<g class="t-mono">
+<rect x="40" y="270" width="60" height="40" rx="6" class="c-fis"/><text x="70" y="296" class="t t-b" text-anchor="middle">43</text>
+<rect x="110" y="270" width="60" height="40" rx="6" class="c-fis"/><text x="140" y="296" class="t t-b" text-anchor="middle">61</text>
+<rect x="180" y="270" width="60" height="40" rx="6" class="c-fis"/><text x="210" y="296" class="t t-b" text-anchor="middle">66</text>
+<rect x="250" y="270" width="60" height="40" rx="6" class="c-fis"/><text x="280" y="296" class="t t-b" text-anchor="middle">E9</text>
+</g>
+<text x="330" y="296" class="t t-s t-m">la é: un byte</text>
+
+<text x="520" y="124" class="t t-xs t-m">LOS BYTES DE UTF-8, LEÍDOS DE DOS MANERAS</text>
+<path d="M384 152H500" class="ln" marker-end="url(#f09d4-a)"/>
+<rect x="510" y="136" width="370" height="76" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="524" y="156" class="t t-s t-b k-warm">.decode("latin-1")  ·  el cuaderno equivocado</text>
+<text x="524" y="176" class="t t-s t-mono">C3 → Ã    A9 → ©</text>
+<text x="524" y="200" class="t t-b t-mono k-warm">CafÃ©</text>
+<rect x="510" y="232" width="370" height="76" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="524" y="252" class="t t-s t-b" style="fill:var(--good)">.decode("utf-8")  ·  el cuaderno correcto</text>
+<text x="524" y="272" class="t t-s t-mono">C3 A9 → é</text>
+<text x="524" y="296" class="t t-b t-mono" style="fill:var(--good)">Café</text>
+<path d="M384 170C440 220 460 260 504 268" style="fill:none;stroke:var(--muted);stroke-width:1.4" marker-end="url(#f09d4-a)"/>
+<rect x="20" y="332" width="860" height="22" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="34" y="348" class="t t-s">Escribe y lee siempre con <tspan class="t-mono t-b">encoding="utf-8"</tspan>: así el cuaderno es el mismo en cualquier computadora.</text>
+</svg></div><figcaption><b>El mismo texto, dos juegos de bytes.</b> Arriba, la palabra «Café» con sus cuatro letras. Debajo, dos filas de cajas con los bytes en hexadecimal. UTF-8: <code>43 61 66 C3 A9</code>, con la «é» en dos cajas unidas, resaltadas. Latin-1: <code>43 61 66 E9</code>, con la «é» en una sola caja. Una flecha naranja lleva los dos bytes de UTF-8 <code>C3 A9</code> hacia una tabla de latin-1, donde <code>C3</code> es <code>Ã</code> y <code>A9</code> es <code>©</code>, y el resultado, «CafÃ©», aparece abajo con el rótulo «leído con el cuaderno equivocado». Una segunda flecha, verde, lleva los mismos bytes a UTF-8 y devuelve «Café». Debajo, el consejo: «escribe y lee siempre con <code>encoding="utf-8"</code>».</figcaption></figure><div class="prose"><p>¿Y <code>open</code>, qué codificación usa si no le dices nada? Hasta Python 3.14, la que tenga configurada tu sistema, y en Windows no era UTF-8 por defecto. El mismo programa podía leer bien en una computadora y mal en otra. Desde Python 3.15 (octubre de 2026), <code>open</code> usa UTF-8 por defecto (<a href="https://peps.python.org/pep-0686/" target="_blank" rel="noopener">PEP 686</a>, <i>Python Enhancement Proposal</i>, propuesta de mejora de Python). Como este curso funciona con Python 3.11 o más nuevo, <b>todos los <code>open</code> del curso llevan <code>encoding="utf-8"</code></b> de forma explícita: así el programa se comporta igual en cualquier computadora y en cualquier versión.</p><p>Dos casos que vas a encontrar. Si un archivo viene de un programa que lo guardó en latin-1 y lo abres como UTF-8, Python no adivina: se detiene con <code>UnicodeDecodeError</code>, por ejemplo <code>'utf-8' codec can't decode byte 0xe9 in position 3: unexpected end of data</code> para los bytes de «Café» en latin-1. La solución es abrirlo con la codificación correcta (<code>encoding="latin-1"</code>). Y los archivos «CSV UTF-8» que exporta Excel empiezan con una marca invisible, el <b>BOM</b> (<i>byte order mark</i>, marca de orden de bytes), que sin cuidado aparece como un carácter raro pegado al primer nombre de columna: se abren con <code>encoding="utf-8-sig"</code>.</p></div></section>
+<section><h2>CSV con el módulo <code>csv</code></h2><div class="prose"><p>El registro tiene un archivo hecho: <code>datos/gastos.csv</code>. Un <b>CSV</b> (<i>comma-separated values</i>, valores separados por comas) es un archivo de texto con una línea por fila y las columnas separadas por comas, la primera línea con los nombres de las columnas. Es lo que se obtiene al exportar una hoja de cálculo como texto, y cualquier hoja de cálculo lo abre.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es una hoja de cuaderno rayada donde cada renglón es un gasto y cada columna, un dato, escrita sin las rayas: en su lugar, una coma entre dato y dato. Se lee de izquierda a derecha, renglón por renglón, y por eso cualquier programa puede leerla.</p></div><div class="prose"><p>Con lo que ya sabes de cadenas, leer un CSV parece fácil: <code>linea.split(",")</code>. Falla con el primer gasto que tenga una coma en su descripción: «Pan, leche y huevos» se partiría en dos columnas. El formato lo resuelve entrecomillando los campos que traen comas, y entender esas reglas es justo lo que hace el módulo <code>csv</code>. Hay dos maneras de leer. <code>csv.reader</code> entrega cada fila como una lista de textos, y <code>csv.DictReader</code> usa la primera línea como nombres y entrega cada fila como un diccionario, que es mucho más legible. Este es <code>05_leer_csv.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import csv</span>
+<span class="ln">from decimal import Decimal</span>
+<span class="ln"></span>
+<span class="ln">gastos = []</span>
+<span class="ln">with open("datos/gastos.csv", encoding="utf-8", newline="") as f:</span>
+<span class="ln">    for fila in csv.DictReader(f):</span>
+<span class="ln">        gastos.append({</span>
+<span class="ln">            "fecha": fila["fecha"],</span>
+<span class="ln">            "descripcion": fila["descripcion"],</span>
+<span class="ln">            "categoria": fila["categoria"],</span>
+<span class="ln">            "monto": Decimal(fila["monto"]),     # todo llega como texto: hay que convertir</span>
+<span class="ln">        })</span>
+<span class="ln"></span>
+<span class="ln">print(gastos[0])</span>
+<span class="ln">print("gastos:", len(gastos))</span>
+<span class="ln">print("total:", sum(g["monto"] for g in gastos))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{'fecha': '2026-11-03', 'descripcion': 'Mercado', 'categoria': 'comida', 'monto': Decimal('42.30')}</span>
+<span class="ln">gastos: 12</span>
+<span class="ln">total: 275.99</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dos detalles. El primero: <b>todo lo que se lee de un CSV es texto</b>, incluso los montos. El módulo no sabe que <code>42.30</code> es un número, y por eso el programa lo convierte a <code>Decimal</code>, como ya hiciste con el dinero en el <a href="https://aaramirez.github.io/programacion-python/02-valores-tipos-y-cadenas.html" target="_blank" rel="noopener">capítulo 2</a>. Los 12 gastos suman 275,99 USD, la cifra de todo el curso. El segundo: <code>newline=""</code> en el <code>open</code>. Le pide a Python que no traduzca los saltos de línea, porque el módulo <code>csv</code> se encarga de ellos (incluso los que van dentro de un campo entrecomillado). Ponlo siempre que abras un CSV, para leer o para escribir.</p><p>Para escribir, <code>csv.DictWriter</code> hace lo inverso: recibe los nombres de las columnas, escribe el encabezado con <code>writeheader()</code> y las filas con <code>writerows()</code>. En <code>06_guardar_csv.py</code>, uno de los gastos tiene comas en la descripción:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">with open(ruta, "w", encoding="utf-8", newline="") as f:</span>
+<span class="ln">    escritor = csv.DictWriter(f, fieldnames=["fecha", "descripcion", "categoria", "monto"])</span>
+<span class="ln">    escritor.writeheader()</span>
+<span class="ln">    escritor.writerows(diciembre)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">fecha,descripcion,categoria,monto</span>
+<span class="ln">2026-12-01,Mercado,comida,45.10</span>
+<span class="ln">2026-12-02,Taxi,transporte,6.40</span>
+<span class="ln">2026-12-09,"Pan, leche y huevos",comida,9.80</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El módulo puso las comillas solo donde hacían falta, y al leerlo de nuevo recupera «Pan, leche y huevos» entera, en una sola columna. Si quieres ver lo que el módulo evita, prueba lo mismo en el editor del laboratorio de la sección siguiente. Un último aviso sobre los CSV de la vida real: en muchos países de habla hispana, las hojas de cálculo usan la coma como separador decimal (como en «45,10»), así que exportan sus CSV con <b>punto y coma</b> (<code>;</code>) como separador. Si tus columnas llegan juntas en una sola, el archivo usa otro separador: <code>csv.DictReader(f, delimiter=";")</code>.</p></div></section>
+<section><h2>JSON con el módulo <code>json</code></h2><div class="prose"><p>Un CSV es una tabla: filas y columnas, todo plano. Pero no todos los datos son tablas. Un gasto con etiquetas, una lista de gastos por mes y dentro de cada mes la lista de sus gastos: eso tiene forma de árbol. Para esos datos existe <b>JSON</b> (<i>JavaScript Object Notation</i>, notación de objetos de JavaScript), un formato de texto que describe objetos, listas, textos, números y valores de verdad.</p></div><div class="analogia"><b>Imagínalo así</b><p>Si el CSV es una hoja de cuaderno rayada, JSON es una ficha con campos rotulados: cada dato lleva escrito su nombre al lado, y una ficha puede contener otras fichas. Es más larga de escribir, pero se lee sola: no hay que recordar qué era la tercera columna.</p></div><div class="prose"><p>JSON salió de la sintaxis con que JavaScript escribe objetos, pero lo entienden todos los lenguajes y hoy es el formato con el que casi todas las aplicaciones web intercambian datos (está estandarizado en el <a href="https://www.rfc-editor.org/rfc/rfc8259" target="_blank" rel="noopener">RFC 8259</a>, <i>Request for Comments</i>, petición de comentarios, el tipo de documento con que se publican los estándares de Internet, y en ECMA-404, de la organización ECMA International). Los tipos de JSON se parecen mucho a los de Python:</p><div class="tbl"><table><thead><tr><th>JSON</th><th>Python</th></tr></thead><tbody><tr><td>objeto <code>{"monto": "3.20"}</code></td><td><code>dict</code></td></tr><tr><td>lista <code>[1, 2]</code></td><td><code>list</code></td></tr><tr><td>texto <code>"Café"</code></td><td><code>str</code></td></tr><tr><td>número <code>3.2</code></td><td><code>int</code> o <code>float</code></td></tr><tr><td><code>true</code>, <code>false</code></td><td><code>True</code>, <code>False</code></td></tr><tr><td><code>null</code></td><td><code>None</code></td></tr></tbody></table></div><p>El módulo <code>json</code> convierte en los dos sentidos. Convertir un objeto de Python en texto JSON es <b>serializar</b> (<i>serialize</i>): <code>json.dumps(objeto)</code> devuelve el texto, y <code>json.dump(objeto, archivo)</code> lo escribe en un archivo abierto. El camino inverso, <code>json.loads(texto)</code> y <code>json.load(archivo)</code>, reconstruye el objeto. (La <code>s</code> de <code>dumps</code> y <code>loads</code> es de <i>string</i>, texto.) Este es <code>07_json.py</code>, con un gasto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import json</span>
+<span class="ln">from decimal import Decimal</span>
+<span class="ln"></span>
+<span class="ln">gasto = {"fecha": "2026-12-07", "descripcion": "Café", "categoria": "comida", "monto": Decimal("3.20")}</span>
+<span class="ln"></span>
+<span class="ln"># json no sabe guardar un Decimal: se guarda como texto, que no pierde ni un centavo.</span>
+<span class="ln">guardable = {**gasto, "monto": str(gasto["monto"])}</span>
+<span class="ln"></span>
+<span class="ln">texto = json.dumps(guardable, ensure_ascii=False)</span>
+<span class="ln">print(texto)</span>
+<span class="ln">print(json.loads(texto) == guardable)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{"fecha": "2026-12-07", "descripcion": "Café", "categoria": "comida", "monto": "3.20"}</span>
+<span class="ln">True</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Tres cosas para no tropezar. Primera: JSON no conoce <code>Decimal</code> ni <code>date</code>. <code>json.dumps</code> con un <code>Decimal</code> falla con <code>TypeError: Object of type Decimal is not JSON serializable</code>, y con una fecha, igual. Por eso el registro guarda el monto como el texto <code>"3.20"</code> (que no pierde centavos, a diferencia de un <code>float</code>) y la fecha como <code>"2026-12-07"</code>; al leer, vuelve a convertirlos. Segunda: el viaje de ida y vuelta no es idéntico. Una tupla vuelve como lista, y las claves de un diccionario siempre quedan como texto: <code>json.dumps({1: "a"})</code> da <code>{"1": "a"}</code>. Tercera: <code>ensure_ascii=False</code> deja las tildes como son; sin él, <code>json.dumps</code> escribe «Café» como <code>"Caf\u00e9"</code>, que sigue siendo JSON válido pero ilegible para una persona. <code>indent=2</code> hace lo contrario por la legibilidad: cada campo en su línea y con sangría.</p><p>Y ahora la comparación que da título al laboratorio. <code>08_csv_a_json.py</code> lee los 12 gastos del CSV y los escribe como JSON:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">CSV:  408 caracteres</span>
+<span class="ln">JSON: 1360 caracteres</span>
+<span class="ln">gastos en el JSON: 12 | total: 275.99</span>
+<span class="ln">{'fecha': '2026-11-03', 'descripcion': 'Mercado', 'categoria': 'comida', 'monto': '42.30'}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los mismos 12 gastos ocupan 408 caracteres en el CSV y 1.360 en el JSON con <code>indent=2</code>, unas 3,3 veces más. El CSV escribe los nombres de las columnas una sola vez; el JSON los repite en cada gasto. A cambio, el JSON dice qué es cada dato sin mirar el encabezado y puede anidar. No hay un formato mejor: el CSV para tablas planas que se abren en una hoja de cálculo, el JSON para datos con estructura que intercambian programas.</p></div><figure class="fig fig-comparacion" id="09-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:740px" role="img" aria-label="El mismo gasto en CSV y en JSON. A la izquierda, el CSV: un encabezado con fecha, descripcion, categoria y monto, y dos filas: 2026-12-07, Café, comida, 3.20, y 2026-12-09 con la descripción Pan, leche y huevos entre comillas porque tiene comas, comida, 9.80. A la derecha, el JSON de los mismos dos gastos: una lista de dos objetos, cada uno con sus cuatro campos rotulados, fecha, descripcion, categoria y monto. Las flechas unen cada columna del CSV con su campo en el JSON. Debajo del CSV: compacto, una fila por gasto, todo es texto, se abre en una hoja de cálculo. Debajo del JSON: cada dato con su nombre, puede anidarse, tipos básicos, lo usan las aplicaciones web.">
+<defs>
+<marker id="f09d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-m">CSV · gastos.csv</text>
+<rect x="20" y="32" width="400" height="136" rx="8" class="caja"/>
+<g class="t-mono t-s">
+<text x="34" y="60" class="t t-s t-b" style="fill:var(--accent)">fecha,descripcion,categoria,monto</text>
+<text x="34" y="90" class="t t-s">2026-12-07,Café,comida,3.20</text>
+<text x="34" y="120" class="t t-s">2026-12-09,<tspan style="fill:var(--warm)" class="t-b">"Pan, leche y huevos"</tspan>,comida,9.80</text>
+</g>
+<text x="34" y="150" class="t t-s t-m">las comillas protegen la coma que forma parte del dato</text>
+<text x="34" y="200" class="t t-s t-m">la primera línea nombra las columnas;</text>
+<text x="34" y="216" class="t t-s t-m">cada gasto es una fila de textos separados por comas</text>
+<text x="480" y="22" class="t t-xs t-m">JSON · gastos.json</text>
+<rect x="480" y="32" width="400" height="236" rx="8" class="caja"/>
+<g class="t-mono t-s">
+<text x="494" y="54" class="t t-s">[</text>
+<text x="508" y="72" class="t t-s">{</text>
+<text x="522" y="88" class="t t-s"><tspan style="fill:var(--accent)">"fecha"</tspan>: "2026-12-07",</text>
+<text x="522" y="104" class="t t-s"><tspan style="fill:var(--accent)">"descripcion"</tspan>: "Café",</text>
+<text x="522" y="120" class="t t-s"><tspan style="fill:var(--accent)">"categoria"</tspan>: "comida",</text>
+<text x="522" y="136" class="t t-s"><tspan style="fill:var(--accent)">"monto"</tspan>: "3.20"</text>
+<text x="508" y="152" class="t t-s">},</text>
+<text x="508" y="170" class="t t-s">{</text>
+<text x="522" y="186" class="t t-s"><tspan style="fill:var(--accent)">"fecha"</tspan>: "2026-12-09",</text>
+<text x="522" y="202" class="t t-s"><tspan style="fill:var(--accent)">"descripcion"</tspan>: "Pan, leche y huevos",</text>
+<text x="522" y="218" class="t t-s"><tspan style="fill:var(--accent)">"categoria"</tspan>: "comida",</text>
+<text x="522" y="234" class="t t-s"><tspan style="fill:var(--accent)">"monto"</tspan>: "9.80"</text>
+<text x="508" y="250" class="t t-s">}</text>
+<text x="494" y="264" class="t t-s">]</text>
+</g>
+<rect x="20" y="288" width="400" height="92" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="34" y="312" class="t t-s t-b">CSV: una tabla plana</text>
+<text x="34" y="332" class="t t-s">compacto: los nombres van una sola vez</text>
+<text x="34" y="350" class="t t-s">todo es texto: hay que convertir el monto</text>
+<text x="34" y="368" class="t t-s">se abre en cualquier hoja de cálculo</text>
+<rect x="480" y="288" width="400" height="92" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="494" y="312" class="t t-s t-b">JSON: datos con estructura</text>
+<text x="494" y="332" class="t t-s">cada dato lleva su nombre; ocupa más</text>
+<text x="494" y="350" class="t t-s">puede anidar listas dentro de objetos</text>
+<text x="494" y="368" class="t t-s">lo usan las aplicaciones web</text>
+</svg></div><figcaption><b>El mismo gasto en CSV y en JSON.</b> Dos paneles de código lado a lado. A la izquierda, el CSV: el encabezado <code>fecha,descripcion,categoria,monto</code> y dos filas, <code>2026-12-07,Café,comida,3.20</code> y <code>2026-12-09,"Pan, leche y huevos",comida,9.80</code>, con las comillas de la segunda resaltadas. A la derecha, el JSON de los mismos dos gastos: una lista de dos objetos, cada uno con sus cuatro campos rotulados. Debajo de cada panel, sus rasgos: el CSV, «compacto, una fila por gasto, todo es texto, se abre en una hoja de cálculo»; el JSON, «cada dato con su nombre, puede anidarse, tipos básicos, lo usan las aplicaciones web».</figcaption></figure><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un sistema de archivos en la página: guarda gastos en CSV y en JSON, ábrelos y compara cómo se ven</h3></div><p class="hint">El laboratorio trae un disco virtual con <code>datos/gastos.csv</code>. Elige un programa (guardar en CSV, guardar en JSON, o agregar un gasto con comas en la descripción), edítalo si quieres y pulsa «Ejecutar»: Python corre en la página y los archivos que el programa escribe aparecen en un explorador. Toca cada archivo para ver su contenido, y mira debajo cuántos caracteres ocupa cada formato.</p><style>
+[id="09-lab-2"] *{font-variant-ligatures:none}
+[id="09-lab-2"] .p09b-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+[id="09-lab-2"] .p09b-expl{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:640px){[id="09-lab-2"] .p09b-expl{grid-template-columns:minmax(0,1fr)}}
+[id="09-lab-2"] .p09b-lista{display:grid;gap:4px;margin:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-width:0}
+[id="09-lab-2"] .p09b-lista button{display:flex;justify-content:space-between;gap:8px;align-items:baseline;width:100%;text-align:left;border:1px solid transparent;border-radius:6px;background:none;color:var(--ink);padding:5px 8px;font:500 .82rem var(--f-mono);cursor:pointer;min-width:0}
+[id="09-lab-2"] .p09b-lista button:hover{border-color:var(--line)}
+[id="09-lab-2"] .p09b-lista button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+[id="09-lab-2"] .p09b-lista .p09b-nuevo{color:var(--good)}
+[id="09-lab-2"] .p09b-lista small{font:500 .7rem var(--f-display);color:var(--muted);white-space:nowrap}
+[id="09-lab-2"] .p09b-vista{margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:400 .8rem/1.5 var(--f-mono);white-space:pre;overflow:auto;max-height:20em;min-height:6em}
+[id="09-lab-2"] .p09b-vacio{color:var(--muted);font-style:italic}
+[id="09-lab-2"] .p09b-sel{margin-bottom:6px}
+</style>
+<div class="opciones">
+  <label>Programa <select class="p09b-prog">
+    <option value="csv" selected>Guardar diciembre en CSV</option>
+    <option value="json">Guardar diciembre en JSON</option>
+    <option value="dos">Los 12 gastos en CSV y en JSON</option>
+    <option value="comas">Agregar un gasto con comas</option>
+  </select></label>
+</div>
+<p class="p09b-t">El programa (puedes editarlo)</p>
+<div class="p09b-ed"></div>
+<p class="p09b-t">El disco virtual después de ejecutar</p>
+<div class="p09b-expl">
+  <div class="p09b-lista" role="group" aria-label="Archivos del disco virtual"></div>
+  <pre class="p09b-vista" tabindex="0" aria-label="Contenido del archivo elegido"></pre>
+</div>
+<div class="readout texto" aria-live="polite"><span class="p09b-lectura">Pulsa «Ejecutar»: el programa corre con Python de verdad y los archivos que escribe aparecen en la lista, junto a <code>datos/gastos.csv</code>, que ya estaba.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Un gasto con comas, escrito con <code>csv</code> y escrito a mano</h3></div><p>Vas a escribir la misma fila de dos maneras en el editor del laboratorio «Un sistema de archivos en la página», en esta misma página, y a leerla de vuelta para ver cuál sobrevive.</p><ol class="steps"><li><span>En el laboratorio, elige el programa «Agregar un gasto con comas» y pulsa «Ejecutar». Escribe <code>diciembre.csv</code> con <code>csv.writer</code> y lo lee de vuelta contando las columnas.</span></li><li><span>Toca el archivo <code>diciembre.csv</code> y mira cómo quedó la descripción «Pan, leche y huevos».</span></li><li><span>En el programa, borra la línea <code>escritor = csv.writer(f)</code> y reemplaza la siguiente por una fila escrita a mano: <code>f.write(fecha + "," + descripcion + "," + categoria + "," + monto + "\n")</code>. Ejecuta otra vez.</span></li><li><span>Compara el archivo y la cuenta de columnas que muestra la lectura.</span></li></ol><p><b>Qué observar:</b> con el módulo <code>csv</code>, la descripción aparece entre comillas, <code>"Pan, leche y huevos"</code>, y la fila sigue teniendo 4 columnas al leerla. Con la fila armada a mano, la coma de la descripción queda suelta y al leerla aparecen 5 columnas: el monto cae en una columna que no le corresponde. Armar el CSV a mano funciona hasta el primer dato con una coma, y el módulo existe para ese caso.</p></div><div class="prose"><h3>En otros lenguajes</h3><p>El mismo gasto guardado y leído como JSON, en JavaScript con Node. <code>JSON.stringify</code> es el <code>json.dumps</code> de JavaScript y <code>JSON.parse</code>, su <code>json.loads</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">const fs = require("node:fs");</span>
+<span class="ln">const gasto = { fecha: "2026-12-07", descripcion: "Café", categoria: "comida", monto: "3.20" };</span>
+<span class="ln">fs.writeFileSync("gasto.json", JSON.stringify(gasto, null, 2), "utf-8");</span>
+<span class="ln">const leido = JSON.parse(fs.readFileSync("gasto.json", "utf-8"));</span>
+<span class="ln">console.log(leido.descripcion);   // Café</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las ideas son las mismas: la ruta, la codificación explícita (<code>"utf-8"</code>) y la conversión entre el objeto y el texto. Cambia que en JavaScript no hace falta un <code>with</code>: <code>readFileSync</code> abre, lee y cierra dentro de la misma llamada.</p></div></section>
+<section><h2>Leer archivos grandes línea por línea, con un generador</h2><div class="prose"><p>Los 12 gastos caben en cualquier parte. Pero un registro de años, o el archivo de movimientos de un banco, puede tener millones de líneas, y leerlo entero con <code>readlines()</code> o <code>read()</code> lo carga completo en la memoria. Hay otra manera, y ya la conoces: el archivo mismo es un iterador.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es la diferencia entre fotocopiar todo un libro de cuentas para leerlo en la mesa y leerlo en el estante, renglón por renglón, anotando lo que importa y pasando a la siguiente página. La primera necesita una mesa tan grande como el libro; la segunda, un solo renglón de espacio, sin importar cuántos renglones tenga el libro.</p></div><div class="prose"><p>Cuando recorres un archivo con <code>for linea in f</code>, Python lee y entrega <b>una línea por vuelta</b>, sin cargar el resto. Si lo combinas con un generador, como el del <a href="https://aaramirez.github.io/programacion-python/05-iteradores-y-generadores.html" target="_blank" rel="noopener">capítulo 5</a>, armas una tubería: el archivo entrega una línea, el generador la convierte en un gasto, otro filtra y el último suma, y en cada momento solo hay un gasto «en vuelo». Este es <code>09_leer_por_lineas.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def gastos_del_archivo(ruta):</span>
+<span class="ln">    """Produce un gasto por vez. Mientras nadie pide el siguiente, el archivo no avanza."""</span>
+<span class="ln">    with open(ruta, encoding="utf-8", newline="") as f:</span>
+<span class="ln">        for fila in csv.DictReader(f):</span>
+<span class="ln">            yield {**fila, "monto": Decimal(fila["monto"])}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def solo(categoria, gastos):</span>
+<span class="ln">    return (g for g in gastos if g["categoria"] == categoria)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">tuberia = solo("comida", gastos_del_archivo("datos/gastos.csv"))</span>
+<span class="ln">print(type(tuberia).__name__)         # un generador: todavía no leyó nada</span>
+<span class="ln">print(next(tuberia))                  # leyó hasta encontrar el primero de comida</span>
+<span class="ln">total = sum(g["monto"] for g in solo("comida", gastos_del_archivo("datos/gastos.csv")))</span>
+<span class="ln">print("comida:", total)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">generator</span>
+<span class="ln">{'fecha': '2026-11-03', 'descripcion': 'Mercado', 'categoria': 'comida', 'monto': Decimal('42.30')}</span>
+<span class="ln">comida: 129.25</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Crear la tubería no lee nada; el archivo recién se abre cuando <code>next</code> pide el primer gasto, y se cierra cuando el generador termina. La suma de la categoría <code>comida</code> da 129,25 USD, igual que con la lista: los resultados son los mismos y cambia lo que ocupa la memoria. Esa función, <code>gastos_del_archivo</code>, es casi igual a <code>leer_gastos</code> del paquete <code>registro</code> que usarás en el <a href="https://aaramirez.github.io/programacion-python/11-proyecto-final.html" target="_blank" rel="noopener">capítulo 11</a>.</p></div><figure class="fig fig-flujo" id="09-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:740px" role="img" aria-label="La tubería de un archivo a una suma. De izquierda a derecha, cinco cajas unidas por flechas: el archivo gastos.csv en el disco, DictReader que entrega una fila a la vez, gastos_del_archivo que la convierte en un gasto con Decimal, solo de comida que deja pasar solo los gastos de esa categoría y sum que acumula el total. Un solo gasto viaja a la vez, marcado con un punto sobre las flechas. Debajo, dos barras de memoria con la misma escala: readlines, con una barra larga de unos 24,5 megabytes porque guarda todas las líneas a la vez, y la tubería, con una barra mínima de unos 35 kilobytes porque guarda una línea a la vez. Son las cifras medidas con 300 mil líneas.">
+<defs>
+<marker id="f09d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-m">LA TUBERÍA: UN GASTO A LA VEZ</text>
+<rect x="20" y="40" width="140" height="70" rx="8" class="c-fis"/>
+<text x="90" y="68" class="t t-s t-b t-mono" text-anchor="middle">gastos.csv</text>
+<text x="90" y="86" class="t t-s" text-anchor="middle">el archivo</text>
+<text x="90" y="100" class="t t-s" text-anchor="middle">en el disco</text>
+<rect x="190" y="40" width="140" height="70" rx="8" class="c-tra"/>
+<text x="260" y="68" class="t t-s t-b t-mono" text-anchor="middle">DictReader</text>
+<text x="260" y="86" class="t t-s" text-anchor="middle">una fila</text>
+<text x="260" y="100" class="t t-s" text-anchor="middle">a la vez</text>
+<rect x="360" y="40" width="160" height="70" rx="8" class="c-tra"/>
+<text x="440" y="68" class="t t-s t-b t-mono" text-anchor="middle">gastos_del_archivo</text>
+<text x="440" y="86" class="t t-s" text-anchor="middle">la fila pasa a ser un</text>
+<text x="440" y="100" class="t t-s" text-anchor="middle">gasto con Decimal</text>
+<rect x="550" y="40" width="150" height="70" rx="8" class="c-tra"/>
+<text x="625" y="68" class="t t-s t-b t-mono" text-anchor="middle">solo("comida")</text>
+<text x="625" y="86" class="t t-s" text-anchor="middle">deja pasar solo</text>
+<text x="625" y="100" class="t t-s" text-anchor="middle">los de comida</text>
+<rect x="730" y="40" width="150" height="70" rx="8" class="c-enl"/>
+<text x="805" y="68" class="t t-s t-b t-mono" text-anchor="middle">sum(...)</text>
+<text x="805" y="86" class="t t-s" text-anchor="middle">acumula</text>
+<text x="805" y="100" class="t t-s" text-anchor="middle">el total</text>
+<path d="M160 75H186M330 75H356M520 75H546M700 75H726" class="ln" marker-end="url(#f09d6-a)"/>
+<circle cx="173" cy="62" r="5" class="pkt"/><circle cx="343" cy="62" r="5" class="pkt"/><circle cx="533" cy="62" r="5" class="pkt"/><circle cx="713" cy="62" r="5" class="pkt"/>
+<text x="20" y="140" class="t t-s t-m">Cada punto es un gasto. Solo uno viaja a la vez: el siguiente no se lee hasta que sum lo pide.</text>
+
+<text x="20" y="184" class="t t-xs t-m">MEMORIA MÁXIMA, MEDIDA CON 300 MIL LÍNEAS (MISMA ESCALA)</text>
+<text x="20" y="214" class="t t-s t-mono t-b">readlines()</text>
+<text x="20" y="230" class="t t-s t-m">todo de una vez</text>
+<rect x="180" y="200" width="620" height="32" rx="6" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="810" y="221" class="t t-s t-b k-warm">24,5 MB</text>
+<text x="20" y="274" class="t t-s t-mono t-b">for linea in f</text>
+<text x="20" y="290" class="t t-s t-m">de a una línea</text>
+<rect x="180" y="260" width="4" height="32" rx="2" style="fill:var(--good);stroke:var(--good)"/>
+<text x="194" y="281" class="t t-s t-b" style="fill:var(--good)">35 KB</text>
+<rect x="20" y="320" width="860" height="44" rx="7" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="34" y="340" class="t t-s">Las dos maneras dan el mismo total. Con un archivo mayor, la primera necesita más memoria;</text>
+<text x="34" y="356" class="t t-s">la segunda sigue necesitando una línea. (Cifras de una corrida en Windows con Python 3.12: en tu computador cambian.)</text>
+</svg></div><figcaption><b>La tubería de un archivo a una suma.</b> De izquierda a derecha, cinco cajas unidas por flechas: el archivo <code>gastos.csv</code> en el disco, <code>DictReader</code> («una fila a la vez»), <code>gastos_del_archivo</code> («la convierte en un gasto con <code>Decimal</code>»), <code>solo("comida")</code> («deja pasar solo los de comida») y <code>sum</code> («acumula el total»). Encima de las flechas, un solo gasto viaja a la vez, marcado con un punto. Debajo de la tubería, dos franjas de memoria con la misma escala: arriba, <code>readlines()</code> con una barra larga que ocupa casi todo («todas las líneas a la vez»); abajo, la tubería con una barra mínima («una línea a la vez»).</figcaption></figure><div class="prose"><p>Eso se puede medir. <code>11_archivo_grande.py</code> crea en una carpeta temporal un CSV de 300.000 gastos (unos 10 MB, que se borra al terminar), suma sus montos de las dos maneras y mide con <code>tracemalloc</code> la memoria máxima que Python pidió:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">archivo de 300000 líneas, 9.9 MB en el disco</span>
+<span class="ln">todo de una vez  total 13530000.00  memoria máxima   24519.5 KB</span>
+<span class="ln">de a una línea   total 13530000.00  memoria máxima      34.6 KB</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(Estas cifras son de una corrida en Windows con Python 3.12; en tu computador cambiarán, pero la proporción no.) Las dos maneras dan el mismo total, 13.530.000,00. Leer todo de una vez usó unos 24,5 MB; ir de a una línea, unos 35 KB, cerca de 700 veces menos. Y la diferencia crece con el archivo: lo que pide la primera es proporcional al número de líneas; lo que pide la segunda no depende de él. Para 12 gastos da igual; para el archivo de un año, no.</p></div><div class="ml"><b>En la práctica</b><p><b>CSV y JSON son el idioma común entre programas.</b> Casi todo sistema que maneja datos sabe exportar a CSV: el banco entrega tus movimientos así, las hojas de cálculo guardan así, y los portales de datos abiertos de muchos gobiernos publican sus tablas en CSV. JSON es el formato con que hablan casi todas las interfaces de programación de servicios web y el que usan los archivos de configuración de muchas herramientas. Por eso el registro de gastos guarda en esos dos formatos y no en uno propio: cualquier otro programa, de este curso o de otro (las bibliotecas de análisis de datos que verás en <a href="https://aaramirez.github.io/ciencia-de-datos/temario.html" target="_blank" rel="noopener">Ciencia de datos</a> leen un CSV en una línea), puede abrir los datos sin pedirte permiso. Cuando un archivo de texto se queda corto (muchos usuarios a la vez, búsquedas complejas, millones de filas), el paso siguiente es una base de datos, y Python trae una pequeña, SQLite, en su biblioteca estándar.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Guardar en formatos de texto abiertos que otro programa pueda leer.</b> Una ruta relativa se cuenta desde la carpeta donde corres el programa y una absoluta, desde la raíz del disco; <code>pathlib</code> las escribe bien en cualquier sistema. <code>with open(ruta, modo, encoding="utf-8")</code> abre el archivo y lo cierra solo: <code>"r"</code> lee, <code>"w"</code> vacía y escribe, <code>"a"</code> agrega y <code>"x"</code> se niega a pisar uno existente. Un archivo guarda bytes, no letras: la codificación es el cuaderno que los traduce, y escribirla siempre con <code>encoding="utf-8"</code> evita que una tilde se convierta en «Ã©». El módulo <code>csv</code> lee y escribe tablas y respeta las comas dentro de un dato; todo lo que lee es texto, y los montos se convierten a <code>Decimal</code>. El módulo <code>json</code> guarda estructuras con nombres, pero no conoce <code>Decimal</code> ni <code>date</code>, así que se guardan como texto. Y un archivo grande se recorre línea por línea, con un generador, para no cargarlo entero. En el próximo capítulo, el registro aprende qué hacer cuando abrir, leer o convertir un dato sale mal.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>Corres <code>python 02_leer_texto.py</code> dentro de la carpeta <code>cap09_archivos</code> y el programa abre <code>datos/gastos.csv</code>. ¿Qué pasa y por qué?</summary><p>Falla con <code>FileNotFoundError</code>. Una ruta relativa se cuenta desde el directorio actual, y desde <code>cap09_archivos</code> Python busca <code>cap09_archivos/datos/gastos.csv</code>, que no existe. Los programas del curso se corren desde la raíz del proyecto.</p></details><details><summary>¿Qué le pasa a un archivo que ya tenía 12 gastos si lo abres con <code>"w"</code> y no escribes nada?</summary><p>Queda vacío. El modo <code>"w"</code> borra el contenido existente apenas abre el archivo, antes de escribir. Para agregar sin perder lo anterior se usa <code>"a"</code>.</p></details><details><summary>¿Para qué sirve <code>with</code> al abrir un archivo?</summary><p>Cierra el archivo al salir del bloque, también si algo falló a la mitad. Al cerrar, lo escrito en el búfer llega al disco y el sistema libera el archivo.</p></details><details><summary>Un archivo guardado en UTF-8 muestra «CafÃ©» al abrirlo. ¿Qué pasó?</summary><p>Se leyó con otra codificación, como latin-1. Los dos bytes de la «é» en UTF-8 se interpretaron como dos caracteres sueltos. Se corrige abriéndolo con <code>encoding="utf-8"</code>.</p></details><details><summary>¿Por qué <code>linea.split(",")</code> no alcanza para leer un CSV?</summary><p>Porque un dato puede traer comas dentro, como «Pan, leche y huevos». El formato lo entrecomilla, y el módulo <code>csv</code> entiende esas comillas; <code>split</code> parte el dato en dos columnas.</p></details><details><summary>¿Por qué el registro guarda el monto como <code>"3.20"</code> y no como el número <code>3.2</code> en el JSON?</summary><p>Porque <code>json</code> no sabe guardar un <code>Decimal</code>, y convertirlo a <code>float</code> perdería la exactitud de los centavos. Guardado como texto, al leerlo se vuelve a convertir a <code>Decimal</code> sin pérdida.</p></details><details><summary>¿Por qué leer un archivo de a una línea usa mucha menos memoria que <code>readlines()</code>?</summary><p>Porque <code>for linea in f</code> entrega una línea por vuelta y la descarta al pasar a la siguiente, en lugar de guardar todas en una lista. En la medición del capítulo, 300.000 líneas ocuparon unos 35 KB así y unos 24,5 MB de la otra manera.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Por qué existe el BOM y por qué UTF-8 no lo necesita aunque Excel se lo ponga a un CSV?<small>Pista: busca «BOM UTF-8 byte order mark».</small></li><li>¿Por qué Windows termina las líneas con <code>\r\n</code> y macOS y Linux con <code>\n</code>, y de dónde viene la diferencia?<small>Pista: busca «retorno de carro salto de línea historia teletipo».</small></li><li>¿Qué hace el método <code>flush()</code> de un archivo abierto, y en qué se diferencia de cerrarlo?<small>Pista: busca «Python file flush os.fsync».</small></li><li>¿Qué es el formato JSON Lines y cuándo conviene más que un solo documento JSON?<small>Pista: busca «JSON Lines ndjson».</small></li><li>¿Por qué se advierte que nunca hay que abrir con <code>pickle</code> un archivo que viene de otra persona?<small>Pista: busca «pickle seguridad Python».</small></li><li>¿Cómo se guarda y se consulta una tabla de gastos con el módulo <code>sqlite3</code> desde Python?<small>Pista: busca «Python sqlite3 tutorial».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/tutorial/inputoutput.html" target="_blank" rel="noopener">Lectura y escritura de archivos <small>la sección del tutorial oficial de Python sobre <code>open</code>, <code>with</code> y los métodos de lectura, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/pathlib.html" target="_blank" rel="noopener">pathlib: rutas de sistema de archivos orientadas a objetos <small>todas las propiedades y los métodos de <code>Path</code>, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/csv.html" target="_blank" rel="noopener">csv: lectura y escritura de archivos CSV <small><code>reader</code>, <code>writer</code>, <code>DictReader</code>, <code>DictWriter</code> y los parámetros de formato, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/json.html" target="_blank" rel="noopener">json: codificador y decodificador de JSON <small><code>dump</code>, <code>load</code>, <code>indent</code>, <code>ensure_ascii</code> y la tabla de tipos, en español</small></a><a class="vid" href="https://docs.python.org/es/3/howto/unicode.html" target="_blank" rel="noopener">Cómo trabajar con Unicode <small>qué es Unicode, qué es una codificación y cómo trata Python el texto, en español</small></a><a class="vid" href="https://www.rfc-editor.org/rfc/rfc8259" target="_blank" rel="noopener">RFC 8259: el formato JSON <small>la especificación oficial de JSON, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="09-lab-1"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const INICIAL='Pagar la luz\nComprar pan\n';
+  const modo=$('.p09a-modo'),accion=$('.p09a-accion'),existe=$('.p09a-existe');
+  const cod=$('.p09a-cod'),antes=$('.p09a-antes'),despues=$('.p09a-despues'),sal=$('.p09a-sal'),lec=$('.p09a-lectura'),est=$('.p09a-estado'),btn=$('.p09a-ir');
+  const programa=()=>'with open("notas.txt", "'+modo.value+'", encoding="utf-8") as f:\n'+
+    (accion.value==='escribir'?'    f.write("Solo esta")\n':'    print(f.read())\n');
+  function verArchivo(el,texto,clase){
+    el.className='p09a-arch '+(clase||'');
+    if(texto===null){el.classList.add('p09a-nada');el.textContent='(el archivo no existe)';return;}
+    if(texto===''){el.classList.add('p09a-nada');el.textContent='(el archivo existe y está vacío)';return;}
+    el.innerHTML=FP.esc(texto).replace(/\n/g,'<span class="p09a-nl">↵</span>\n');
+  }
+  function reiniciar(){
+    cod.textContent=programa();
+    verArchivo(antes,existe.checked?INICIAL:null);
+    despues.className='p09a-arch p09a-nada';despues.textContent='(pulsa «Ejecutar»)';
+    sal.textContent='';
+  }
+  [modo,accion,existe].forEach(e=>e.addEventListener('change',()=>{reiniciar();lec.textContent='Pulsa «Ejecutar» para ver qué le pasa al archivo con este modo.';}));
+  reiniciar();
+  const QUE={
+    r:'«r» abre para leer: el archivo no se toca nunca. Si no existe, falla; si intentas escribir, también.',
+    w:'«w» vacía el archivo apenas lo abre, antes de que escribas nada, y lo crea si no existía.',
+    a:'«a» deja intacto lo que había y escribe siempre al final. Si el archivo no existe, lo crea.',
+    x:'«x» solo crea: se niega a trabajar con un archivo que ya existe, para no pisarlo por error.',
+    'r+':'«r+» lee y escribe sin vaciar: lo que escribes pisa el texto desde el principio, letra por letra, sin borrar el resto.'
+  };
+  btn.addEventListener('click',async()=>{
+    btn.disabled=true;est.textContent='Ejecutando…';
+    const m=modo.value,a=accion.value,ex=existe.checked;
+    try{
+      const r=await FP.correr(programa(),{archivos:()=>ex?{'notas.txt':INICIAL}:{}},t=>{est.textContent=t;});
+      const fin=(r.archivos&&Object.prototype.hasOwnProperty.call(r.archivos,'notas.txt'))?r.archivos['notas.txt']:null;
+      const ini=ex?INICIAL:null;
+      const mismo=fin===ini;
+      verArchivo(despues,fin,mismo?'p09a-igual':'p09a-cambio');
+      sal.innerHTML=FP.esc(r.salida||'')+(r.error?'<span class="p09a-err">'+FP.esc(r.error.texto)+'</span>':'');
+      if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa no imprimió nada)</span>';
+      let t='';
+      if(r.error){
+        t='<span class="warn">'+FP.esc(r.error.tipo)+'.</span> ';
+        if(r.error.tipo==='FileNotFoundError')t+='El archivo no existe y el modo «'+m+'» no sabe crearlo: solo «w», «a» y «x» lo crean. ';
+        else if(r.error.tipo==='FileExistsError')t+='El archivo ya existe y «x» se negó a pisarlo. ';
+        else if(r.error.tipo==='UnsupportedOperation')t+='El modo «'+m+'» no permite '+(a==='escribir'?'escribir':'leer')+'. ';
+        t+=(fin===null?'':(mismo?'El archivo quedó como estaba.':'Ojo: el archivo cambió aunque el programa falló, porque abrirlo ya lo modificó.'));
+      }else{
+        t='<span class="ok">El programa corrió.</span> ';
+        t+=mismo?'El archivo quedó igual que antes. ':'El archivo cambió. ';
+      }
+      t+=' '+QUE[m];
+      lec.innerHTML=t;
+      est.textContent='Listo.';
+    }catch(e){est.textContent=e.message;}
+    finally{btn.disabled=false;}
+  });
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="09-lab-2"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const CSV='fecha,descripcion,categoria,monto\n2026-11-03,Mercado,comida,42.30\n2026-11-05,Pase de bus del mes,transporte,25.00\n2026-11-08,Luz,casa,31.75\n2026-11-12,Farmacia,salud,8.90\n2026-11-15,Cine,ocio,12.00\n2026-11-22,Mercado,comida,38.65\n2026-11-28,Internet,casa,29.99\n2026-12-01,Mercado,comida,45.10\n2026-12-02,Taxi,transporte,6.40\n2026-12-04,Agua,casa,14.20\n2026-12-05,Libro,ocio,18.50\n2026-12-07,Café,comida,3.20\n';
+  const CAMPOS='fieldnames=["fecha", "descripcion", "categoria", "monto"]';
+  const PROGRAMAS={
+    csv:'import csv\n\nwith open("datos/gastos.csv", encoding="utf-8", newline="") as f:\n    gastos = list(csv.DictReader(f))\n\ndiciembre = [g for g in gastos if g["fecha"].startswith("2026-12")]\n\nwith open("diciembre.csv", "w", encoding="utf-8", newline="") as f:\n    escritor = csv.DictWriter(f, '+CAMPOS+')\n    escritor.writeheader()\n    escritor.writerows(diciembre)\n\nprint(len(diciembre), "gastos guardados en diciembre.csv")\n',
+    json:'import csv\nimport json\n\nwith open("datos/gastos.csv", encoding="utf-8", newline="") as f:\n    gastos = list(csv.DictReader(f))\n\ndiciembre = [g for g in gastos if g["fecha"].startswith("2026-12")]\n\nwith open("diciembre.json", "w", encoding="utf-8") as f:\n    json.dump(diciembre, f, ensure_ascii=False, indent=2)\n\nprint(len(diciembre), "gastos guardados en diciembre.json")\n',
+    dos:'import csv\nimport json\n\nwith open("datos/gastos.csv", encoding="utf-8", newline="") as f:\n    gastos = list(csv.DictReader(f))\n\nwith open("copia.csv", "w", encoding="utf-8", newline="") as f:\n    escritor = csv.DictWriter(f, '+CAMPOS+')\n    escritor.writeheader()\n    escritor.writerows(gastos)\n\nwith open("copia.json", "w", encoding="utf-8") as f:\n    json.dump(gastos, f, ensure_ascii=False, indent=2)\n\nprint(len(gastos), "gastos guardados en dos formatos")\n',
+    comas:'import csv\n\nfecha = "2026-12-09"\ndescripcion = "Pan, leche y huevos"\ncategoria = "comida"\nmonto = "9.80"\n\nwith open("diciembre.csv", "w", encoding="utf-8", newline="") as f:\n    f.write("fecha,descripcion,categoria,monto\\n")\n    escritor = csv.writer(f)\n    escritor.writerow([fecha, descripcion, categoria, monto])\n\nwith open("diciembre.csv", encoding="utf-8", newline="") as f:\n    for fila in csv.reader(f):\n        print(len(fila), "columnas:", fila)\n'
+  };
+  const lista=$('.p09b-lista'),vista=$('.p09b-vista'),lec=$('.p09b-lectura');
+  function mostrarLista(r){
+    const nombres=Object.keys(r.archivos||{});
+    lista.innerHTML='';
+    nombres.forEach(n=>{
+      const b=document.createElement('button');b.type='button';
+      const t=r.archivos[n];
+      const nuevo=n!=='datos/gastos.csv';
+      b.innerHTML='<span class="'+(nuevo?'p09b-nuevo':'')+'">'+FP.esc(n)+'</span><small>'+(t===null?'binario':t.length+' car.')+(nuevo?' · nuevo':'')+'</small>';
+      b.addEventListener('click',()=>elegir(n,r));
+      lista.appendChild(b);
+    });
+  }
+  function elegir(n,r){
+    [...lista.children].forEach((b,i)=>b.setAttribute('aria-pressed',Object.keys(r.archivos)[i]===n?'true':'false'));
+    const t=r.archivos[n];
+    vista.classList.toggle('p09b-vacio',t===null);
+    vista.textContent=t===null?'(no es un archivo de texto)':t;
+  }
+  function lectura(r){
+    const a=r.archivos||{};
+    if(r.error){lec.innerHTML='<span class="warn">'+FP.esc(r.error.tipo)+(r.error.linea?' en la línea '+r.error.linea:'')+'.</span> Lee el mensaje de la salida: dice qué pasó. Los archivos que el programa alcanzó a escribir antes del error aparecen en la lista.';return;}
+    if(typeof a['copia.csv']==='string'&&typeof a['copia.json']==='string'){
+      const c=a['copia.csv'].length,j=a['copia.json'].length;
+      lec.innerHTML='<span class="ok">Los mismos 12 gastos en dos formatos.</span> El CSV ocupa <b>'+c+'</b> caracteres y el JSON <b>'+j+'</b>: unas <b>'+(j/c).toFixed(1).replace('.',',')+'</b> veces más, porque el JSON repite el nombre de cada campo en cada gasto. Toca cada archivo para compararlos.';
+      return;
+    }
+    const nuevos=Object.keys(a).filter(n=>n!=='datos/gastos.csv');
+    if(typeof a['diciembre.csv']==='string'&&/columnas/.test(r.salida||'')){
+      const cols=(r.salida.match(/^(\d+) columnas/gm)||[]).map(x=>parseInt(x));
+      const mal=cols.some(n=>n!==4);
+      lec.innerHTML=mal
+        ?'<span class="warn">La fila de datos tiene '+cols[cols.length-1]+' columnas en lugar de 4.</span> La coma de «Pan, leche y huevos» se tomó como un separador y el monto cayó en una columna que no le corresponde.'
+        :'<span class="ok">Las dos filas tienen 4 columnas.</span> Con <code>csv.writer</code>, la descripción con comas quedó entre comillas y al leerla vuelve entera. Abre <code>diciembre.csv</code> y búscalas.';
+      return;
+    }
+    lec.innerHTML=nuevos.length
+      ?'<span class="ok">El programa escribió '+nuevos.map(n=>'<code>'+FP.esc(n)+'</code>').join(' y ')+'.</span> Tócalo en la lista para abrirlo. Cada vez que ejecutas, el disco virtual empieza de nuevo con solo <code>datos/gastos.csv</code>.'
+      :'El programa no escribió ningún archivo.';
+  }
+  let ed=null;
+  function montar(clave){
+    const caja=$('.p09b-ed');caja.innerHTML='';
+    lista.innerHTML='';vista.textContent='';vista.classList.add('p09b-vacio');
+    lec.textContent='Pulsa «Ejecutar»: el programa corre con Python de verdad y los archivos que escribe aparecen en la lista, junto a datos/gastos.csv, que ya estaba.';
+    ed=FP.editor(caja,{codigo:PROGRAMAS[clave],filas:PROGRAMAS[clave].split('\n').length,
+      archivos:()=>({'datos/gastos.csv':CSV}),
+      alCorrer(r){
+        mostrarLista(r);
+        const nuevos=Object.keys(r.archivos||{}).filter(n=>n!=='datos/gastos.csv');
+        elegir(nuevos.length?nuevos[0]:'datos/gastos.csv',r);
+        lectura(r);
+      },
+      alRestaurar(){lista.innerHTML='';vista.textContent='';}
+    });
+  }
+  $('.p09b-prog').addEventListener('change',e=>montar(e.target.value));
+  montar('csv');
+})();
+</script>
+</body>
+</html>

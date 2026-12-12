@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Excepciones · Programación en Python · Programación en Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El lenguaje Python para quien ya conoce las bases de la programación: tipos y cadenas, colecciones, iteradores y generadores, clases, módulos, entornos virtuales con pip, archivos y excepciones, con código que corre en la misma página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="excepciones">
+<header class="topbar"><a class="brand" href="index.html">Programación en <b>Python</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 11</span><h1>Excepciones en Python</h1><p class="lede">El registro de gastos ya guarda y lee archivos, pero todavía se cae con el primer dato malo: un monto escrito con letras, una fecha que no existe, un archivo que falta. En este capítulo aprendes a la manera de Python a leer el aviso que da cuando algo falla, a atrapar exactamente el error que esperas y dejar pasar los demás, a crear las excepciones propias del registro (MontoInvalido, CategoriaDesconocida, FechaInvalida) y a limpiar lo que abriste aunque todo salga mal.</p><p class="descargas"><a href="10-excepciones.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Un error es una excepción: lo común está en Fundamentos y lo propio de Python, aquí</h2><div class="prose"><p>Un programa que lee un monto que escribió una persona, o un archivo que preparó otra, recibe de vez en cuando algo que no esperaba. El registro de gastos del capítulo 9 abre <code>datos/gastos.csv</code> con cuidado, pero si el archivo no está, o si una fila dice <code>seis</code> donde iba un número, el programa se detiene a la mitad con un mensaje en inglés. Hay que decidir qué hacer en cada caso, y no es lo mismo: un archivo que falta se puede tratar como «registro vacío»; un monto imposible, como «rechaza ese gasto y avisa por qué».</p><p>Qué es un error, las tres familias (de sintaxis, de ejecución y de lógica), cómo leer un mensaje, cómo depurar con método y cómo validar la entrada con un <code>try</code> sencillo están en <a href="https://aaramirez.github.io/fundamentos-programacion/12-errores.html" target="_blank" rel="noopener">Fundamentos de programación, capítulo 12</a>, y aquí no se repiten. Este capítulo trata lo propio de Python: su manera de modelar los errores.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una cadena de mando. La persona que atiende la caja encuentra un billete falso. Si es algo que ella sabe resolver, lo resuelve. Si no, no lo esconde ni se queda parada: avisa a su supervisor, y este a su jefe, y así hasta que alguien sabe qué hacer. Si el aviso llega hasta arriba y nadie lo atiende, la tienda cierra ese día. En Python, el aviso es una <b>excepción</b> (<i>exception</i>): un objeto que describe qué falló y que sube por las funciones que se estaban ejecutando hasta que alguien lo <b>atrapa</b> (<i>catch</i>). Si llega arriba sin que nadie lo atrape, el programa termina y Python imprime el recorrido del aviso.</p></div><div class="prose"><p>A diferencia de lenguajes donde las funciones devuelven códigos de error que hay que revisar a mano, en Python una función que no puede cumplir su tarea <b>lanza</b> (<i>raise</i>) una excepción, y quien llamó no tiene que revisar nada si no sabe resolver el problema: la excepción sigue su camino sola. Los cuatro verbos de este capítulo son lanzar (<code>raise</code>), atrapar (<code>except</code>), limpiar (<code>finally</code> y <code>with</code>) y declarar qué clase de problema es (las clases de excepción). La idea de fondo, que se llama <b>EAFP</b> (<i>easier to ask forgiveness than permission</i>, es más fácil pedir perdón que permiso), es lo típico de Python: en lugar de comprobar antes si todo está bien, se intenta hacer lo que se quiere y se atrapa el error si ocurre. Su opuesto es <b>LBYL</b> (<i>look before you leap</i>, mira antes de saltar), que es lo que hace un <code>if</code> que pregunta antes de actuar. Los dos estilos existen; en Python, el primero suele ser más corto y más seguro con archivos y datos de fuera, porque entre mirar y actuar las cosas pueden cambiar (el archivo que existía hace un instante ya no está).</p></div></section>
+<section><h2>El traceback de Python y los nombres de sus excepciones más comunes</h2><div class="prose"><p>Cuando una excepción llega hasta arriba sin que nadie la atrape, Python imprime su <b>traceback</b> (<i>rastro de las llamadas</i>). <code>01_traceback.py</code> tiene tres funciones encadenadas y un monto con letras:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def convertir(texto):</span>
+<span class="ln">    return float(texto)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def leer_monto(texto):</span>
+<span class="ln">    monto = convertir(texto)</span>
+<span class="ln">    return monto</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(leer_monto("45.10"))</span>
+<span class="ln">print(leer_monto("doce"))</span>
+<span class="ln">print("esta línea nunca se imprime")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">45.1</span>
+<span class="ln">Traceback (most recent call last):</span>
+<span class="ln">  File "…\cap10_excepciones\01_traceback.py", line 14, in &lt;module&gt;</span>
+<span class="ln">    print(leer_monto("doce"))</span>
+<span class="ln">          ^^^^^^^^^^^^^^^^^^</span>
+<span class="ln">  File "…\cap10_excepciones\01_traceback.py", line 9, in leer_monto</span>
+<span class="ln">    monto = convertir(texto)</span>
+<span class="ln">            ^^^^^^^^^^^^^^^^</span>
+<span class="ln">  File "…\cap10_excepciones\01_traceback.py", line 5, in convertir</span>
+<span class="ln">    return float(texto)</span>
+<span class="ln">           ^^^^^^^^^^^^</span>
+<span class="ln">ValueError: could not convert string to float: 'doce'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(La ruta va acortada con <code>…</code>; en tu terminal aparece completa.) Cómo se lee un traceback (la última línea dice qué pasó, las líneas <code>File</code> dicen dónde, y se leen de abajo hacia arriba) lo viste en el <a href="https://aaramirez.github.io/fundamentos-programacion/12-errores.html" target="_blank" rel="noopener">capítulo 12 de Fundamentos</a>. Lo que aporta Python es que el nombre de cada error es una pista precisa: <code>ValueError</code> dice que el tipo del dato era correcto (un texto) pero su valor no (no tiene forma de número). Dos cosas más sobre este ejemplo. La primera línea, <code>45.1</code>, sí se imprimió: el programa funcionó hasta el segundo <code>print</code>. Y las tres líneas <code>File</code> cuentan el camino completo: <code>&lt;module&gt;</code> llamó a <code>leer_monto</code>, que llamó a <code>convertir</code>, donde ocurrió el error.</p></div><figure class="fig fig-esquema" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:740px" role="img" aria-label="Las partes del traceback de 01_traceback.py. El rastro completo en letra monoespaciada, con rótulos a la derecha. La primera línea, Traceback most recent call last, significa que la llamada más reciente va al final. Siguen tres pares de líneas File con su línea de código: la línea 14, en el programa principal, llamó a leer_monto; la línea 9, en leer_monto, llamó a convertir; y la línea 5, en convertir, es donde ocurrió el error. Los signos de intercalación debajo del código marcan qué parte de la línea falló. La última línea, resaltada, tiene la clase de la excepción, ValueError, que dice qué tipo de problema fue, y el mensaje, could not convert string to float: doce, el detalle con el dato que falló. Cuatro números indican el orden de lectura, de abajo hacia arriba: 1 la última línea, 2 la última línea File, 3 la línea File anterior, 4 la primera línea File.">
+<defs>
+<marker id="f10d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="20" y="30" width="500" height="320" rx="8" class="caja"/>
+<g class="t-mono">
+<text x="34" y="56" class="t t-s">Traceback (most recent call last):</text>
+<text x="34" y="80" class="t t-s">  File "…\01_traceback.py", line 14, in &lt;module&gt;</text>
+<text x="34" y="100" class="t t-s t-b">    print(leer_monto("doce"))</text>
+<text x="34" y="118" class="t t-s k-warm">          ^^^^^^^^^^^^^^^^^^</text>
+<text x="34" y="144" class="t t-s">  File "…\01_traceback.py", line 9, in leer_monto</text>
+<text x="34" y="164" class="t t-s t-b">    monto = convertir(texto)</text>
+<text x="34" y="182" class="t t-s k-warm">            ^^^^^^^^^^^^^^^^</text>
+<text x="34" y="208" class="t t-s">  File "…\01_traceback.py", line 5, in convertir</text>
+<text x="34" y="228" class="t t-s t-b">    return float(texto)</text>
+<text x="34" y="246" class="t t-s k-warm">           ^^^^^^^^^^^^</text>
+</g>
+<rect x="28" y="274" width="484" height="66" rx="6" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="40" y="298" class="t t-s t-mono t-b k-warm">ValueError<tspan class="t-m" style="font-weight:400">:</tspan></text>
+<text x="40" y="320" class="t t-s t-mono">could not convert string to float: 'doce'</text>
+<circle cx="552" cy="307" r="12" style="fill:var(--accent)"/><text x="552" y="312" class="t t-s t-b" text-anchor="middle" style="fill:var(--card)">1</text>
+<circle cx="552" cy="203" r="12" style="fill:var(--accent)"/><text x="552" y="208" class="t t-s t-b" text-anchor="middle" style="fill:var(--card)">2</text>
+<circle cx="552" cy="139" r="12" style="fill:var(--accent)"/><text x="552" y="144" class="t t-s t-b" text-anchor="middle" style="fill:var(--card)">3</text>
+<circle cx="552" cy="75" r="12" style="fill:var(--accent)"/><text x="552" y="80" class="t t-s t-b" text-anchor="middle" style="fill:var(--card)">4</text>
+<path d="M536 307H522M536 203H522M536 139H522M536 75H522" class="ln"/>
+<text x="578" y="56" class="t t-s t-m">empieza el rastro: la llamada más reciente va al final</text>
+<text x="578" y="76" class="t t-s t-b">el programa principal (&lt;module&gt;)</text>
+<text x="578" y="92" class="t t-s">en la línea 14 llamó a leer_monto</text>
+<text x="578" y="140" class="t t-s t-b">leer_monto</text>
+<text x="578" y="156" class="t t-s">en la línea 9 llamó a convertir</text>
+<text x="578" y="204" class="t t-s t-b">convertir: aquí ocurrió el error</text>
+<text x="578" y="220" class="t t-s">en la línea 5, la llamada a float</text>
+<text x="578" y="250" class="t t-s k-warm">^^^^ marcan qué parte de la línea falló</text>
+<text x="578" y="296" class="t t-s t-b k-warm">ValueError: la clase de la excepción</text>
+<text x="578" y="312" class="t t-s">qué tipo de problema fue: un valor inválido</text>
+<text x="578" y="334" class="t t-s t-b k-warm">el mensaje: el detalle, con el dato</text>
+<text x="20" y="378" class="t t-s t-m">Se lee de abajo hacia arriba, en el orden de los números: qué pasó (1), dónde (2) y quién lo llamó (3 y 4).</text>
+</svg></div><figcaption><b>Las partes del traceback de <code>01_traceback.py</code>.</b> El rastro completo en letra monoespaciada, con rótulos a la derecha. <code>Traceback (most recent call last):</code> está rotulado «la llamada más reciente va al final». Las tres líneas <code>File</code>, con su línea de código debajo, están rotuladas «el camino: del programa principal (<code>&lt;module&gt;</code>) a la función donde ocurrió». Una flecha lateral de abajo hacia arriba dice «se lee de abajo hacia arriba». Los signos <code>^^^^</code> debajo del código están rotulados «qué parte de la línea falló». La última línea va resaltada y partida en dos: <code>ValueError</code> («la clase de la excepción: qué tipo de problema») y <code>could not convert string to float: 'doce'</code> («el mensaje: el detalle, con el dato que falló»).</figcaption></figure><div class="prose"><p>Una excepción no es solo un mensaje: es un <b>objeto</b> (el <a href="https://aaramirez.github.io/programacion-python/06-clases-y-objetos.html" target="_blank" rel="noopener">capítulo 6</a> explica qué es) de una clase cuyo nombre importa, como <code>ValueError</code>, y con un texto, <code>e.args</code>. Python trae más de sesenta clases de excepciones, pero en la práctica se usan pocas. <code>02_nombres_comunes.py</code> provoca doce a propósito y muestra el nombre y el mensaje real de cada una:</p><div class="tbl"><table><thead><tr><th>Qué se intenta</th><th>Excepción</th><th>Mensaje</th></tr></thead><tbody><tr><td><code>float("doce")</code></td><td><code>ValueError</code></td><td><code>could not convert string to float: 'doce'</code></td></tr><tr><td><code>"Total: " + 87.4</code></td><td><code>TypeError</code></td><td><code>can only concatenate str (not "float") to str</code></td></tr><tr><td><code>sum([]) / len([])</code></td><td><code>ZeroDivisionError</code></td><td><code>division by zero</code></td></tr><tr><td><code>[45.10, 6.40][5]</code></td><td><code>IndexError</code></td><td><code>list index out of range</code></td></tr><tr><td><code>{"descripcion": "Taxi"}["monto"]</code></td><td><code>KeyError</code></td><td><code>'monto'</code></td></tr><tr><td><code>totl</code></td><td><code>NameError</code></td><td><code>name 'totl' is not defined</code></td></tr><tr><td><code>"Taxi".agregar()</code></td><td><code>AttributeError</code></td><td><code>'str' object has no attribute 'agregar'</code></td></tr><tr><td><code>open("datos/nada.csv")</code></td><td><code>FileNotFoundError</code></td><td><code>[Errno 2] No such file or directory: 'datos/nada.csv'</code></td></tr><tr><td><code>int("12,50")</code></td><td><code>ValueError</code></td><td><code>invalid literal for int() with base 10: '12,50'</code></td></tr><tr><td><code>next(iter([]))</code></td><td><code>StopIteration</code></td><td>(sin mensaje)</td></tr><tr><td><code>import no_existe</code></td><td><code>ModuleNotFoundError</code></td><td><code>No module named 'no_existe'</code></td></tr><tr><td><code>Decimal("doce")</code></td><td><code>InvalidOperation</code></td><td><code>[&lt;class 'decimal.ConversionSyntax'&gt;]</code></td></tr></tbody></table></div><p>(Los mensajes pueden cambiar un poco entre versiones de Python: en las más nuevas a veces suman una sugerencia, como <code>Did you mean: 'total'?</code>.) Cada una cuenta algo distinto. <code>ValueError</code> y <code>TypeError</code> dicen que un dato no sirve (por su valor o por su tipo). <code>IndexError</code> y <code>KeyError</code> dicen que se buscó donde no hay nada, y <code>KeyError</code> es, de todas, la que más se ve al trabajar con diccionarios. <code>NameError</code> y <code>AttributeError</code> casi siempre son errores de escritura del programa, no de los datos. <code>FileNotFoundError</code> es el archivo que falta, que viste en el capítulo anterior, y <code>StopIteration</code> es el aviso con que un iterador dice que no tiene más elementos: ya lo conoces del <a href="https://aaramirez.github.io/programacion-python/05-iteradores-y-generadores.html" target="_blank" rel="noopener">capítulo 5</a>, y <code>for</code> lo atrapa por ti. La última, <code>InvalidOperation</code>, es la del módulo <code>decimal</code>, la que pasa cuando un texto no se puede convertir a <code>Decimal</code>, y es la que peor se explica a sí misma: la usará el registro más adelante.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lee un traceback de tres llamadas</h3></div><p>Vas a correr el programa que falla a propósito, leer su rastro y cambiar el dato para ver el otro mensaje. Abre una terminal en la carpeta <code>gastos</code>, con el entorno virtual activo.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python cap10_excepciones/01_traceback.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el programa y lee la última línea: ¿qué clase de excepción es y qué dice?</span></li><li><span>Cuenta las líneas <code>File</code> y anota, de abajo hacia arriba, el nombre de la función de cada una.</span></li><li><span>Abre <code>01_traceback.py</code> en tu editor, cambia <code>"doce"</code> por <code>"12,50"</code> y vuelve a correrlo.</span></li><li><span>Cámbialo por <code>""</code> (dos comillas sin nada) y córrelo otra vez.</span></li></ol><p><b>Qué observar:</b> el programa imprime <code>45.1</code> y después el rastro, con tres líneas <code>File</code>: <code>convertir</code>, <code>leer_monto</code> y <code>&lt;module&gt;</code>, de abajo hacia arriba, y termina en <code>ValueError</code>. Con <code>"12,50"</code>, el mensaje dice <code>could not convert string to float: '12,50'</code>: Python solo reconoce el punto como separador decimal, no la coma. Con la cadena vacía, <code>could not convert string to float: ''</code>. El tipo de error es el mismo y el detalle del mensaje cambia con el dato.</p></div></section>
+<section><h2><code>try</code>, <code>except</code>, <code>else</code> y <code>finally</code></h2><div class="prose"><p>Para que el programa no termine, se envuelve lo que puede fallar en un <code>try</code> (intenta). Si ocurre la excepción que esperas, Python salta al <code>except</code> que la nombra y el programa sigue. Esta estructura tiene cuatro bloques, y cada uno tiene un momento. <code>03_try_except.py</code> imprime un mensaje en cada uno para que se vea el orden:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def leer_monto(texto):</span>
+<span class="ln">    print(f"leyendo {texto!r}")</span>
+<span class="ln">    try:</span>
+<span class="ln">        monto = float(texto)</span>
+<span class="ln">    except ValueError:</span>
+<span class="ln">        print("  except: no es un número")</span>
+<span class="ln">        return None</span>
+<span class="ln">    else:</span>
+<span class="ln">        print(f"  else: se convirtió a {monto}")</span>
+<span class="ln">        return monto</span>
+<span class="ln">    finally:</span>
+<span class="ln">        print("  finally: esto pasa siempre")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for texto in ["45.10", "doce"]:</span>
+<span class="ln">    resultado = leer_monto(texto)</span>
+<span class="ln">    print("  resultado:", resultado)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">leyendo '45.10'</span>
+<span class="ln">  else: se convirtió a 45.1</span>
+<span class="ln">  finally: esto pasa siempre</span>
+<span class="ln">  resultado: 45.1</span>
+<span class="ln">leyendo 'doce'</span>
+<span class="ln">  except: no es un número</span>
+<span class="ln">  finally: esto pasa siempre</span>
+<span class="ln">  resultado: None</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ul><li><b><code>try</code></b>: el bloque de lo que puede fallar. Debe ser corto: solo las líneas donde esperas el error, no todo el programa.</li><li><b><code>except ValueError</code></b>: corre solo si el <code>try</code> lanzó esa excepción (o una de sus clases hijas, como verás en la sección siguiente). Si el <code>try</code> no falla, se salta.</li><li><b><code>else</code></b>: corre solo si el <code>try</code> terminó <b>sin</b> excepción. Es el lugar para lo que depende de que todo salió bien. Parece lo mismo que poner esas líneas al final del <code>try</code>, pero no: una excepción en el <code>else</code> no la atrapa el <code>except</code> de arriba, de modo que el <code>try</code> queda solo con lo que quieres vigilar.</li><li><b><code>finally</code></b>: corre <b>siempre</b>: haya habido excepción o no, se haya atrapado o no, y aun si el bloque hace un <code>return</code>, como aquí. Fíjate en la salida: en los dos casos <code>finally</code> se imprime antes de que la función devuelva su resultado.</li></ul><p><code>except</code> puede traer un nombre con <code>as</code>, que da acceso a la excepción misma (<code>except ValueError as e:</code>, y <code>str(e)</code> es su mensaje), y un solo <code>except</code> puede atrapar varias clases a la vez si las das en una tupla: <code>except (ValueError, TypeError):</code>. Y puedes poner varios <code>except</code> seguidos, uno por cada clase que quieras tratar distinto.</p></div><figure class="fig fig-flujo" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:740px" role="img" aria-label="El camino de try, except, else y finally. Un diagrama de flujo de arriba hacia abajo. Primero la caja try, con el código que puede fallar. De ella sale un rombo: lanzó una excepción. Por el no, una flecha verde va a else, que corre solo si no falló, y de ahí a finally. Por el sí, otro rombo: hay un except que la nombre. Por el sí, la flecha baja a except Clase, que trata el error, y de ahí a finally. Por el no, una flecha naranja va directo a finally y de ahí la excepción sigue su camino por las funciones que llamaron. Finally está resaltado con el texto siempre corre. A la derecha, el ejemplo de leer_monto: el texto 45.10 recorre try, else y finally; el texto doce recorre try, except y finally.">
+<defs>
+<marker id="f10d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f10d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+<marker id="f10d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="190" y="16" width="260" height="56" rx="8" class="c-tra"/>
+<text x="320" y="40" class="t t-mono t-b k-tra" text-anchor="middle">try:</text>
+<text x="320" y="58" class="t t-s" text-anchor="middle">el código que puede fallar</text>
+<path d="M320 72V98" class="ln" marker-end="url(#f10d2-a)"/>
+<path d="M320 100L440 142L320 184L200 142Z" class="caja"/>
+<text x="320" y="147" class="t t-s t-b" text-anchor="middle">¿lanzó una excepción?</text>
+<path d="M200 142H110V232" style="fill:none;stroke:var(--good);stroke-width:1.8" marker-end="url(#f10d2-g)"/>
+<text x="150" y="134" class="t t-s t-b" style="fill:var(--good)" text-anchor="middle">no</text>
+<path d="M320 184V212" class="ln" marker-end="url(#f10d2-a)"/>
+<text x="332" y="204" class="t t-s t-m">sí</text>
+<rect x="20" y="234" width="180" height="62" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="110" y="258" class="t t-mono t-b" text-anchor="middle" style="fill:var(--good)">else:</text>
+<text x="110" y="278" class="t t-s" text-anchor="middle">solo si no falló</text>
+<path d="M320 214L440 256L320 298L200 256Z" class="caja"/>
+<text x="320" y="253" class="t t-s t-b" text-anchor="middle">¿hay un except</text>
+<text x="320" y="268" class="t t-s t-b" text-anchor="middle">que la nombre?</text>
+<path d="M320 298V338" class="ln" marker-end="url(#f10d2-a)"/>
+<text x="332" y="324" class="t t-s t-m">sí</text>
+<rect x="210" y="340" width="220" height="62" rx="8" class="c-apl"/>
+<text x="320" y="364" class="t t-mono t-b k-apl" text-anchor="middle">except Clase:</text>
+<text x="320" y="384" class="t t-s" text-anchor="middle">trata el error</text>
+<path d="M440 256H560V440H534" style="fill:none;stroke:var(--warm);stroke-width:1.8" marker-end="url(#f10d2-w)"/>
+<text x="572" y="330" class="t t-s t-b k-warm">no</text>
+<text x="572" y="346" class="t t-s k-warm">la excepción sigue su</text>
+<text x="572" y="362" class="t t-s k-warm">camino, pero antes</text>
+<text x="572" y="378" class="t t-s k-warm">corre finally</text>
+<path d="M110 296V438" style="fill:none;stroke:var(--good);stroke-width:1.8" marker-end="url(#f10d2-g)"/>
+<path d="M320 402V438" class="ln" marker-end="url(#f10d2-a)"/>
+<rect x="30" y="440" width="504" height="62" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="282" y="466" class="t t-mono t-b" text-anchor="middle" style="fill:var(--accent)">finally:</text>
+<text x="282" y="486" class="t t-s" text-anchor="middle">siempre corre: con error o sin él, atrapado o no, aun con un return</text>
+<rect x="620" y="16" width="260" height="190" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="634" y="38" class="t t-xs t-m">EL EJEMPLO leer_monto(texto)</text>
+<text x="634" y="64" class="t t-s t-mono t-b">"45.10"</text>
+<text x="634" y="82" class="t t-s">try → else → finally</text>
+<text x="634" y="98" class="t t-s t-m">float no falla: no hay excepción</text>
+<text x="634" y="128" class="t t-s t-mono t-b k-warm">"doce"</text>
+<text x="634" y="146" class="t t-s">try → except ValueError → finally</text>
+<text x="634" y="162" class="t t-s t-m">float lanza ValueError y hay un except</text>
+<text x="634" y="192" class="t t-s t-m">en los dos casos: finally</text>
+</svg></div><figcaption><b>El camino de <code>try</code>, <code>except</code>, <code>else</code> y <code>finally</code>.</b> Un diagrama de flujo de arriba hacia abajo. Primero la caja <code>try:</code> con «el código que puede fallar». De ella sale un rombo: «¿lanzó una excepción?». Por el no, una flecha verde baja a <code>else:</code> «solo si no falló» y de ahí a <code>finally:</code>. Por el sí, otro rombo: «¿hay un <code>except</code> que la nombre?». Por el sí, una flecha baja a <code>except Clase:</code> «trata el error» y de ahí a <code>finally:</code>. Por el no, una flecha naranja va directo a <code>finally:</code> y de ahí sigue hacia arriba, con la etiqueta «la excepción sigue su camino por las funciones que llamaron». <code>finally:</code> está resaltado con el texto «siempre corre». Al costado, el ejemplo de <code>leer_monto</code>: <code>"45.10"</code> recorre el camino verde y <code>"doce"</code>, el del <code>except</code>.</figcaption></figure><div class="prose"><p>Si quieres leer un monto de una persona, el <code>try</code> con <code>except ValueError</code> es lo mínimo. Pero hay una trampa conocida de este estilo: tomarlo como un permiso para atrapar todo. La siguiente sección es sobre eso.</p></div></section>
+<section><h2>La jerarquía de excepciones: atrapar el error preciso, no todos</h2><div class="prose"><p>Las excepciones de Python forman un árbol de clases: cada una es un caso particular de su clase madre. <code>ZeroDivisionError</code> es una <code>ArithmeticError</code>, que es una <code>Exception</code>. <code>04_jerarquia.py</code> imprime la cadena de herencia de cinco de ellas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">ValueError -&gt; Exception -&gt; BaseException</span>
+<span class="ln">KeyError -&gt; LookupError -&gt; Exception -&gt; BaseException</span>
+<span class="ln">ZeroDivisionError -&gt; ArithmeticError -&gt; Exception -&gt; BaseException</span>
+<span class="ln">FileNotFoundError -&gt; OSError -&gt; Exception -&gt; BaseException</span>
+<span class="ln">UnicodeDecodeError -&gt; UnicodeError -&gt; ValueError -&gt; Exception -&gt; BaseException</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Un <code>except</code> atrapa la clase que nombras <b>y todas sus descendientes</b>. Por eso <code>except LookupError</code> atrapa tanto un <code>IndexError</code> (una lista) como un <code>KeyError</code> (un diccionario), y <code>except OSError</code> atrapa <code>FileNotFoundError</code>, <code>PermissionError</code> y <code>FileExistsError</code>. Y <code>UnicodeDecodeError</code>, el que aparece cuando un archivo no está en <b>UTF-8</b> (<i>Unicode Transformation Format</i> de 8 bits, la codificación de texto que usa el curso, capítulo 9) y se lee como si lo estuviera, es a la vez un <code>UnicodeError</code> y un <code>ValueError</code>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es como los departamentos de una tienda. Una queja dirigida a «Atención al cliente» la puede recibir cualquier persona del departamento, sea de devoluciones o de garantías. Una queja dirigida a «Devoluciones» solo la atiende esa persona. Si escribes <code>except Exception</code>, estás diciendo «cualquier queja, de cualquiera», y todo lo que llegue ahí lo atiende tu bloque: también las que no entiendes.</p></div><figure class="fig fig-esquema" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:760px" role="img" aria-label="El árbol de las excepciones más comunes. En la raíz, BaseException, con tres ramas: Exception, resaltada porque de ella cuelga casi todo lo que se atrapa, KeyboardInterrupt, que es el Ctrl+C, y SystemExit, que es sys.exit. Bajo Exception hay cinco ramas con hijas: ArithmeticError con ZeroDivisionError y OverflowError; LookupError con IndexError y KeyError; OSError con FileNotFoundError, PermissionError y FileExistsError; ValueError con UnicodeError y, bajo ella, UnicodeDecodeError; e ImportError con ModuleNotFoundError. Un grupo aparte reúne las hijas directas de Exception sin subclases comunes: TypeError, NameError, AttributeError, StopIteration y, en naranja, ErrorDeGasto, la excepción propia del registro, de la que cuelgan MontoInvalido, CategoriaDesconocida y FechaInvalida.">
+<defs>
+<marker id="f10d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="320" y="14" width="140" height="34" rx="7" class="caja"/>
+<text x="390" y="36" class="t t-s t-mono t-b" text-anchor="middle">BaseException</text>
+<path d="M390 48V90M390 70H670V90M670 70H810V90" class="ln"/>
+<rect x="320" y="90" width="140" height="34" rx="7" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="390" y="112" class="t t-s t-mono t-b" text-anchor="middle">Exception</text>
+<rect x="600" y="90" width="140" height="34" rx="7" class="caja"/>
+<text x="670" y="112" class="t t-s t-mono" text-anchor="middle">KeyboardInterrupt</text>
+<text x="670" y="140" class="t t-s t-m" text-anchor="middle">Ctrl+C</text>
+<rect x="750" y="90" width="120" height="34" rx="7" class="caja"/>
+<text x="810" y="112" class="t t-s t-mono" text-anchor="middle">SystemExit</text>
+<text x="810" y="140" class="t t-s t-m" text-anchor="middle">sys.exit()</text>
+<text x="20" y="108" class="t t-s t-m">casi todo lo que se atrapa</text>
+<text x="20" y="124" class="t t-s t-m">cuelga de aquí</text>
+<path d="M390 124V150M90 150H790M90 150V190M265 150V190M440 150V190M615 150V190M790 150V190" class="ln"/>
+<g class="t-mono">
+<rect x="15" y="190" width="150" height="32" rx="7" class="c-tra"/><text x="90" y="211" class="t t-s t-b" text-anchor="middle">ArithmeticError</text>
+<rect x="190" y="190" width="150" height="32" rx="7" class="c-tra"/><text x="265" y="211" class="t t-s t-b" text-anchor="middle">LookupError</text>
+<rect x="365" y="190" width="150" height="32" rx="7" class="c-tra"/><text x="440" y="211" class="t t-s t-b" text-anchor="middle">OSError</text>
+<rect x="540" y="190" width="150" height="32" rx="7" class="c-tra"/><text x="615" y="211" class="t t-s t-b" text-anchor="middle">ValueError</text>
+<rect x="715" y="190" width="150" height="32" rx="7" class="c-tra"/><text x="790" y="211" class="t t-s t-b" text-anchor="middle">ImportError</text>
+</g>
+<path d="M30 222V292M30 252H40M30 292H40" class="ln"/>
+<path d="M205 222V292M205 252H215M205 292H215" class="ln"/>
+<path d="M380 222V332M380 252H390M380 292H390M380 332H390" class="ln"/>
+<path d="M555 222V252H565M572 266V292H579" class="ln"/>
+<path d="M730 222V252H745" class="ln"/>
+<g class="t-mono">
+<rect x="40" y="238" width="140" height="28" rx="6" class="caja"/><text x="110" y="256" class="t t-s" text-anchor="middle">ZeroDivisionError</text>
+<rect x="40" y="278" width="140" height="28" rx="6" class="caja"/><text x="110" y="296" class="t t-s" text-anchor="middle">OverflowError</text>
+<rect x="215" y="238" width="140" height="28" rx="6" class="caja"/><text x="285" y="256" class="t t-s" text-anchor="middle">IndexError</text>
+<rect x="215" y="278" width="140" height="28" rx="6" class="caja"/><text x="285" y="296" class="t t-s" text-anchor="middle">KeyError</text>
+<rect x="390" y="238" width="140" height="28" rx="6" class="caja"/><text x="460" y="256" class="t t-s" text-anchor="middle">FileNotFoundError</text>
+<rect x="390" y="278" width="140" height="28" rx="6" class="caja"/><text x="460" y="296" class="t t-s" text-anchor="middle">PermissionError</text>
+<rect x="390" y="318" width="140" height="28" rx="6" class="caja"/><text x="460" y="336" class="t t-s" text-anchor="middle">FileExistsError</text>
+<rect x="565" y="238" width="140" height="28" rx="6" class="caja"/><text x="635" y="256" class="t t-s" text-anchor="middle">UnicodeError</text>
+<rect x="579" y="278" width="140" height="28" rx="6" class="caja"/><text x="649" y="296" class="t t-s" text-anchor="middle">UnicodeDecodeError</text>
+<rect x="745" y="238" width="150" height="28" rx="6" class="caja"/><text x="820" y="256" class="t t-s" text-anchor="middle">ModuleNotFoundError</text>
+</g>
+<path d="M790 150H890V420H866" style="fill:none;stroke:var(--muted);stroke-width:1.4" marker-end="url(#f10d3-a)"/>
+<rect x="20" y="372" width="846" height="132" rx="10" style="fill:var(--paper);stroke:var(--line);stroke-dasharray:5 4"/>
+<text x="34" y="392" class="t t-xs t-m">TAMBIÉN HIJAS DIRECTAS DE Exception</text>
+<g class="t-mono">
+<rect x="34" y="404" width="110" height="30" rx="7" class="c-tra"/><text x="89" y="424" class="t t-s t-b" text-anchor="middle">TypeError</text>
+<rect x="156" y="404" width="110" height="30" rx="7" class="c-tra"/><text x="211" y="424" class="t t-s t-b" text-anchor="middle">NameError</text>
+<rect x="278" y="404" width="140" height="30" rx="7" class="c-tra"/><text x="348" y="424" class="t t-s t-b" text-anchor="middle">AttributeError</text>
+<rect x="430" y="404" width="130" height="30" rx="7" class="c-tra"/><text x="495" y="424" class="t t-s t-b" text-anchor="middle">StopIteration</text>
+<rect x="582" y="404" width="270" height="30" rx="7" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.8"/><text x="717" y="424" class="t t-s t-b k-warm" text-anchor="middle">ErrorDeGasto (la propia)</text>
+</g>
+<path d="M717 434V444M465 444H795M465 444V452M630 444V452M795 444V452" class="ln"/>
+<g class="t-mono">
+<rect x="400" y="452" width="130" height="28" rx="6" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="465" y="470" class="t t-s k-warm" text-anchor="middle">MontoInvalido</text>
+<rect x="540" y="452" width="180" height="28" rx="6" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="630" y="470" class="t t-s k-warm" text-anchor="middle">CategoriaDesconocida</text>
+<rect x="730" y="452" width="130" height="28" rx="6" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="795" y="470" class="t t-s k-warm" text-anchor="middle">FechaInvalida</text>
+</g>
+<text x="34" y="462" class="t t-s t-m">Un except atrapa la clase que nombras</text>
+<text x="34" y="478" class="t t-s t-m">y todas las que cuelgan de ella.</text>
+</svg></div><figcaption><b>El árbol de las excepciones más comunes.</b> En la raíz, <code>BaseException</code>, con tres ramas: <code>Exception</code> (resaltada: de ella cuelga casi todo lo que se atrapa), <code>KeyboardInterrupt</code> (Ctrl+C) y <code>SystemExit</code> (<code>sys.exit</code>). Bajo <code>Exception</code>, a la izquierda: <code>ArithmeticError</code> con <code>ZeroDivisionError</code> y <code>OverflowError</code>; <code>LookupError</code> con <code>IndexError</code> y <code>KeyError</code>; <code>OSError</code> con <code>FileNotFoundError</code>, <code>PermissionError</code> y <code>FileExistsError</code>; <code>ValueError</code> con <code>UnicodeError</code> y, bajo ella, <code>UnicodeDecodeError</code>; y <code>ImportError</code> con <code>ModuleNotFoundError</code>. A la derecha, ramas sueltas: <code>TypeError</code>, <code>NameError</code>, <code>AttributeError</code> y <code>StopIteration</code>. Una rama aparte, en naranja, muestra dónde se cuelgan las propias del registro: <code>ErrorDeGasto</code> directamente de <code>Exception</code>.</figcaption></figure><div class="prose"><p>Esto tiene dos reglas prácticas.</p><p><b>Primera: atrapa la clase más precisa que puedas.</b> <code>05_manejar_archivo.py</code> lee un archivo que puede no estar, y por eso atrapa <code>FileNotFoundError</code> y no cualquier error:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def leer_lineas(ruta):</span>
+<span class="ln">    try:</span>
+<span class="ln">        with open(ruta, encoding="utf-8") as f:</span>
+<span class="ln">            return f.read().splitlines()</span>
+<span class="ln">    except FileNotFoundError:</span>
+<span class="ln">        print(f"no encuentro {ruta}: empiezo con el registro vacío")</span>
+<span class="ln">        return []</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">13 líneas</span>
+<span class="ln">no encuentro datos/gastoss.csv: empiezo con el registro vacío</span>
+<span class="ln">0 líneas</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Si el archivo existe pero no tienes permiso para leerlo, ese <code>PermissionError</code> <b>no</b> lo atrapa este <code>except</code>: sube y detiene el programa, con razón, porque «registro vacío» sería la respuesta equivocada y un registro vacío que se guarda después pisaría tus gastos. Una excepción que no esperabas es una información: cuando el programa la deja pasar, se entera de que hay algo que no entiende. Cuando quieres ver qué trae la excepción, <code>as e</code> te la entrega: en este caso, <code>e.filename</code> es la ruta que falló y <code>e.strerror</code> su explicación.</p><p><b>Segunda: el orden de los <code>except</code> importa, y gana el primero que coincide.</b> En el siguiente bloque, <code>Exception</code> va antes que <code>ValueError</code> y se queda con todo; el segundo <code>except</code> nunca se ejecuta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">try:</span>
+<span class="ln">    float("doce")</span>
+<span class="ln">except Exception:</span>
+<span class="ln">    print("lo atrapó Exception, la general")</span>
+<span class="ln">except ValueError:</span>
+<span class="ln">    print("lo atrapó ValueError (esta línea no se imprime nunca)")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">lo atrapó Exception, la general</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Python no avisa de este error: lo vigilan los analizadores de código (<i>linters</i>). La regla es poner primero las clases específicas y al final las generales. Y la peor versión de este problema es <code>except Exception: pass</code>, o peor aún un <code>except:</code> sin clase (que además atrapa <code>KeyboardInterrupt</code>, el Ctrl+C con que tú detienes un programa). <code>04_jerarquia.py</code> lo muestra: el programa suma 45,10 USD y después escribe <code>totl</code> en lugar de <code>total</code> (una letra de menos). Con <code>except Exception</code>, imprime <code>algo falló</code>: el mensaje que decía <code>name 'totl' is not defined</code> y la línea exacta se perdieron. Un error de programación que habría saltado a la vista queda escondido, y así los errores duran meses. Atrapar <code>Exception</code> solo es razonable en un punto muy alto del programa, para <b>registrar</b> el error con su traceback y terminar con un aviso, no para seguir como si nada.</p></div><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Árbol de excepciones: elige un <code>except</code> y mira qué errores atrapa y cuáles se le escapan</h3></div><p class="hint">El laboratorio trae el árbol de excepciones y once errores que puedes provocar. Elige la clase del <code>except</code> y verás en el árbol cuáles son las ramas que atrapa, y en la lista cuáles de los errores quedan atrapados y cuáles se escapan. Elige un error y pulsa «Ejecutar este caso» para correrlo de verdad con ese <code>except</code>, o «Comprobar los once con Python» para que Python confirme la predicción del árbol en cada uno.</p><style>
+[id="10-lab-1"] *{font-variant-ligatures:none}
+[id="10-lab-1"] .p10a-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+[id="10-lab-1"] .p10a-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:start}
+@media (max-width:700px){[id="10-lab-1"] .p10a-grid{grid-template-columns:minmax(0,1fr)}}
+[id="10-lab-1"] .p10a-arbol{margin:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:500 .8rem/1.35 var(--f-mono);overflow-x:auto}
+[id="10-lab-1"] .p10a-nodo{display:flex;align-items:center;gap:6px;padding:2px 6px;border-radius:5px;border:1px solid transparent;color:var(--muted);white-space:nowrap}
+[id="10-lab-1"] .p10a-nodo.p10a-cae{background:var(--good-soft);color:var(--ink);border-color:var(--good)}
+[id="10-lab-1"] .p10a-nodo.p10a-sel{background:var(--accent-soft);color:var(--ink);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);font-weight:700}
+[id="10-lab-1"] .p10a-nodo.p10a-ruta{color:var(--ink)}
+[id="10-lab-1"] .p10a-pto{color:var(--warm);font-size:.9em}
+[id="10-lab-1"] .p10a-casos{display:grid;gap:4px;margin:0;padding:0}
+[id="10-lab-1"] .p10a-casos button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:5px 9px;font:500 .82rem var(--f-display);cursor:pointer;min-width:0}
+[id="10-lab-1"] .p10a-casos button small{grid-column:1;font:400 .74rem var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+[id="10-lab-1"] .p10a-casos button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+[id="10-lab-1"] .p10a-ins{grid-column:2;grid-row:1 / span 2;font:700 .72rem var(--f-display);letter-spacing:.04em;padding:2px 8px;border-radius:999px;white-space:nowrap}
+[id="10-lab-1"] .p10a-ins.p10a-si{background:var(--good-soft);color:var(--good)}
+[id="10-lab-1"] .p10a-ins.p10a-no{background:var(--warm-soft);color:var(--warm)}
+[id="10-lab-1"] .p10a-cod{margin:0;padding:8px 12px;border-radius:8px;background:var(--paper);font:500 .84rem/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="10-lab-1"] .p10a-sal{margin:0;padding:8px 12px;border-radius:8px;background:var(--paper);font:400 .82rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.4em;max-height:16em;overflow:auto}
+[id="10-lab-1"] .p10a-sal .p10a-err{color:var(--warm)}
+</style>
+<div class="opciones">
+  <label>El <code>except</code> de este programa: <select class="p10a-clase" aria-label="Clase que nombra el except"></select></label>
+</div>
+<div class="p10a-grid">
+  <div>
+    <p class="p10a-t">El árbol: en verde lo que atrapa</p>
+    <div class="p10a-arbol" role="list" aria-label="Árbol de excepciones"></div>
+  </div>
+  <div>
+    <p class="p10a-t">Los errores que puedes provocar (toca uno)</p>
+    <div class="p10a-casos" role="group" aria-label="Errores que se pueden provocar"></div>
+  </div>
+</div>
+<p class="p10a-t">El programa con el caso elegido</p>
+<pre class="p10a-cod" aria-label="El programa"></pre>
+<div class="btns">
+  <button type="button" class="primary p10a-uno">Ejecutar este caso</button>
+  <button type="button" class="p10a-todos">Comprobar los once con Python</button>
+  <span class="p10a-estado hint" aria-live="polite"></span>
+</div>
+<pre class="p10a-sal" aria-live="polite" hidden></pre>
+<div class="readout texto" aria-live="polite"><span class="p10a-lectura">Elige la clase del <code>except</code> y mira en el árbol cuáles ramas atrapa. Cada error de la lista dice si se atrapa o se escapa.</span></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Atrapa menos, atrapa más</h3></div><p>Vas a usar el laboratorio «Árbol de excepciones», en esta misma página, para ver cómo cambia lo que atrapa un <code>except</code> según su altura en el árbol.</p><ol class="steps"><li><span>Elige <code>except ZeroDivisionError</code> y mira cuáles de los once errores quedan atrapados.</span></li><li><span>Sube a <code>except ArithmeticError</code>, después a <code>except Exception</code> y por último a <code>except BaseException</code>. Cada vez, cuenta los atrapados.</span></li><li><span>Elige <code>except LookupError</code> y ejecuta los casos «índice fuera de rango» y «clave que no existe».</span></li><li><span>Elige <code>except OSError</code> y ejecuta el caso «el archivo no existe»; después <code>except ValueError</code> con el caso «bytes que no son UTF-8».</span></li></ol><p><b>Qué observar:</b> <code>ZeroDivisionError</code> atrapa solo uno de los once. Cada subida atrapa más: <code>ArithmeticError</code> sigue atrapando uno, porque solo hay un error aritmético en la lista; <code>Exception</code> atrapa los once, y <code>BaseException</code>, los mismos once. Con <code>LookupError</code>, los dos casos quedan atrapados aunque son errores distintos (<code>IndexError</code> y <code>KeyError</code>) porque los dos son hijos de esa clase. Y <code>except ValueError</code> atrapa el <code>UnicodeDecodeError</code>: una excepción hija se atrapa con el nombre de su madre.</p></div></section>
+<section><h2><code>raise</code> y excepciones propias</h2><div class="prose"><p>Las excepciones de Python describen problemas del lenguaje: un valor inválido, una clave que falta. Pero el registro de gastos tiene sus propias reglas: un monto mayor que cero, una categoría de la lista, una fecha con forma <code>AAAA-MM-DD</code>. Cuando una de ellas se rompe, lo más claro es lanzar una excepción <b>con el nombre del problema del registro</b>. Se lanza con <code>raise</code> y se crea una clase propia heredando de <code>Exception</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class ErrorDeGasto(Exception):</span>
+<span class="ln">    """Un gasto que no se puede registrar."""</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class MontoInvalido(ErrorDeGasto):</span>
+<span class="ln">    """El monto no es un número o no es mayor que cero."""</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class CategoriaDesconocida(ErrorDeGasto):</span>
+<span class="ln">    """La categoría no está en la lista de categorías del registro."""</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class FechaInvalida(ErrorDeGasto):</span>
+<span class="ln">    """La fecha no tiene la forma AAAA-MM-DD o no existe."""</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>No hace falta nada más: una clase vacía heredada de <code>Exception</code> ya es una excepción completa, con su mensaje. Lo importante es el diseño: las tres excepciones heredan de una <b>madre propia</b>, <code>ErrorDeGasto</code>. Quien llama puede atrapar <code>MontoInvalido</code> si le interesa solo el monto, o <code>ErrorDeGasto</code> para atrapar cualquier problema de un gasto, sin enterarse de cuántas hijas hay. Es la jerarquía de la sección anterior, pero hecha a la medida. La regla de nombres: sustantivos que dicen <i>qué</i> falló (<code>MontoInvalido</code>), no <i>dónde</i> ni <i>cómo</i>.</p><p>Con las clases listas, la validación lanza con <code>raise</code> y un mensaje que dice qué pasó <b>con el dato que falló</b>. Esta es la lectura de un monto, de <code>validacion_cap10.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def leer_monto(texto):</span>
+<span class="ln">    try:</span>
+<span class="ln">        valor = Decimal(texto.strip())</span>
+<span class="ln">    except InvalidOperation:</span>
+<span class="ln">        raise MontoInvalido(f"el monto no es un número: {texto!r}") from None</span>
+<span class="ln">    if not valor.is_finite():</span>
+<span class="ln">        raise MontoInvalido(f"el monto no es un número: {texto!r}")</span>
+<span class="ln">    if valor &lt;= 0:</span>
+<span class="ln">        raise MontoInvalido(f"el monto debe ser mayor que cero: {valor}")</span>
+<span class="ln">    return valor</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay dos clases de rechazo en la misma función: el que viene del formato (<code>doce</code>, que Python no puede convertir, y <code>nan</code>, que <code>Decimal</code> acepta como «no es un número» y por eso hay que preguntar <code>is_finite()</code>) y el que viene de la regla del negocio (<code>-5</code> es un número válido, pero no un gasto). <code>!r</code> muestra el dato con sus comillas, y eso hace visible lo que de otra forma no se vería: la cadena vacía aparece como <code>''</code>. <code>06_excepciones_propias.py</code> prueba las entradas inválidas del registro, y atrapa todas con una sola cláusula, <code>except ErrorDeGasto</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">leer_monto('45.10') -&gt; Decimal('45.10')</span>
+<span class="ln">MontoInvalido: el monto no es un número: 'doce'</span>
+<span class="ln">MontoInvalido: el monto no es un número: ''</span>
+<span class="ln">MontoInvalido: el monto no es un número: '12,50'</span>
+<span class="ln">MontoInvalido: el monto no es un número: 'nan'</span>
+<span class="ln">MontoInvalido: el monto debe ser mayor que cero: -5</span>
+<span class="ln">MontoInvalido: el monto debe ser mayor que cero: 0</span>
+<span class="ln">CategoriaDesconocida: categoría desconocida: 'regalos'</span>
+<span class="ln">FechaInvalida: la fecha debe ser AAAA-MM-DD: '2026-02-30'</span>
+<span class="ln">FechaInvalida: la fecha debe ser AAAA-MM-DD: '08/12/2026'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-esquema" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:740px" role="img" aria-label="Qué excepción lanza cada dato del registro. Tres filas, una por dato. La fecha, que debe tener la forma AAAA-MM-DD, pasa por leer_fecha: si es 2026-02-30 o 08/12/2026, lanza FechaInvalida. La categoría, que debe estar en la lista comida, transporte, casa, salud u ocio, pasa por leer_categoria: si es regalos, lanza CategoriaDesconocida. El monto pasa por leer_monto: si no es un número, como doce, vacío, 12,50 o nan, lanza MontoInvalido con el mensaje el monto no es un número; si es un número pero es menor o igual que cero, como menos 5 o 0, lanza MontoInvalido con el mensaje el monto debe ser mayor que cero. Las tres excepciones cuelgan de ErrorDeGasto, y un solo except ErrorDeGasto las atrapa. Si los tres datos pasan, armar_gasto devuelve el gasto.">
+<defs>
+<marker id="f10d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+<marker id="f10d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f10d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<text x="20" y="20" class="t t-xs t-m">EL DATO</text>
+<text x="250" y="20" class="t t-xs t-m">LA FUNCIÓN QUE LO REVISA</text>
+<text x="490" y="20" class="t t-xs t-m">LA EXCEPCIÓN SI NO SIRVE</text>
+<text x="740" y="20" class="t t-xs t-m">LA MADRE</text>
+
+<rect x="20" y="34" width="200" height="74" rx="8" class="caja"/>
+<text x="34" y="56" class="t t-s t-b">fecha</text>
+<text x="34" y="74" class="t t-s t-mono">2026-12-07</text>
+<text x="34" y="92" class="t t-s t-m">debe ser AAAA-MM-DD</text>
+<path d="M220 71H246" class="ln" marker-end="url(#f10d4-a)"/>
+<rect x="250" y="44" width="170" height="54" rx="8" class="c-tra"/>
+<text x="335" y="68" class="t t-s t-mono t-b k-tra" text-anchor="middle">leer_fecha</text>
+<text x="335" y="86" class="t t-s" text-anchor="middle">date.fromisoformat</text>
+<path d="M420 71H476" style="fill:none;stroke:var(--warm);stroke-width:1.8" marker-end="url(#f10d4-w)"/>
+<rect x="480" y="34" width="200" height="74" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="580" y="56" class="t t-s t-mono t-b k-warm" text-anchor="middle">FechaInvalida</text>
+<text x="580" y="76" class="t t-s t-mono" text-anchor="middle">'2026-02-30'</text>
+<text x="580" y="94" class="t t-s t-mono" text-anchor="middle">'08/12/2026'</text>
+
+<rect x="20" y="124" width="200" height="74" rx="8" class="caja"/>
+<text x="34" y="146" class="t t-s t-b">categoría</text>
+<text x="34" y="164" class="t t-s t-mono">comida</text>
+<text x="34" y="182" class="t t-s t-m">una de las cinco de la lista</text>
+<path d="M220 161H246" class="ln" marker-end="url(#f10d4-a)"/>
+<rect x="250" y="134" width="170" height="54" rx="8" class="c-tra"/>
+<text x="335" y="158" class="t t-s t-mono t-b k-tra" text-anchor="middle">leer_categoria</text>
+<text x="335" y="176" class="t t-s" text-anchor="middle">¿está en CATEGORIAS?</text>
+<path d="M420 161H476" style="fill:none;stroke:var(--warm);stroke-width:1.8" marker-end="url(#f10d4-w)"/>
+<rect x="480" y="124" width="200" height="74" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="580" y="146" class="t t-s t-mono t-b k-warm" text-anchor="middle">CategoriaDesconocida</text>
+<text x="580" y="170" class="t t-s t-mono" text-anchor="middle">'regalos'</text>
+
+<rect x="20" y="214" width="200" height="94" rx="8" class="caja"/>
+<text x="34" y="236" class="t t-s t-b">monto</text>
+<text x="34" y="254" class="t t-s t-mono">45.10</text>
+<text x="34" y="272" class="t t-s t-m">un número, mayor que cero</text>
+<text x="34" y="290" class="t t-s t-m">(formato y regla del negocio)</text>
+<path d="M220 261H246" class="ln" marker-end="url(#f10d4-a)"/>
+<rect x="250" y="234" width="170" height="54" rx="8" class="c-tra"/>
+<text x="335" y="258" class="t t-s t-mono t-b k-tra" text-anchor="middle">leer_monto</text>
+<text x="335" y="276" class="t t-s" text-anchor="middle">Decimal y dos controles</text>
+<path d="M420 250H476M420 274H476" style="fill:none;stroke:var(--warm);stroke-width:1.8" marker-end="url(#f10d4-w)"/>
+<rect x="480" y="214" width="200" height="40" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="580" y="238" class="t t-s t-mono t-b k-warm" text-anchor="middle">MontoInvalido</text>
+<text x="500" y="270" class="t t-s">formato: 'doce', '', '12,50', 'nan'</text>
+<rect x="480" y="278" width="200" height="40" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="580" y="302" class="t t-s t-mono t-b k-warm" text-anchor="middle">MontoInvalido</text>
+<text x="500" y="334" class="t t-s">regla: '-5', '0' (no es mayor que cero)</text>
+
+<rect x="740" y="34" width="140" height="284" rx="10" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="810" y="64" class="t t-s t-mono t-b" text-anchor="middle" style="fill:var(--accent)">ErrorDeGasto</text>
+<text x="810" y="90" class="t t-s" text-anchor="middle">hereda de</text>
+<text x="810" y="106" class="t t-s t-mono" text-anchor="middle">Exception</text>
+<text x="810" y="146" class="t t-s" text-anchor="middle">un solo</text>
+<text x="810" y="162" class="t t-s t-mono t-b" text-anchor="middle">except</text>
+<text x="810" y="178" class="t t-s t-mono t-b" text-anchor="middle">ErrorDeGasto</text>
+<text x="810" y="196" class="t t-s" text-anchor="middle">atrapa las tres</text>
+<path d="M680 71H736M680 161H736M680 234H736" style="fill:none;stroke:var(--warm);stroke-width:1.4;stroke-dasharray:4 3" marker-end="url(#f10d4-w)"/>
+<path d="M150 308V360" style="fill:none;stroke:var(--good);stroke-width:2" marker-end="url(#f10d4-g)"/>
+<text x="164" y="342" class="t t-s t-m">si los tres datos sirven</text>
+<rect x="20" y="364" width="860" height="54" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="34" y="388" class="t t-s t-mono t-b" style="fill:var(--good)">armar_gasto(...)</text>
+<text x="34" y="406" class="t t-s">devuelve el gasto: {"fecha": date(2026, 12, 8), "descripcion": "Pan", "categoria": "comida", "monto": Decimal("2.50")}</text>
+</svg></div><figcaption><b>Qué excepción lanza cada dato del registro.</b> Tres filas, una por dato, con cuatro columnas: el dato, la función que lo revisa, la excepción si no sirve y la madre. La fecha pasa por <code>leer_fecha</code>; si es <code>'2026-02-30'</code> o <code>'08/12/2026'</code>, lanza <code>FechaInvalida</code>. La categoría pasa por <code>leer_categoria</code>; si es <code>'regalos'</code>, lanza <code>CategoriaDesconocida</code>. El monto pasa por <code>leer_monto</code> y puede fallar de dos maneras, las dos con <code>MontoInvalido</code>: por el formato (<code>'doce'</code>, <code>''</code>, <code>'12,50'</code>, <code>'nan'</code>) o por la regla del negocio (<code>'-5'</code>, <code>'0'</code>). Las tres excepciones apuntan con una flecha punteada a una caja grande, <code>ErrorDeGasto</code>, que dice que un solo <code>except ErrorDeGasto</code> atrapa las tres. Abajo, en verde, si los tres datos sirven, <code>armar_gasto</code> devuelve el gasto.</figcaption></figure><div class="prose"><p><code>armar_gasto</code> revisa los datos en el mismo orden que el paquete <code>registro</code>: fecha, monto y, al final, categoría, y sale la primera excepción que se lance. Los mensajes son los mismos que los del paquete <code>registro</code> del proyecto final, en el <a href="https://aaramirez.github.io/programacion-python/11-proyecto-final.html" target="_blank" rel="noopener">capítulo 11</a>. Dos detalles del código. El <code>from None</code> del primer <code>raise</code> oculta la excepción original (<code>InvalidOperation</code>, con su mensaje poco claro) para que el rastro muestre solo la que le sirve a quien usa el registro. Lo contrario, <code>raise MontoInvalido(...) from causa</code>, <b>encadena</b> (<i>chain</i>) las dos excepciones y conserva la original como causa, algo útil cuando esa información ayuda a depurar. <code>07_encadenar.py</code> lo muestra:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def monto_de_la_fila(fila):</span>
+<span class="ln">    try:</span>
+<span class="ln">        return float(fila["monto"])</span>
+<span class="ln">    except ValueError as causa:</span>
+<span class="ln">        raise MontoInvalido(f"fila {fila['fila']}: el monto no es un número") from causa</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">atrapé: MontoInvalido -&gt; fila 3: el monto no es un número</span>
+<span class="ln">la causa: ValueError -&gt; could not convert string to float: 'doce'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Si nadie la atrapa, el rastro muestra las dos, separadas por la línea <code>The above exception was the direct cause of the following exception</code>. Y un <code>raise</code> sin nada dentro de un <code>except</code> vuelve a lanzar la excepción que se estaba tratando: sirve para anotar algo (por ejemplo registrar el error) y dejarla seguir su camino.</p><p>Esto cambia lo que puede hacer el programa con un archivo malo. <code>09_filas_con_problemas.py</code> lee un CSV (<i>comma-separated values</i>, valores separados por comas) con cuatro filas con problemas, atrapa <code>ErrorDeGasto</code> en cada fila, anota cuál falló y sigue con las siguientes:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">3 gastos buenos, 4 filas con problemas</span>
+<span class="ln">  fila 3: MontoInvalido: el monto no es un número: 'seis'</span>
+<span class="ln">  fila 5: FechaInvalida: la fecha debe ser AAAA-MM-DD: '2026-02-30'</span>
+<span class="ln">  fila 6: CategoriaDesconocida: categoría desconocida: 'regalos'</span>
+<span class="ln">  fila 7: MontoInvalido: el monto debe ser mayor que cero: -3.20</span>
+<span class="ln">total de los buenos: 61.80</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En lugar de detenerse en la primera fila mala, el programa avisa del número de fila y del motivo de cada una y procesa las demás: lo que cualquiera preferiría si tiene un archivo de cientos de líneas y una sola con un error de tipeo.</p></div><figure class="fig fig-flujo" id="10-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:740px" role="img" aria-label="Una excepción sube por las funciones hasta que alguien la atrapa. Tres cajas apiladas forman la pila de llamadas. Arriba, leer_monto, donde ocurre raise MontoInvalido con el mensaje el monto no es un número. En medio, armar_gasto, que no tiene except: la excepción pasa de largo. Abajo, main, con un try y un except ErrorDeGasto: aquí la atrapa. Una flecha naranja baja desde leer_monto hasta main. A la derecha, qué hace main con ella: imprime Error: el monto no es un número, doce, en la salida de errores y termina con código de salida 1. En gris, el camino alternativo: si nadie la atrapa, la excepción llega hasta arriba del todo y el programa termina con el traceback.">
+<defs>
+<marker id="f10d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+<marker id="f10d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-m">LA PILA DE LLAMADAS: LA MÁS RECIENTE ARRIBA</text>
+<rect x="20" y="40" width="440" height="84" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.8"/>
+<text x="36" y="62" class="t t-s t-b t-mono">leer_monto("doce")</text>
+<text x="36" y="84" class="t t-s t-mono k-warm t-b">raise MontoInvalido("el monto no es un número: 'doce'")</text>
+<text x="36" y="106" class="t t-s t-m">aquí se detecta el problema y se lanza la excepción</text>
+<rect x="20" y="168" width="440" height="72" rx="8" class="caja"/>
+<text x="36" y="190" class="t t-s t-b t-mono">armar_gasto(fecha, descripcion, categoria, monto)</text>
+<text x="36" y="212" class="t t-s">no tiene try: no sabe qué hacer con el problema,</text>
+<text x="36" y="228" class="t t-s">así que la excepción pasa de largo</text>
+<rect x="20" y="284" width="440" height="96" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.8"/>
+<text x="36" y="306" class="t t-s t-b t-mono">main(argumentos)</text>
+<text x="36" y="328" class="t t-s t-mono">try: gasto = armar_gasto(...)</text>
+<text x="36" y="346" class="t t-s t-mono t-b" style="fill:var(--good)">except ErrorDeGasto as e:   ◄ la atrapa aquí</text>
+<text x="36" y="366" class="t t-s t-m">sabe qué decirle a quien usa el programa</text>
+<path d="M240 124V164" style="fill:none;stroke:var(--warm);stroke-width:2.2" marker-end="url(#f10d5-w)"/>
+<text x="254" y="150" class="t t-s k-warm">sube a quien la llamó</text>
+<path d="M240 240V280" style="fill:none;stroke:var(--warm);stroke-width:2.2" marker-end="url(#f10d5-w)"/>
+<text x="254" y="266" class="t t-s k-warm">sigue subiendo</text>
+<path d="M460 332H520" style="fill:none;stroke:var(--good);stroke-width:2" marker-end="url(#f10d5-a)"/>
+<rect x="530" y="270" width="350" height="110" rx="8" class="caja"/>
+<text x="544" y="294" class="t t-s t-b">main la convierte en un aviso claro</text>
+<text x="544" y="316" class="t t-s t-mono">Error: el monto no es un número: 'doce'</text>
+<text x="544" y="334" class="t t-s t-m">en la salida de errores (stderr)</text>
+<text x="544" y="358" class="t t-s">y termina con </text>
+<text x="634" y="358" class="t t-s t-b">código de salida 1</text>
+<path d="M460 82H520" style="fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:5 4" marker-end="url(#f10d5-a)"/>
+<rect x="530" y="40" width="350" height="84" rx="8" style="fill:var(--paper);stroke:var(--line);stroke-dasharray:5 4"/>
+<text x="544" y="64" class="t t-s t-b t-m">si nadie hubiera tenido un except</text>
+<text x="544" y="84" class="t t-s t-m">la excepción llegaría hasta arriba del todo:</text>
+<text x="544" y="102" class="t t-s t-m">el programa termina y Python imprime</text>
+<text x="544" y="118" class="t t-s t-m">el traceback completo</text>
+<text x="20" y="404" class="t t-s t-m">Cada función por la que pasa la excepción queda atrás: no sigue ejecutando sus líneas. Lo que no se ejecuta es lo que había después del raise.</text>
+</svg></div><figcaption><b>Una excepción sube por las funciones hasta que alguien la atrapa.</b> Tres cajas apiladas, la pila de llamadas: abajo <code>main</code> con un <code>try</code>/<code>except ErrorDeGasto</code>, en medio <code>armar_gasto</code> y arriba <code>leer_monto</code>, donde ocurre <code>raise MontoInvalido(...)</code>. Una flecha naranja sube desde <code>leer_monto</code> hacia <code>armar_gasto</code> («no tiene <code>except</code>: la excepción pasa de largo») y de ahí a <code>main</code> («aquí hay un <code>except ErrorDeGasto</code>: la atrapa»). Otra flecha, de <code>main</code> hacia afuera, muestra qué hace <code>main</code>: imprime <code>Error: el monto no es un número: 'doce'</code> y sale con código 1. A un lado, en gris, el camino alternativo si nadie atrapa: la excepción llega hasta arriba del todo y el programa termina con el traceback.</figcaption></figure><div class="prose"><p>La última pieza es cómo el registro, desde la terminal, convierte una excepción en un aviso claro. <code>10_agregar_gasto.py</code> atrapa <code>ErrorDeGasto</code>, escribe <code>Error: …</code> en la salida de errores (<code>sys.stderr</code>) y termina con <b>código de salida</b> (<i>exit code</i>) 1, la convención de los programas de terminal para decir «falló» (0 es «todo bien»). Es lo que hace el comando <code>python -m registro agregar</code> del proyecto completo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">    try:</span>
+<span class="ln">        gasto = armar_gasto(*argumentos)</span>
+<span class="ln">    except ErrorDeGasto as e:</span>
+<span class="ln">        print(f"Error: {e}", file=sys.stderr)</span>
+<span class="ln">        return 1</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El registro que falla con un mensaje claro</h3></div><p>Vas a correr <code>10_agregar_gasto.py</code> con un gasto válido y con tres inválidos, y mirar el código de salida de cada uno. Abre una terminal en la carpeta <code>gastos</code>, con el entorno virtual activo.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python cap10_excepciones/10_agregar_gasto.py 2026-12-08 Pan comida 2.50</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cap10_excepciones/10_agregar_gasto.py 2026-12-08 Pan regalos 2.50</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cap10_excepciones/10_agregar_gasto.py 2026-12-08 Pan comida 2,50</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python cap10_excepciones/10_agregar_gasto.py 2026-02-30 Pan comida 2.50</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>echo $LASTEXITCODE</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>echo $?</code><button type="button" class="copiar">Copiar</button></div></div></div><p>(En el símbolo del sistema de Windows (CMD, <i>Command Prompt</i>) el comando es <code>echo %ERRORLEVEL%</code>.)</p><ol class="steps"><li><span>Corre el primer comando y después el comando <code>echo</code> de tu sistema para ver el código de salida.</span></li><li><span>Corre el segundo (categoría <code>regalos</code>) y vuelve a mirar el código de salida.</span></li><li><span>Corre el tercero (el monto con coma) y el cuarto (el 30 de febrero) y lee cada mensaje.</span></li></ol><p><b>Qué observar:</b> el gasto válido imprime <code>Listo: Pan (comida) 2.50 USD</code> y su código de salida es 0. Los otros tres imprimen una sola línea que empieza con <code>Error:</code>, sin traceback: <code>Error: categoría desconocida: 'regalos'</code>, <code>Error: el monto no es un número: '2,50'</code> y <code>Error: la fecha debe ser AAAA-MM-DD: '2026-02-30'</code>, y terminan con código 1. Cada excepción propia se convirtió en un mensaje que dice qué dato falló, y quien use el programa desde otro programa puede ver su código de salida.</p></div><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Entrada a prueba de errores: escribe montos inválidos y mira qué bloque atrapa cada uno</h3></div><p class="hint">El laboratorio corre <code>registrar(fecha, descripcion, categoria, monto)</code>, con los cuatro bloques de un <code>try</code>: un <code>except</code> por cada excepción propia, el <code>else</code> y el <code>finally</code>. Escribe los datos de un gasto (o toca uno de los ejemplos: <code>doce</code>, <code>12,50</code>, <code>nan</code>, <code>-5</code>, <code>regalos</code>, <code>2026-02-30</code>) y pulsa «Registrar»: Python de verdad corre el programa y el laboratorio ilumina el bloque que se ejecutó, con el mensaje que imprimió. Mira cómo <code>finally</code> se ejecuta en todos los casos y cómo <code>else</code> solo cuando el gasto es válido.</p><style>
+[id="10-lab-2"] *{font-variant-ligatures:none}
+[id="10-lab-2"] .p10b-t{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+[id="10-lab-2"] .p10b-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+[id="10-lab-2"] .p10b-campos label{display:grid;gap:3px;font:600 .8rem var(--f-display);color:var(--muted)}
+[id="10-lab-2"] .p10b-campos input{width:100%;box-sizing:border-box;font:500 .9rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="10-lab-2"] .p10b-ej{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+[id="10-lab-2"] .p10b-ej button{font:500 .8rem var(--f-mono);padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+[id="10-lab-2"] .p10b-ej button:hover{border-color:var(--accent);background:var(--accent-soft)}
+[id="10-lab-2"] .p10b-cod{margin:0;padding:8px 12px;border-radius:8px;background:var(--paper);font:500 .82rem/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="10-lab-2"] .p10b-bloques{display:grid;gap:5px}
+[id="10-lab-2"] .p10b-b{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--muted)}
+@media (max-width:560px){[id="10-lab-2"] .p10b-b{grid-template-columns:minmax(0,1fr)}}
+[id="10-lab-2"] .p10b-b b{font:700 .82rem var(--f-mono)}
+[id="10-lab-2"] .p10b-b span{font:400 .8rem var(--f-mono);overflow-wrap:anywhere}
+[id="10-lab-2"] .p10b-b.p10b-corre{color:var(--ink);border-color:var(--good);background:var(--good-soft);box-shadow:0 0 0 1px var(--good)}
+[id="10-lab-2"] .p10b-b.p10b-corre.p10b-exc{border-color:var(--warm);background:var(--warm-soft);box-shadow:0 0 0 1px var(--warm)}
+[id="10-lab-2"] .p10b-b.p10b-corre.p10b-fin{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+[id="10-lab-2"] .p10b-sal{margin:0;padding:8px 12px;border-radius:8px;background:var(--paper);font:400 .82rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.4em}
+[id="10-lab-2"] details{margin:6px 0}
+[id="10-lab-2"] summary{cursor:pointer;font:600 .84rem var(--f-display)}
+</style>
+<p class="p10b-t">El gasto que se va a registrar</p>
+<div class="p10b-campos">
+  <label>Fecha <input class="p10b-fecha" value="2026-12-08" spellcheck="false" autocomplete="off"></label>
+  <label>Descripción <input class="p10b-desc" value="Pan" spellcheck="false" autocomplete="off"></label>
+  <label>Categoría <input class="p10b-cat" value="comida" spellcheck="false" autocomplete="off"></label>
+  <label>Monto <input class="p10b-monto" value="2.50" spellcheck="false" autocomplete="off"></label>
+</div>
+<p class="p10b-t">Ejemplos para probar (cada uno cambia un solo dato)</p>
+<div class="p10b-ej" role="group" aria-label="Ejemplos de datos"></div>
+<p class="p10b-t">El programa</p>
+<pre class="p10b-cod"></pre>
+<details>
+  <summary>Las excepciones y <code>armar_gasto</code> (ya definidas arriba del programa)</summary>
+  <pre class="p10b-cod p10b-pre"></pre>
+</details>
+<div class="btns">
+  <button type="button" class="primary p10b-ir">Registrar</button>
+  <span class="p10b-estado hint" aria-live="polite"></span>
+</div>
+<p class="p10b-t">Qué bloque se ejecutó</p>
+<div class="p10b-bloques" aria-live="polite"></div>
+<p class="p10b-t">Lo que imprimió</p>
+<pre class="p10b-sal" aria-live="polite"></pre>
+<div class="readout texto" aria-live="polite"><span class="p10b-lectura">Toca un ejemplo (o escribe tus datos) y pulsa «Registrar»: el laboratorio corre el programa con Python de verdad e ilumina los bloques que se ejecutaron.</span></div></div></section>
+<section><h2><code>with</code> y los administradores de contexto: limpiar aunque algo falle</h2><div class="prose"><p>Ya usas <code>with</code> desde el capítulo 9 sin saber bien qué hace. La respuesta es una combinación de lo que viste: un <code>with</code> es un <code>try</code>/<code>finally</code> empaquetado. Algo se abre al entrar, y algo se cierra al salir, pase lo que pase.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un cajero que abre la caja al empezar el turno y debe cerrarla al terminar, aunque a la mitad haya tenido que salir corriendo. Una forma de asegurarlo es una regla del local: «quien abre, cierra, y si se va, el gerente cierra por él». <code>with</code> es esa regla, escrita en el código: el objeto sabe cómo abrirse y cómo cerrarse, y Python se acuerda de cerrar aunque el cajero salga por una excepción.</p></div><div class="prose"><p>Un <b>administrador de contexto</b> (<i>context manager</i>) es cualquier objeto que sabe hacer eso, con dos métodos: <code>__enter__</code>, que corre al entrar al bloque <code>with</code> (y cuyo resultado es lo que va después de <code>as</code>), y <code>__exit__</code>, que corre <b>siempre</b> al salir, también si el bloque lanzó una excepción, y recibe los datos de esa excepción. El archivo que devuelve <code>open</code> es uno: su <code>__exit__</code> lo cierra. <code>08_con_contexto.py</code> escribe uno a mano, para ver el mecanismo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class Cuaderno:</span>
+<span class="ln">    def __init__(self, nombre):</span>
+<span class="ln">        self.nombre = nombre</span>
+<span class="ln"></span>
+<span class="ln">    def __enter__(self):</span>
+<span class="ln">        print(f"abro el cuaderno {self.nombre}")</span>
+<span class="ln">        return self</span>
+<span class="ln"></span>
+<span class="ln">    def __exit__(self, tipo, error, traza):</span>
+<span class="ln">        print(f"cierro el cuaderno {self.nombre}", "(hubo un error)" if tipo else "(todo bien)")</span>
+<span class="ln">        return False                   # False: el error sigue su camino</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">with Cuaderno("diciembre"):</span>
+<span class="ln">    print("anoto un gasto...")</span>
+<span class="ln">    float("doce")</span>
+<span class="ln">    print("esta línea no se imprime")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">abro el cuaderno diciembre</span>
+<span class="ln">anoto un gasto...</span>
+<span class="ln">cierro el cuaderno diciembre (hubo un error)</span>
+<span class="ln">atrapado afuera: could not convert string to float: 'doce'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(Las dos últimas líneas de la salida salen del programa completo: el <code>with</code> está dentro de un <code>try</code> que atrapa el <code>ValueError</code> y lo muestra.) Fíjate en el orden: el cuaderno se cerró <b>antes</b> de que el <code>except</code> de afuera atrapara el error, y la línea <code>esta línea no se imprime</code> no se imprimió. <code>__exit__</code> devuelve <code>False</code> para que la excepción siga su camino; si devolviera <code>True</code>, la silenciaría, así que hay que hacerlo con mucho cuidado.</p><p>Escribir una clase con dos métodos es largo para algo tan común. El módulo <code>contextlib</code> trae un atajo con un generador: lo de antes del <code>yield</code> hace de <code>__enter__</code>, y lo de después, en un <code>finally</code>, de <code>__exit__</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from contextlib import contextmanager</span>
+<span class="ln"></span>
+<span class="ln">@contextmanager</span>
+<span class="ln">def caja(nombre):</span>
+<span class="ln">    print(f"abro la caja {nombre}")</span>
+<span class="ln">    try:</span>
+<span class="ln">        yield nombre</span>
+<span class="ln">    finally:</span>
+<span class="ln">        print(f"cierro la caja {nombre}")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Usarla es idéntico: <code>with caja("efectivo") as nombre:</code>. (La línea <code>@contextmanager</code> es un <b>decorador</b> (<i>decorator</i>): una función que envuelve a otra. No hace falta entenderlo para usarlo; copia la forma.) Y <code>open</code> sigue la misma regla: el programa lo comprueba con <code>f.closed</code>, que da <code>True</code> al salir del bloque.</p><p>Hay administradores de contexto por todas partes: <code>open</code> para archivos, <code>tempfile.TemporaryDirectory</code> para una carpeta temporal que se borra sola (la que usa <code>11_archivo_grande.py</code> del capítulo 9), <code>contextlib.suppress</code> para ignorar una excepción concreta y <code>pytest.raises</code> para comprobar en una prueba que algo lanza la excepción esperada. La idea llegó en Python 2.5 con el <a href="https://peps.python.org/pep-0343/" target="_blank" rel="noopener">PEP 343</a> (<i>Python Enhancement Proposal</i>, propuesta de mejora de Python).</p></div><figure class="fig fig-flujo" id="10-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:740px" role="img" aria-label="Lo que Python hace con un with. Una línea de tiempo de izquierda a derecha con cuatro momentos. Primero, with Cuaderno de diciembre as c llama a __enter__, que imprime abro el cuaderno y devuelve self, que queda guardado en c. Segundo, el cuerpo del bloque corre. Tercero, el cuerpo termina de una de dos maneras: por un camino verde, sin error, o por un camino naranja, con una excepción. Cuarto, los dos caminos convergen en __exit__, que imprime cierro el cuaderno y recibe el tipo, el error y la traza si hubo excepción, o None si no. Debajo, la equivalencia con el código largo: un try con el cuerpo y un finally que llama a __exit__.">
+<defs>
+<marker id="f10d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="f10d6-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+<marker id="f10d6-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker>
+</defs>
+<rect x="20" y="30" width="200" height="104" rx="8" class="c-tra"/>
+<text x="34" y="52" class="t t-xs k-tra">1 · ENTRAR</text>
+<text x="34" y="72" class="t t-s t-mono t-b">__enter__()</text>
+<text x="34" y="92" class="t t-s">imprime «abro el cuaderno»</text>
+<text x="34" y="108" class="t t-s">y devuelve self, que queda</text>
+<text x="34" y="124" class="t t-s">guardado en c</text>
+<path d="M220 82H246" class="ln" marker-end="url(#f10d6-a)"/>
+<rect x="250" y="30" width="190" height="104" rx="8" class="caja"/>
+<text x="264" y="52" class="t t-xs t-m">2 · EL CUERPO</text>
+<text x="264" y="74" class="t t-s t-mono">print("anoto un gasto...")</text>
+<text x="264" y="94" class="t t-s t-mono">float("doce")</text>
+<text x="264" y="114" class="t t-s t-m">el bloque de código del with</text>
+<path d="M440 68L474 52" style="fill:none;stroke:var(--good);stroke-width:2" marker-end="url(#f10d6-g)"/>
+<path d="M440 98L474 114" style="fill:none;stroke:var(--warm);stroke-width:2" marker-end="url(#f10d6-w)"/>
+<rect x="478" y="30" width="170" height="44" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="563" y="50" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">termina sin error</text>
+<text x="563" y="65" class="t t-s t-m" text-anchor="middle">llega al final del bloque</text>
+<rect x="478" y="90" width="170" height="44" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="563" y="110" class="t t-s t-b k-warm" text-anchor="middle">lanza una excepción</text>
+<text x="563" y="125" class="t t-s t-m" text-anchor="middle">ValueError, por ejemplo</text>
+<path d="M648 52L676 78" style="fill:none;stroke:var(--good);stroke-width:2" marker-end="url(#f10d6-g)"/>
+<path d="M648 112L676 92" style="fill:none;stroke:var(--warm);stroke-width:2" marker-end="url(#f10d6-w)"/>
+<rect x="680" y="30" width="200" height="104" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="694" y="52" class="t t-xs" style="fill:var(--accent)">3 · SALIR, SIEMPRE</text>
+<text x="694" y="72" class="t t-s t-mono t-b">__exit__(tipo, error, traza)</text>
+<text x="694" y="92" class="t t-s">imprime «cierro el cuaderno»</text>
+<text x="694" y="108" class="t t-s">sin error: tipo es None</text>
+<text x="694" y="124" class="t t-s">con error: recibe la excepción</text>
+<text x="20" y="176" class="t t-xs t-m">LO QUE ESCRIBES</text>
+<rect x="20" y="186" width="400" height="120" rx="8" class="caja"/>
+<g class="t-mono">
+<text x="36" y="214" class="t t-s">with Cuaderno("diciembre") as c:</text>
+<text x="36" y="234" class="t t-s">    print("anoto un gasto...")</text>
+<text x="36" y="254" class="t t-s">    float("doce")</text>
+</g>
+<text x="36" y="288" class="t t-s t-m">tres líneas, y el cierre no se puede olvidar</text>
+<text x="445" y="262" class="t t-b" text-anchor="middle">=</text>
+<path d="M430 266H470" class="ln"/>
+<text x="470" y="176" class="t t-xs t-m">LO QUE PYTHON HACE (SIMPLIFICADO)</text>
+<rect x="470" y="186" width="410" height="168" rx="8" class="caja"/>
+<g class="t-mono">
+<text x="486" y="212" class="t t-s">c = Cuaderno("diciembre")</text>
+<text x="486" y="230" class="t t-s">c.__enter__()</text>
+<text x="486" y="250" class="t t-s t-b" style="fill:var(--accent)">try:</text>
+<text x="486" y="268" class="t t-s">    print("anoto un gasto...")</text>
+<text x="486" y="286" class="t t-s">    float("doce")</text>
+<text x="486" y="306" class="t t-s t-b" style="fill:var(--accent)">finally:</text>
+<text x="486" y="324" class="t t-s">    c.__exit__(...)   # corre siempre</text>
+</g>
+<text x="20" y="378" class="t t-s t-m">Un with es un try/finally empaquetado en un objeto: lo que se abre al entrar se cierra al salir, falle o no el bloque.</text>
+</svg></div><figcaption><b>Lo que Python hace con un <code>with</code>.</b> Una línea de tiempo de izquierda a derecha con cuatro momentos. Primero, <code>with Cuaderno("diciembre") as c:</code> llama a <code>__enter__</code>, que imprime «abro el cuaderno» y devuelve <code>self</code>, que queda guardado en <code>c</code>. Segundo, el cuerpo del bloque corre. Tercero, el cuerpo termina de una de dos maneras: por un camino verde, sin error, o por un camino naranja, con una excepción. Cuarto, los dos caminos convergen en <code>__exit__</code>, que imprime «cierro el cuaderno» y recibe <code>tipo</code>, <code>error</code> y <code>traza</code> si hubo excepción (o <code>None</code> si no). Debajo, la equivalencia con el código largo: un <code>try:</code> con el cuerpo y un <code>finally:</code> que llama a <code>__exit__</code>.</figcaption></figure></section>
+<section><h2>Otras formas de manejar errores: el patrón Result está en Ingeniería de software</h2><div class="prose"><p>Las excepciones son la forma de Python, pero no la única que existe. En otros lenguajes y en algunos estilos de Python, una función no lanza nada: <b>devuelve</b> o un resultado o un error (un valor que representa cada caso), y quien llama revisa cuál recibió. Es el <b>patrón Result</b> (<i>resultado</i>), y sus ventajas, sus costos y cuándo conviene sobre las excepciones están en <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/07-manejo-de-errores.html" target="_blank" rel="noopener">Ingeniería de software, capítulo 7</a>, junto con cómo organizar el manejo de errores en una aplicación grande: qué se registra, qué se le muestra a quien usa el programa y qué se reintenta.</p><h3>En otros lenguajes</h3><p>El mismo <code>try</code>, el mismo <code>finally</code> y una excepción propia con herencia, en JavaScript. Allí <code>throw</code> lanza, <code>catch</code> atrapa y <code>class … extends Error</code> crea la propia. No hay un <code>else</code> en el <code>try</code> ni un administrador de contexto como el <code>with</code> de Python (JavaScript tiene una sentencia <code>with</code>, pero hace otra cosa): lo que se usa para limpiar es <code>finally</code>.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class ErrorDeGasto extends Error {}</span>
+<span class="ln">class MontoInvalido extends ErrorDeGasto {}</span>
+<span class="ln"></span>
+<span class="ln">function leerMonto(texto) {</span>
+<span class="ln">  const monto = Number(texto);</span>
+<span class="ln">  if (texto.trim() === "" || Number.isNaN(monto)) throw new MontoInvalido(`el monto no es un número: '${texto}'`);</span>
+<span class="ln">  if (monto &lt;= 0) throw new MontoInvalido(`el monto debe ser mayor que cero: ${monto}`);</span>
+<span class="ln">  return monto;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">try {</span>
+<span class="ln">  leerMonto("doce");</span>
+<span class="ln">} catch (e) {</span>
+<span class="ln">  if (e instanceof ErrorDeGasto) console.log(`${e.constructor.name}: ${e.message}`);</span>
+<span class="ln">  else throw e;</span>
+<span class="ln">} finally {</span>
+<span class="ln">  console.log("fin del intento");</span>
+<span class="ln">}</span>
+<span class="ln">// MontoInvalido: el monto no es un número: 'doce'</span>
+<span class="ln">// fin del intento</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay una diferencia que conviene notar: en JavaScript un <code>catch</code> atrapa <b>todo</b> lo que se lance, y quien quiere atrapar solo un tipo tiene que preguntar con <code>instanceof</code> y volver a lanzar con <code>throw e</code> lo demás. En Python, el <code>except</code> ya filtra por clase, y lo que no nombras sigue su camino sin código extra.</p></div><div class="ml"><b>En la práctica</b><p><b>Cada biblioteca seria trae su propia clase madre.</b> El patrón del registro, una <code>ErrorDeGasto</code> de la que cuelgan las demás, es el que usan las bibliotecas de Python. El módulo <code>json</code> (de JSON, <i>JavaScript Object Notation</i>, el formato del capítulo 9), por ejemplo, lanza <code>JSONDecodeError</code> cuando un texto no es JSON válido, y esa clase es hija de <code>ValueError</code>, así que un <code>except ValueError</code> también la atrapa. La base de datos <code>sqlite3</code> de la biblioteca estándar cuelga todos sus errores de <code>sqlite3.Error</code>, y la biblioteca de peticiones web <code>requests</code> lo hace de <code>RequestException</code>. Por eso, cuando uses una biblioteca nueva, lo primero que se mira en su documentación es su excepción madre: atrapar esa clase es atrapar «cualquier problema de esta biblioteca» sin esconder los errores de tu propio programa. Y en un programa que corre en un servidor, el <code>except</code> de más arriba suele hacer una sola cosa: escribir el error completo, con su traceback, en un registro (<i>log</i>), con el módulo <code>logging</code>, para que quien lo mantiene lo encuentre después.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Fallar con un mensaje claro en el lugar donde se detecta el problema.</b> Una excepción es un objeto que sube por las funciones hasta que alguien la atrapa; si llega arriba, el programa termina con su traceback. El nombre de la clase dice qué clase de problema fue (<code>ValueError</code>, <code>KeyError</code>, <code>FileNotFoundError</code>). <code>try</code> vigila poco código; <code>except Clase</code> trata el error esperado; <code>else</code> corre si todo salió bien; <code>finally</code> corre siempre. Las excepciones forman un árbol, y un <code>except</code> atrapa la clase y todas sus hijas: por eso se atrapa la clase más precisa posible, se ordena de lo específico a lo general y no se usa <code>except Exception: pass</code>, que esconde los errores del propio programa. <code>raise</code> lanza, y las excepciones propias (<code>ErrorDeGasto</code> y sus hijas <code>MontoInvalido</code>, <code>CategoriaDesconocida</code> y <code>FechaInvalida</code>) le ponen a cada regla del registro un nombre y un mensaje que dice qué dato falló. Un <code>with</code> es un <code>try</code>/<code>finally</code> empaquetado: lo que abre, lo cierra aunque falle. En el capítulo siguiente todo se junta: el registro completo, con sus módulos, su entorno, sus archivos, estas excepciones y sus pruebas.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre <code>except ValueError</code> y <code>except Exception</code>?</summary><p><code>except ValueError</code> atrapa solo esa clase y sus hijas; <code>except Exception</code> atrapa casi cualquier error, incluidos los del propio programa (un nombre mal escrito, por ejemplo), y los esconde. Se prefiere la clase más precisa.</p></details><details><summary>En un <code>try</code> con <code>except</code>, <code>else</code> y <code>finally</code>, ¿cuál corre cuando no hubo ninguna excepción?</summary><p>El <code>else</code> y el <code>finally</code>, en ese orden. El <code>except</code> se salta. Cuando hay una excepción atrapada corren el <code>except</code> y el <code>finally</code>, y el <code>else</code> se salta.</p></details><details><summary>¿Por qué <code>except Exception</code> antes de <code>except ValueError</code> es un error de diseño?</summary><p>Porque <code>ValueError</code> es hija de <code>Exception</code>: el primer <code>except</code> ya atrapó todo y el segundo nunca se ejecuta. Gana la primera cláusula que coincide, así que se ordena de lo específico a lo general.</p></details><details><summary>¿Para qué sirve crear <code>ErrorDeGasto</code> si ya existen <code>MontoInvalido</code>, <code>CategoriaDesconocida</code> y <code>FechaInvalida</code>?</summary><p>Es la madre de las tres: quien llama puede atrapar una sola clase (<code>ErrorDeGasto</code>) para tratar cualquier problema de un gasto, o la hija exacta si le interesa distinguir.</p></details><details><summary>¿Qué hace <code>raise MontoInvalido(...) from None</code> y cuándo conviene?</summary><p>Lanza la excepción propia ocultando la excepción original que la causó. Conviene cuando la original (aquí <code>InvalidOperation</code>) tiene un mensaje confuso y no ayuda a quien usa el registro. Con <code>from causa</code>, en cambio, se conserva y el rastro muestra las dos.</p></details><details><summary>¿Qué garantiza un <code>with open(...)</code> que no garantiza un <code>open</code> sin <code>with</code>?</summary><p>Que el archivo se cierra al salir del bloque aunque el código de adentro lance una excepción. Sin <code>with</code>, hay que acordarse de cerrarlo y hacerlo también en el camino del error.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo usa la terminal el código de salida de un programa para encadenar órdenes con <code>&amp;&amp;</code> y <code>||</code>?<small>Pista: busca «bash &amp;&amp; || exit status».</small></li><li>¿Qué es una señal (<i>signal</i>) como la que envía Ctrl+C, y por qué en Python llega como <code>KeyboardInterrupt</code>?<small>Pista: busca «Python KeyboardInterrupt signal SIGINT».</small></li><li>¿Qué son <code>ExceptionGroup</code> y <code>except*</code>, que llegaron en Python 3.11?<small>Pista: busca «PEP 654 ExceptionGroup».</small></li><li>¿Cómo se usa el módulo <code>logging</code> para guardar un error con su traceback en lugar de imprimirlo?<small>Pista: busca «logging.exception Python».</small></li><li>¿Qué hace <code>sys.exit(1)</code> por dentro? ¿Por qué lanza <code>SystemExit</code> y por qué un <code>except Exception</code> no lo atrapa?<small>Pista: busca «Python sys.exit SystemExit».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/es/3/tutorial/errors.html" target="_blank" rel="noopener">Errores y excepciones <small>el capítulo del tutorial oficial sobre <code>try</code>, <code>except</code>, <code>raise</code>, excepciones propias y <code>finally</code>, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/exceptions.html" target="_blank" rel="noopener">Excepciones incorporadas <small>la lista completa de clases de excepción de Python con su jerarquía, en español</small></a><a class="vid" href="https://docs.python.org/es/3/library/contextlib.html" target="_blank" rel="noopener">contextlib: utilidades para contextos de <code>with</code> <small><code>contextmanager</code>, <code>suppress</code> y otras herramientas, en español</small></a><a class="vid" href="https://peps.python.org/pep-0343/" target="_blank" rel="noopener">PEP 343: la sentencia <code>with</code> <small>el documento que la propuso, con el protocolo <code>__enter__</code> y <code>__exit__</code>, en inglés</small></a><a class="vid" href="https://docs.python.org/es/3/library/traceback.html" target="_blank" rel="noopener">El módulo traceback <small>cómo obtener y mostrar un rastro desde el propio programa, en español</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-1"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  /* El árbol de las excepciones incorporadas (igual en Python 3.11 a 3.14): [nombre, clase madre, nivel] */
+  const ARBOL=[
+    ['BaseException',null,0],['Exception','BaseException',1],
+    ['ArithmeticError','Exception',2],['ZeroDivisionError','ArithmeticError',3],['OverflowError','ArithmeticError',3],
+    ['LookupError','Exception',2],['IndexError','LookupError',3],['KeyError','LookupError',3],
+    ['OSError','Exception',2],['FileNotFoundError','OSError',3],['PermissionError','OSError',3],['FileExistsError','OSError',3],
+    ['ValueError','Exception',2],['UnicodeError','ValueError',3],['UnicodeDecodeError','UnicodeError',4],
+    ['ImportError','Exception',2],['ModuleNotFoundError','ImportError',3],
+    ['TypeError','Exception',2],['NameError','Exception',2],['AttributeError','Exception',2],['StopIteration','Exception',2],
+    ['KeyboardInterrupt','BaseException',1],['SystemExit','BaseException',1]
+  ];
+  const PADRE={};ARBOL.forEach(n=>{PADRE[n[0]]=n[1];});
+  const CLASES=['ZeroDivisionError','ArithmeticError','ValueError','LookupError','KeyError','OSError','FileNotFoundError','ImportError','Exception','BaseException'];
+  const CASOS=[
+    ['Un monto con letras','float("doce")','ValueError'],
+    ['Sumar un texto con un número','"Total: " + 87.4','TypeError'],
+    ['Promedio sin gastos','sum([]) / len([])','ZeroDivisionError'],
+    ['Índice fuera de rango','[45.10, 6.40][5]','IndexError'],
+    ['Clave que no existe','{"descripcion": "Taxi"}["monto"]','KeyError'],
+    ['Un nombre mal escrito','totl','NameError'],
+    ['El archivo no existe','open("datos/nada.csv")','FileNotFoundError'],
+    ['Un método que no existe','"Taxi".agregar()','AttributeError'],
+    ['Bytes que no son UTF-8','b"Caf\\xe9".decode("utf-8")','UnicodeDecodeError'],
+    ['Un iterador agotado','next(iter([]))','StopIteration'],
+    ['Un módulo que no existe','import no_existe','ModuleNotFoundError']
+  ];
+  const esHija=(c,madre)=>{for(let x=c;x;x=PADRE[x])if(x===madre)return true;return false;};
+  const sel=$('.p10a-clase'),arbol=$('.p10a-arbol'),casos=$('.p10a-casos'),cod=$('.p10a-cod'),sal=$('.p10a-sal'),lec=$('.p10a-lectura'),est=$('.p10a-estado');
+  const b1=$('.p10a-uno'),b2=$('.p10a-todos');
+  CLASES.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent='except '+c;if(c==='ValueError')o.selected=true;sel.appendChild(o);});
+  let caso=0,real=null;
+  const raisedSet=new Set(CASOS.map(c=>c[2]));
+  function pintarArbol(){
+    const c=sel.value;
+    arbol.innerHTML='';
+    ARBOL.forEach(n=>{
+      const d=document.createElement('div');d.setAttribute('role','listitem');
+      let cl='p10a-nodo';
+      if(n[0]===c)cl+=' p10a-sel';else if(esHija(n[0],c))cl+=' p10a-cae';
+      d.className=cl;d.style.marginLeft=(n[2]*16)+'px';
+      d.innerHTML='<span>'+n[0]+'</span>'+(raisedSet.has(n[0])?'<span class="p10a-pto" title="uno de los errores de la lista" aria-label="uno de los errores de la lista">●</span>':'');
+      arbol.appendChild(d);
+    });
+  }
+  function pintarCasos(){
+    const c=sel.value;
+    casos.innerHTML='';
+    CASOS.forEach((k,i)=>{
+      const atrapa=esHija(k[2],c);
+      const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',i===caso?'true':'false');
+      let ins='<span class="p10a-ins '+(atrapa?'p10a-si':'p10a-no')+'">'+(atrapa?'ATRAPADO':'SE ESCAPA')+'</span>';
+      b.innerHTML='<span>'+FP.esc(k[0])+' <b style="font-weight:600;color:var(--muted)">· '+k[2]+'</b></span>'+ins+'<small>'+FP.esc(k[1])+'</small>';
+      b.addEventListener('click',()=>{caso=i;sal.hidden=true;pintarCasos();pintarCodigo();});
+      casos.appendChild(b);
+    });
+  }
+  const sangrar=t=>t.split('\n').map(l=>'    '+l).join('\n');
+  function programa(codigo,c){return 'try:\n'+sangrar(codigo)+'\nexcept '+c+':\n    print("atrapado: el except de ' +c+' se hizo cargo")\n';}
+  function pintarCodigo(){cod.textContent=programa(CASOS[caso][1],sel.value);}
+  function todo(){pintarArbol();pintarCasos();pintarCodigo();sal.hidden=true;
+    const n=CASOS.filter(k=>esHija(k[2],sel.value)).length;
+    lec.innerHTML='<span class="ok">except '+sel.value+'</span> atrapa <b>'+n+'</b> de los 11 errores y deja escapar <b>'+(11-n)+'</b>. '+
+      (n===0?'Ningún error de la lista cuelga de esa clase. ':'')+
+      'Un <code>except</code> atrapa la clase que nombra y todas las que cuelgan de ella: mira las ramas en verde.';}
+  sel.addEventListener('change',todo);
+  b1.addEventListener('click',async()=>{
+    b1.disabled=true;est.textContent='Ejecutando…';
+    const k=CASOS[caso],c=sel.value;
+    try{
+      const r=await FP.correr(programa(k[1],c),{},t=>{est.textContent=t;});
+      sal.hidden=false;
+      sal.innerHTML=FP.esc(r.salida||'')+(r.error?'<span class="p10a-err">'+FP.esc(r.error.texto)+'</span>':'');
+      const atr=!r.error;
+      lec.innerHTML=atr
+        ?'<span class="ok">Atrapado.</span> '+k[2]+' cuelga de <code>'+c+'</code> y el <code>except</code> se hizo cargo: el programa siguió.'
+        :'<span class="warn">Se escapó.</span> '+k[2]+' no cuelga de <code>'+c+'</code>: el <code>except</code> no la nombra ni es una de sus madres, así que la excepción siguió su camino y el programa se detuvo con su traceback.';
+      est.textContent='Listo.';
+    }catch(e){est.textContent=e.message;}
+    finally{b1.disabled=false;}
+  });
+  b2.addEventListener('click',async()=>{
+    b2.disabled=true;est.textContent='Ejecutando los once…';
+    const c=sel.value;
+    const py='casos = '+JSON.stringify(CASOS.map(k=>k[1]))+'\nresultados = []\nfor codigo in casos:\n    try:\n        try:\n            exec(codigo)\n        except '+c+':\n            resultados.append("atrapado")\n    except BaseException:\n        resultados.append("se escapa")\nprint("|".join(resultados))\n';
+    try{
+      const r=await FP.correr(py,{},t=>{est.textContent=t;});
+      if(r.error){sal.hidden=false;sal.textContent=r.error.texto;est.textContent='Error.';return;}
+      const res=r.salida.trim().split('|');
+      let acuerdo=0;
+      res.forEach((x,i)=>{if((x==='atrapado')===esHija(CASOS[i][2],c))acuerdo++;});
+      sal.hidden=false;
+      sal.textContent=CASOS.map((k,i)=>(res[i]==='atrapado'?'atrapado  ':'se escapa ')+' '+k[2]+'  ← '+k[1]).join('\n');
+      lec.innerHTML='<span class="ok">Python coincide con el árbol en '+acuerdo+' de 11 casos</span> (corrido con <code>except '+c+'</code> en esta misma página).'+(acuerdo===11?'':' <span class="warn">Revisa los que difieren: el árbol del laboratorio es el de Python 3.11 a 3.14.</span>');
+      est.textContent='Listo.';
+    }catch(e){est.textContent=e.message;}
+    finally{b2.disabled=false;}
+  });
+  todo();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-2"]');
+  if(!raiz)return;
+/* ---- Componente Python común del curso «Programación en Python» (copiar tal cual) ----
+     Pyodide 314.0.7 (Python 3.14.2; pytest 9.0.2). Se descarga solo al pulsar un botón y se comparte entre todos
+     los labs de la página (window.fpPy). Fuente: programacion-python-source/componentes/python.js.
+     FP.editor(caja, {codigo, entradas, filas, alCorrer}) arma un editor con «Ejecutar» y «Restaurar».
+     FP.traza(caja, {codigo, entradas, filas, maxPasos, limiteRecursion, alPaso}) arma el visualizador paso a paso.
+     FP.correr(codigo, {entradas}) y FP.trazar(codigo, {entradas, maxPasos, limiteRecursion}) devuelven promesas.
+     FP.pruebas({'caja.py': '…', 'test_caja.py': '…'}) corre pytest y devuelve {salida, codigo}.
+     input() lee de la lista de entradas, una por línea. El archivo se llama programa.py en los mensajes de error.
+     Archivos (agregado en este curso): correr, trazar, editor y traza aceptan archivos: {'gastos.csv': '…', 'registro/modelo.py': '…'}
+     (o una función que los devuelve al pulsar el botón). Cada ejecución arma una carpeta nueva con esos archivos, corre
+     el programa con esa carpeta como directorio actual y al inicio de sys.path (así import y open los encuentran) y
+     devuelve en r.archivos los archivos de texto que quedaron en la carpeta al terminar (lo que el programa escribió). */
+  const FP=window.fpPy||(window.fpPy=(function(){
+    const VER='314.0.7',BASE='https://cdn.jsdelivr.net/pyodide/v'+VER+'/full/';
+    const AYUDA=String.raw`
+import sys, io, json, builtins, linecache, traceback
+_fp_entradas = []
+class _FpDemasiado(Exception):
+    pass
+def _fp_input(mensaje=""):
+    sys.stdout.write(str(mensaje))
+    if not _fp_entradas:
+        sys.stdout.write("\n")
+        raise EOFError("input() no tiene más entradas: escríbelas en la caja «Entradas», una por línea")
+    v = _fp_entradas.pop(0)
+    sys.stdout.write(v + "\n")
+    return v
+def _fp_repr(v):
+    try:
+        if callable(v) and hasattr(v, "__name__"):
+            return "función " + v.__name__
+        r = repr(v)
+    except Exception:
+        r = "<?>"
+    return r if len(r) <= 90 else r[:87] + "..."
+def _fp_variables(f, es_modulo):
+    d = {}
+    for k, v in list(f.f_locals.items()):
+        if k.startswith("__") or k.startswith("_fp"):
+            continue
+        if es_modulo and type(v).__name__ == "module":
+            continue
+        if v is _fp_input:
+            continue
+        d[k] = _fp_repr(v)
+    return d
+def _fp_preparar(codigo, entradas):
+    global _fp_entradas
+    _fp_entradas = list(entradas)
+    linecache.cache["programa.py"] = (len(codigo), None, codigo.splitlines(True), "programa.py")
+    return {"__name__": "__main__", "__builtins__": builtins, "input": _fp_input}
+def _fp_error(e):
+    tb = e.__traceback__
+    linea = None
+    for fr in traceback.extract_tb(tb):
+        if fr.filename == "programa.py":
+            linea = fr.lineno
+    if isinstance(e, SyntaxError) and e.filename == "programa.py":
+        linea = e.lineno
+    if isinstance(e, _FpDemasiado):
+        return {"tipo": "Detenido", "mensaje": str(e), "linea": linea, "texto": str(e)}
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == "programa.py"])
+    texto = "".join(te.format())
+    return {"tipo": type(e).__name__, "mensaje": str(e), "linea": linea, "texto": texto}
+def _fp_entrar(carpeta):
+    import os
+    if not carpeta:
+        return None
+    for m in [m for m, mod in list(sys.modules.items()) if "/fp_carpeta_" in (getattr(mod, "__file__", None) or "")]:
+        del sys.modules[m]
+    import importlib
+    importlib.invalidate_caches()
+    actual = os.getcwd()
+    os.chdir(carpeta)
+    sys.path.insert(0, carpeta)
+    return actual
+def _fp_salir(carpeta, actual):
+    import os
+    if not carpeta:
+        return None
+    os.chdir(actual)
+    if carpeta in sys.path:
+        sys.path.remove(carpeta)
+    hechos = {}
+    for raiz, dirs, nombres in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for n in sorted(nombres):
+            ruta = os.path.join(raiz, n)
+            rel = os.path.relpath(ruta, carpeta).replace(os.sep, "/")
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    t = f.read(20001)
+                hechos[rel] = t if len(t) <= 20000 else t[:20000] + "\n… (recortado)\n"
+            except (UnicodeDecodeError, OSError):
+                hechos[rel] = None
+    return hechos
+def _fp_correr(codigo, entradas, max_pasos, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = [0]
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            pasos[0] += 1
+            if pasos[0] > max_pasos:
+                raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+        return rastro
+    sys.stdout = buf
+    error = None
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    salida = buf.getvalue()
+    if len(salida) > 20000:
+        salida = salida[:20000] + "\n… (salida recortada: el programa escribió " + str(len(salida)) + " caracteres)\n"
+    return json.dumps({"salida": salida, "error": error, "pasos": pasos[0], "archivos": hechos})
+def _fp_trazar(codigo, entradas, max_pasos, limite, carpeta=None):
+    ns = _fp_preparar(codigo, entradas)
+    buf, viejo = io.StringIO(), sys.stdout
+    pasos = []
+    def foto(f, evento, extra=None):
+        pila = []
+        g = f
+        while g is not None:
+            if g.f_code.co_filename == "programa.py":
+                es_modulo = g.f_code.co_name == "<module>"
+                pila.append({"funcion": "programa" if es_modulo else g.f_code.co_name, "linea": g.f_lineno,
+                             "variables": _fp_variables(g, es_modulo)})
+            g = g.f_back
+        pila.reverse()
+        p = {"evento": evento, "linea": f.f_lineno, "pila": pila, "salida": buf.getvalue()}
+        if extra is not None:
+            p["valor"] = extra
+        pasos.append(p)
+        if len(pasos) > max_pasos:
+            raise _FpDemasiado("El programa pasó de " + str(max_pasos) + " pasos y se detuvo: ¿un bucle que no termina?")
+    def rastro(f, evento, arg):
+        if f.f_code.co_filename != "programa.py":
+            return None
+        if evento == "line":
+            foto(f, "linea")
+        elif evento == "return" and f.f_code.co_name != "<module>":
+            foto(f, "retorno", _fp_repr(arg))
+        return rastro
+    sys.stdout = buf
+    error = None
+    viejo_limite = sys.getrecursionlimit()
+    actual = _fp_entrar(carpeta)
+    try:
+        cod = compile(codigo, "programa.py", "exec")
+        if limite:
+            sys.setrecursionlimit(limite)
+        sys.settrace(rastro)
+        try:
+            exec(cod, ns)
+        finally:
+            sys.settrace(None)
+            sys.setrecursionlimit(viejo_limite)
+    except BaseException as e:
+        error = _fp_error(e)
+    finally:
+        sys.stdout = viejo
+        hechos = _fp_salir(carpeta, actual)
+    fin = {"evento": "fin", "linea": None, "salida": buf.getvalue(),
+           "pila": [{"funcion": "programa", "linea": None, "variables": _fp_variables(type("F", (), {"f_locals": ns})(), True)}]}
+    pasos.append(fin)
+    return json.dumps({"pasos": pasos, "error": error, "archivos": hechos})
+def _fp_pruebas(carpeta):
+    import os, pytest
+    buf, viejo, viejo_err = io.StringIO(), sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    actual = os.getcwd()
+    try:
+        os.chdir(carpeta)
+        sys.path.insert(0, carpeta)
+        for m in [m for m, mod in list(sys.modules.items())
+                  if m.startswith("test_") or "/fp_pruebas_" in (getattr(mod, "__file__", None) or "")]:
+            del sys.modules[m]
+        codigo = pytest.main(["-q", "-p", "no:cacheprovider", "--color=no", "."])
+    finally:
+        os.chdir(actual)
+        sys.path.remove(carpeta)
+        sys.stdout, sys.stderr = viejo, viejo_err
+    return json.dumps({"salida": buf.getvalue(), "codigo": int(codigo)})
+`;
+    let base=null,conPytest=null,carpetas=0;
+    function script(){return new Promise((ok,mal)=>{
+      if(window.loadPyodide)return ok();
+      const s=document.createElement('script');s.src=BASE+'pyodide.js';
+      s.onload=ok;s.onerror=()=>mal(new Error('No se pudo descargar Python. Revisa tu conexión y vuelve a intentar.'));
+      document.head.appendChild(s);});}
+    function cargar(aviso){
+      if(!base){aviso&&aviso('Descargando Python (Pyodide '+VER+'), unos segundos la primera vez…');
+        base=script().then(()=>loadPyodide({indexURL:BASE})).then(py=>{py.runPython(AYUDA);return py;});
+        base.catch(()=>{base=null;});}
+      return base;}
+    const lineas=t=>(t||'').split('\n').map(s=>s.replace(/\r$/,'')).filter((s,i,a)=>!(i===a.length-1&&s===''));
+    function carpeta(py,archivos){
+      if(typeof archivos==='function')archivos=archivos();
+      if(!archivos)return 'None';
+      const dir='/home/pyodide/fp_carpeta_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.stringify(dir);}
+    async function correr(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_correr(_fp_c, _fp_e, '+(o.maxPasos||100000)+', '+carpeta(py,o.archivos)+')'));}
+    async function trazar(codigo,o={},aviso){
+      const py=await cargar(aviso);
+      py.globals.set('_fp_c',codigo);py.globals.set('_fp_e',py.toPy(o.entradas||[]));
+      return JSON.parse(py.runPython('_fp_trazar(_fp_c, _fp_e, '+(o.maxPasos||400)+', '+(o.limiteRecursion||0)+', '+carpeta(py,o.archivos)+')'));}
+    async function pruebas(archivos,aviso){
+      const py=await cargar(aviso);
+      if(!conPytest){aviso&&aviso('Instalando pytest…');conPytest=py.loadPackage('pytest');conPytest.catch(()=>{conPytest=null;});}
+      await conPytest;
+      const dir='/home/pyodide/fp_pruebas_'+(++carpetas);py.FS.mkdirTree(dir);
+      for(const k in archivos){const i=k.lastIndexOf('/');if(i>0)py.FS.mkdirTree(dir+'/'+k.slice(0,i));py.FS.writeFile(dir+'/'+k,archivos[k]);}
+      return JSON.parse(py.runPython('_fp_pruebas('+JSON.stringify(dir)+')'));}
+    const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    /* Editor: área de código con números de línea, entradas opcionales, Ejecutar y Restaurar */
+    function editor(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-ed');
+      caja.innerHTML='<div class="fp-ed-codigo"><pre class="fp-ed-num" aria-hidden="true"></pre>'+
+        '<textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="3"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-ed-correr">Ejecutar</button><button type="button" class="fp-ed-rest">Restaurar</button><span class="fp-ed-estado hint" aria-live="polite"></span></div>'+
+        '<pre class="fp-ed-salida" aria-live="polite" hidden></pre>';
+      const area=caja.querySelector('.fp-ed-area'),num=caja.querySelector('.fp-ed-num'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const sal=caja.querySelector('.fp-ed-salida'),est=caja.querySelector('.fp-ed-estado'),btn=caja.querySelector('.fp-ed-correr');
+      function numerar(mal){const n=area.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=(i===mal?'<b>':'')+i+(i===mal?'</b>':'')+'\n';num.innerHTML=h;num.scrollTop=area.scrollTop;}
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();
+      area.addEventListener('input',()=>numerar());area.addEventListener('scroll',()=>{num.scrollTop=area.scrollTop;});
+      area.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const a=area.selectionStart;area.setRangeText('    ',a,area.selectionEnd,'end');numerar();}});
+      async function ejecutar(){
+        btn.disabled=true;est.textContent='Ejecutando…';
+        try{
+          const r=await correr(area.value,{entradas:ent?lineas(ent.value):[],archivos:o.archivos,maxPasos:o.maxPasos},t=>{est.textContent=t;});
+          sal.hidden=false;sal.innerHTML=esc(r.salida)+(r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+          if(!r.salida&&!r.error)sal.innerHTML='<span class="hint">(el programa terminó sin mostrar nada)</span>';
+          numerar(r.error?r.error.linea:null);
+          est.textContent=r.error?(r.error.linea?'Error en la línea '+r.error.linea+'.':'Error.'):'Listo.';
+          o.alCorrer&&o.alCorrer(r,area.value);return r;
+        }catch(e){est.textContent=e.message;sal.hidden=false;sal.textContent=e.message;}
+        finally{btn.disabled=false;}}
+      btn.addEventListener('click',ejecutar);
+      caja.querySelector('.fp-ed-rest').addEventListener('click',()=>{area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');numerar();sal.hidden=true;est.textContent='';o.alRestaurar&&o.alRestaurar();});
+      return {obtener:()=>area.value,poner(c){area.value=c;numerar();},ejecutar,area};}
+    /* Visualizador paso a paso: la línea que se va a ejecutar, las variables de cada llamada y la salida */
+    function traza(caja,o={}){
+      const original=o.codigo||'';
+      caja.classList.add('fp-tr');
+      caja.innerHTML='<div class="fp-tr-fuente"><textarea class="fp-ed-area" spellcheck="false" autocapitalize="off" aria-label="Código en Python" rows="'+(o.filas||Math.max(4,lineas(original).length+1))+'"></textarea><ol class="fp-tr-lista" hidden></ol></div>'+
+        (o.entradas!==undefined&&o.entradas!==null?'<label class="fp-ed-ent">Entradas para <code>input()</code>, una por línea<textarea spellcheck="false" rows="2"></textarea></label>':'')+
+        '<div class="btns"><button type="button" class="primary fp-tr-ir">Ejecutar paso a paso</button><button type="button" class="fp-tr-ed" hidden>Editar el código</button>'+
+        '<button type="button" class="fp-tr-ini" disabled aria-label="Primer paso">⏮</button><button type="button" class="fp-tr-ant" disabled aria-label="Paso anterior">◀ Anterior</button>'+
+        '<button type="button" class="fp-tr-sig" disabled aria-label="Paso siguiente">Siguiente ▶</button><button type="button" class="fp-tr-fin" disabled aria-label="Último paso">⏭</button></div>'+
+        '<p class="fp-tr-estado hint" aria-live="polite">La flecha marca la línea que se va a ejecutar.</p>'+
+        '<div class="fp-tr-pila"></div><pre class="fp-ed-salida fp-tr-salida" hidden></pre>';
+      const area=caja.querySelector('textarea.fp-ed-area'),lista=caja.querySelector('.fp-tr-lista'),ent=caja.querySelector('.fp-ed-ent textarea');
+      const est=caja.querySelector('.fp-tr-estado'),pilaEl=caja.querySelector('.fp-tr-pila'),sal=caja.querySelector('.fp-tr-salida');
+      const b=k=>caja.querySelector('.fp-tr-'+k);
+      area.value=original;if(ent)ent.value=(o.entradas||[]).join('\n');
+      let r=null,i=0;
+      function pintar(){
+        const p=r.pasos[i],prev=i>0?r.pasos[i-1]:null,ultimo=i===r.pasos.length-1;
+        lista.querySelectorAll('li').forEach((li,k)=>{li.classList.toggle('fp-tr-ahora',p.linea===k+1);li.classList.toggle('fp-tr-mal',ultimo&&r.error&&r.error.linea===k+1);});
+        const viejo={};if(prev)prev.pila.forEach((m,k)=>{viejo[k+':'+m.funcion]=m.variables;});
+        pilaEl.innerHTML=p.pila.map((m,k)=>{const v=m.variables,ant=viejo[k+':'+m.funcion]||{};const ks=Object.keys(v);
+          return '<div class="fp-tr-marco'+(k===p.pila.length-1&&p.pila.length>1?' fp-tr-arriba':'')+'"><div class="fp-tr-nombre">'+esc(m.funcion)+(m.funcion!=='programa'?'()':'')+'</div>'+
+            (ks.length?'<table>'+ks.map(n=>'<tr'+(prev&&ant[n]!==v[n]?' class="fp-tr-cambio"':'')+'><th>'+esc(n)+'</th><td>'+esc(v[n])+'</td></tr>').join('')+'</table>':'<p class="hint">(sin variables todavía)</p>')+'</div>';}).join('');
+        sal.hidden=!(p.salida||(ultimo&&r.error));
+        sal.innerHTML=esc(p.salida)+(ultimo&&r.error?'<span class="fp-ed-error">'+esc(r.error.texto)+'</span>':'');
+        const n=r.pasos.length;
+        est.textContent='Paso '+(i+1)+' de '+n+': '+(p.evento==='fin'?(r.error?'el programa se detuvo con un error.':'el programa terminó.'):p.evento==='retorno'?p.pila[p.pila.length-1].funcion+' devuelve '+p.valor+'.':'se va a ejecutar la línea '+p.linea+'.');
+        b('ini').disabled=b('ant').disabled=i===0;b('sig').disabled=b('fin').disabled=ultimo;
+        const li=lista.children[(p.linea||1)-1];if(li&&li.scrollIntoView&&lista.scrollHeight>lista.clientHeight)lista.scrollTop=li.offsetTop-lista.clientHeight/2;
+        o.alPaso&&o.alPaso(p,i,r);}
+      async function ir(){
+        b('ir').disabled=true;est.textContent='Preparando…';
+        try{
+          r=await trazar(area.value,{entradas:ent?lineas(ent.value):[],maxPasos:o.maxPasos,limiteRecursion:o.limiteRecursion,archivos:o.archivos},t=>{est.textContent=t;});
+          lista.innerHTML=area.value.split('\n').map(l=>'<li><code>'+(esc(l)||' ')+'</code></li>').join('');
+          area.hidden=true;lista.hidden=false;b('ir').hidden=true;b('ed').hidden=false;i=0;pintar();return r;
+        }catch(e){est.textContent=e.message;}
+        finally{b('ir').disabled=false;}}
+      b('ir').addEventListener('click',ir);
+      b('ed').addEventListener('click',()=>{area.hidden=false;lista.hidden=true;b('ir').hidden=false;b('ed').hidden=true;['ini','ant','sig','fin'].forEach(k=>b(k).disabled=true);pilaEl.innerHTML='';sal.hidden=true;est.textContent='Cambia el código y vuelve a ejecutarlo paso a paso.';});
+      b('ini').addEventListener('click',()=>{i=0;pintar();});b('ant').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+      b('sig').addEventListener('click',()=>{if(r&&i<r.pasos.length-1){i++;pintar();}});b('fin').addEventListener('click',()=>{i=r.pasos.length-1;pintar();});
+      return {ir,ir_a(k){i=Math.max(0,Math.min(k,r.pasos.length-1));pintar();},resultado:()=>r,poner(c){area.value=c;}};}
+    return {VER,cargar,correr,trazar,pruebas,editor,traza,lineas,esc};
+  })());
+  /* ---- fin del componente ---- */
+  const $=s=>raiz.querySelector(s);
+  const PRELUDIO=`from datetime import date
+from decimal import Decimal, InvalidOperation
+
+CATEGORIAS = ("comida", "transporte", "casa", "salud", "ocio")
+
+
+class ErrorDeGasto(Exception):
+    """Un gasto que no se puede registrar."""
+
+
+class MontoInvalido(ErrorDeGasto):
+    """El monto no es un número o no es mayor que cero."""
+
+
+class CategoriaDesconocida(ErrorDeGasto):
+    """La categoría no está en la lista."""
+
+
+class FechaInvalida(ErrorDeGasto):
+    """La fecha no tiene la forma AAAA-MM-DD o no existe."""
+
+
+def leer_monto(texto):
+    try:
+        valor = Decimal(texto.strip())
+    except InvalidOperation:
+        raise MontoInvalido(f"el monto no es un número: {texto!r}") from None
+    if not valor.is_finite():
+        raise MontoInvalido(f"el monto no es un número: {texto!r}")
+    if valor <= 0:
+        raise MontoInvalido(f"el monto debe ser mayor que cero: {valor}")
+    return valor
+
+
+def leer_categoria(texto):
+    categoria = texto.strip().lower()
+    if categoria not in CATEGORIAS:
+        raise CategoriaDesconocida(f"categoría desconocida: {texto!r}")
+    return categoria
+
+
+def leer_fecha(texto):
+    try:
+        return date.fromisoformat(texto.strip())
+    except ValueError:
+        raise FechaInvalida(f"la fecha debe ser AAAA-MM-DD: {texto!r}") from None
+
+
+def armar_gasto(fecha, descripcion, categoria, monto):
+    dia = leer_fecha(fecha)              # el mismo orden que el paquete registro:
+    valor = leer_monto(monto)            # fecha, monto y, al final, categoría
+    tipo = leer_categoria(categoria)
+    return {"fecha": dia, "descripcion": descripcion.strip(), "categoria": tipo, "monto": valor}
+`;
+  const REGISTRAR=`def registrar(fecha, descripcion, categoria, monto):
+    try:
+        print("[try] armando el gasto...")
+        gasto = armar_gasto(fecha, descripcion, categoria, monto)
+    except MontoInvalido as e:
+        print("[except MontoInvalido]", e)
+    except CategoriaDesconocida as e:
+        print("[except CategoriaDesconocida]", e)
+    except FechaInvalida as e:
+        print("[except FechaInvalida]", e)
+    else:
+        print("[else] guardado:", gasto["descripcion"], gasto["monto"], "USD")
+    finally:
+        print("[finally] fin del intento")
+`;
+  const BASE={fecha:'2026-12-08',desc:'Pan',cat:'comida',monto:'2.50'};
+  const EJEMPLOS=[
+    ['válido',{}],
+    ['monto "doce"',{monto:'doce'}],['monto vacío',{monto:''}],['monto "12,50"',{monto:'12,50'}],['monto "nan"',{monto:'nan'}],
+    ['monto "-5"',{monto:'-5'}],['monto "0"',{monto:'0'}],
+    ['categoría "regalos"',{cat:'regalos'}],
+    ['fecha "2026-02-30"',{fecha:'2026-02-30'}],['fecha "08/12/2026"',{fecha:'08/12/2026'}]
+  ];
+  const f=$('.p10b-fecha'),d=$('.p10b-desc'),c=$('.p10b-cat'),m=$('.p10b-monto');
+  const ej=$('.p10b-ej'),blo=$('.p10b-bloques'),sal=$('.p10b-sal'),lec=$('.p10b-lectura'),est=$('.p10b-estado'),btn=$('.p10b-ir');
+  const cods=raiz.querySelectorAll('.p10b-cod');
+  cods[0].textContent=REGISTRAR+'\nregistrar(fecha, descripcion, categoria, monto)   # con los datos de arriba';
+  $('.p10b-pre').textContent=PRELUDIO.trim();
+  const BLOQUES=[
+    ['try','[try]','el código que puede fallar: arma el gasto'],
+    ['except MontoInvalido','[except MontoInvalido]',''],
+    ['except CategoriaDesconocida','[except CategoriaDesconocida]',''],
+    ['except FechaInvalida','[except FechaInvalida]',''],
+    ['else','[else]',''],
+    ['finally','[finally]','']
+  ];
+  function pintar(lineas){
+    blo.innerHTML='';
+    BLOQUES.forEach(b=>{
+      const linea=lineas?lineas.find(l=>l.startsWith(b[1])):null;
+      const x=document.createElement('div');
+      x.className='p10b-b'+(linea?' p10b-corre'+(b[0].startsWith('except')?' p10b-exc':'')+(b[0]==='finally'?' p10b-fin':''):'');
+      x.innerHTML='<b>'+FP.esc(b[0])+'</b><span>'+FP.esc(linea?linea.slice(b[1].length).trim()||'se ejecutó':(lineas?'no se ejecutó':''))+'</span>';
+      blo.appendChild(x);
+    });
+  }
+  pintar(null);
+  EJEMPLOS.forEach(e=>{
+    const b=document.createElement('button');b.type='button';b.textContent=e[0];
+    b.addEventListener('click',()=>{const v=Object.assign({},BASE,e[1]);f.value=v.fecha;d.value=v.desc;c.value=v.cat;m.value=v.monto;ir();});
+    ej.appendChild(b);
+  });
+  const lit=s=>JSON.stringify(s);
+  async function ir(){
+    btn.disabled=true;est.textContent='Ejecutando…';
+    const py=PRELUDIO+'\n'+REGISTRAR+'\nregistrar('+[f.value,d.value,c.value,m.value].map(lit).join(', ')+')\n';
+    try{
+      const r=await FP.correr(py,{},t=>{est.textContent=t;});
+      sal.textContent=(r.salida||'')+(r.error?r.error.texto:'');
+      const lineas=(r.salida||'').split('\n').filter(Boolean);
+      pintar(lineas);
+      const exc=lineas.find(l=>l.startsWith('[except'));
+      const ok=lineas.find(l=>l.startsWith('[else]'));
+      if(r.error)lec.innerHTML='<span class="warn">'+FP.esc(r.error.tipo)+'.</span> Una excepción que ningún <code>except</code> nombra se escapa del <code>try</code>; antes, <code>finally</code> corrió igual.';
+      else if(ok)lec.innerHTML='<span class="ok">Se ejecutaron <code>try</code>, <code>else</code> y <code>finally</code>.</span> No hubo excepción: el <code>else</code> guardó el gasto y ningún <code>except</code> corrió.';
+      else if(exc)lec.innerHTML='<span class="warn">Se ejecutaron <code>try</code>, <code>'+FP.esc(exc.split(']')[0].slice(1))+'</code> y <code>finally</code>.</span> El <code>else</code> se saltó porque hubo excepción. Si más de un dato es inválido, solo se nota el primero que revisa <code>armar_gasto</code>: fecha, después monto, después categoría.';
+      est.textContent='Listo.';
+    }catch(e){est.textContent=e.message;}
+    finally{btn.disabled=false;}
+  }
+  btn.addEventListener('click',ir);
+})();
+</script>
+</body>
+</html>
